@@ -1,0 +1,20 @@
+# ProcureRisk | Cotação Certa
+
+Projeto da disciplina **Especificar e Construir com IA — Aula 03**.
+
+## Equipe
+- Alessandra Vaz — [@vaz-123ale](https://github.com/vaz-123ale)
+- Isadora — [@isadora-cmn](https://github.com/isadora-cmn)
+
+## Proposta
+Apoiar decisões de compras corporativas B2B, extraindo dados de propostas de fornecedores com IA, comparando custos e prazos, simulando riscos econômicos e indicando a alçada de aprovação por regras determinísticas. O módulo Cotação Certa integra a contribuição de Isadora ao projeto.
+
+## Documentação
+- [PRD](docs/prd.md)
+- [Tech Design](docs/design.md)
+- [Exemplos de uso](docs/prototipo/exemplos.md)
+
+## Estado
+Especificação v2.0. Implementação e testes pendentes. Os exemplos são fictícios, não resultados experimentais.
+
+Repositório privado para desenvolvimento acadêmico da dupla e avaliação pelo professor. Não divulgar sem autorização das autoras.
