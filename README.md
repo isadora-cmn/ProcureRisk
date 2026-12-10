@@ -1,80 +1,246 @@
-# ProcureRisk | Cotação Certa
+<div align="center">
 
-Projeto da disciplina **Especificar e Construir com IA**.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/logo-escuro.png">
+  <img src="site/assets/img/logo-procurerisk.png" alt="ProcureRisk" width="380">
+</picture>
 
-## Equipe
-- Alessandra Vaz — [@vaz-123ale](https://github.com/vaz-123ale)
-- Isadora — [@isadora-cmn](https://github.com/isadora-cmn)
+### Cotação Certa · decisões de compras mais inteligentes
 
-## Proposta
-O ProcureRisk apoia decisões de compras corporativas B2B:
+Compare propostas de fornecedores, custos e riscos de atraso em um só lugar,<br>
+com regras claras de alçada e dados públicos reais como referência.
 
-- extrai os dados das propostas dos fornecedores;
-- compara custo direto e prazo;
-- simula o risco econômico de atraso;
-- indica a alçada de aprovação por regras determinísticas.
+![HTML, CSS e JS](https://img.shields.io/badge/HTML%20%C2%B7%20CSS%20%C2%B7%20JS-sem%20build-0B1033?style=flat-square)
+![Python](https://img.shields.io/badge/servidor-Python%203-2EE6D6?style=flat-square&logo=python&logoColor=white)
+![Testes](https://img.shields.io/badge/testes%20de%20aceite-22%2F22-22C55E?style=flat-square)
+![Regras](https://img.shields.io/badge/regras-v2.0-8B5CF6?style=flat-square)
+![Dados](https://img.shields.io/badge/dados-Compras.gov.br%20%C2%B7%20BrasilAPI-1F5FD6?style=flat-square)
 
-O módulo Cotação Certa reúne a contribuição de Isadora ao projeto.
+[**Como rodar**](#-como-rodar) · [**Funcionalidades**](#-funcionalidades) · [**Telas**](#-telas) · [**Dados reais**](#-dados-públicos-reais) · [**Atividade da Aula 04**](#-atividade-da-aula-04-protótipo-clicável) · [**PRD**](docs/prd.md) · [**Tech Design**](docs/design.md)
 
-## Como abrir
+<img src="docs/img/site.webp" alt="Página inicial do ProcureRisk com o cubo 3D" width="100%">
 
-```bash
-cd site
-python servidor.py      # abra http://127.0.0.1:8000
+</div>
+
+---
+
+## 💡 Sobre o projeto
+
+Em compras B2B, a proposta mais barata nem sempre é a melhor. O frete muda o total, um prazo longo pode desclassificar a proposta e um atraso pode custar caro. O **ProcureRisk** organiza essa decisão:
+
+1. **lê** os e-mails dos fornecedores e mostra de onde veio cada número;
+2. **compara** o custo direto real de cada proposta: `D = preço × quantidade + frete`;
+3. **simula** o risco de atraso: `E = D + p × L`;
+4. **indica** quem precisa aprovar a compra (comprador, gerente ou diretoria).
+
+A IA só ajuda a **extrair** os dados. Toda conta é feita por regras determinísticas e versionadas: a mesma entrada sempre gera o mesmo resultado.
+
+Projeto da disciplina **Especificar e Construir com IA**. O módulo *Cotação Certa* reúne a contribuição de Isadora.
+
+---
+
+## ✨ Funcionalidades
+
+<table>
+<tr>
+<td width="72" align="center"><img src="site/assets/img/icone-ia.png" width="56" alt=""></td>
+<td><b>Leitura das propostas</b><br>Envie os e-mails em <code>.txt</code>, cole o texto ou digite os dados. Cada campo aparece com o trecho de origem e só conta depois de confirmado. Um frete ausente nunca vira zero, e instruções escondidas no e-mail são ignoradas.</td>
+</tr>
+<tr>
+<td align="center"><img src="site/assets/img/icone-proposito.png" width="56" alt=""></td>
+<td><b>Comparação por custo direto</b><br>Cada proposta é classificada como válida, pendente, eliminada ou excluída, com o motivo. O ranking usa o custo direto, com desempate previsível. A comparação com a mediana de preços pagos pelo governo aparece ao lado.</td>
+</tr>
+<tr>
+<td align="center"><img src="site/assets/img/icone-risco.png" width="56" alt=""></td>
+<td><b>Simulação de risco</b><br>Você informa a chance de atraso (p), a perda (L) e a fonte. A tela mostra o ranking por custo direto e o por custo esperado lado a lado, com quem sobe e quem desce, e tem um teste de sensibilidade com L = 0.</td>
+</tr>
+<tr>
+<td align="center"><img src="site/assets/img/icone-decisao.png" width="56" alt=""></td>
+<td><b>Alçada e relatório</b><br>A alçada é sempre calculada sobre o custo direto: até R$ 5 mil é o comprador, até R$ 20 mil o gerente, acima disso a diretoria. O relatório pode ser completo ou um resumo para o aprovador, exportado em JSON ou impresso em PDF. Também é possível registrar a decisão de compra.</td>
+</tr>
+<tr>
+<td align="center"><img src="site/assets/img/icone-transparencia.png" width="56" alt=""></td>
+<td><b>Dados públicos e decisões</b><br>Consulta de CNPJ e preços reais de compras públicas. Registro das decisões do projeto e das compras, com contexto, alternativas e consequências.</td>
+</tr>
+</table>
+
+### Fluxo de uma análise
+
+```mermaid
+flowchart LR
+    A["1 · Requisição<br/>item, quantidade, prazo"] --> B["2 · Propostas<br/>extração + confirmação"]
+    B --> C["3 · Comparação<br/>custo direto D"]
+    C --> D["4 · Risco<br/>custo esperado E"]
+    D --> E["5 · Relatório<br/>recomendação + alçada"]
+    E --> F[("Decisões")]
+    P[["Compras.gov.br<br/>preços públicos"]] -. referência .-> C
+    R[["BrasilAPI<br/>CNPJ"]] -. referência .-> B
 ```
 
-Sem Python, dê dois cliques em `site/index.html`. Tudo funciona, exceto a consulta de preços públicos, que precisa do servidor.
+---
 
-| Página | Conteúdo |
+## 🖼️ Telas
+
+| | |
+|:---:|:---:|
+| <img src="docs/img/painel.webp" alt="Painel"><br>**Painel:** análises, indicadores e exemplos prontos | <img src="docs/img/propostas.webp" alt="Propostas"><br>**Propostas:** cada valor com o trecho de origem |
+| <img src="docs/img/comparacao.webp" alt="Comparação"><br>**Comparação:** situação, motivos e ranking-base | <img src="docs/img/risco.webp" alt="Risco"><br>**Risco:** dois rankings lado a lado (CA12) |
+| <img src="docs/img/relatorio.webp" alt="Relatório"><br>**Relatório:** recomendação, alçada e evidências | <img src="docs/img/precos.webp" alt="Preços de referência"><br>**Preços de referência:** compras públicas reais |
+| <img src="docs/img/fornecedores.webp" alt="Fornecedores"><br>**Fornecedores:** CNPJ em base pública | <img src="docs/img/decisoes.webp" alt="Decisões"><br>**Decisões:** registro das decisões |
+
+---
+
+## 🌐 Dados públicos reais
+
+| Fonte | O que traz | Como acessa |
+|---|---|---|
+| [**Compras.gov.br · Dados Abertos**](https://dadosabertos.compras.gov.br/) | Preços unitários pagos por órgãos públicos para um código CATMAT, com mediana, mínimo, máximo, órgão, UF e fornecedor vencedor | Pelo `servidor.py`, com cache de 10 min |
+| [**BrasilAPI · CNPJ**](https://brasilapi.com.br/) | Dados da Receita Federal: situação cadastral, atividade principal, porte, município e capital social. Os sócios não são exibidos. | Direto do navegador |
+
+Exemplos para testar:
+
+- **Preços (CATMAT):** `464619` termo-higrômetro digital, `255181` pirômetro óptico.
+- **Empresas de capital aberto:** Petrobras, Vale e WEG.
+
+Também há links para o [Painel de Preços](https://paineldeprecos.planejamento.gov.br/), o [PNCP](https://pncp.gov.br/) e o [Portal da Transparência](https://portaldatransparencia.gov.br/).
+
+> Os dados públicos são **referência**, nunca regra: eles não mudam o ranking (decisão D08). Se uma fonte estiver fora do ar, a análise continua funcionando.
+
+---
+
+## 🚀 Como rodar
+
+```bash
+git clone https://github.com/vaz-123ale/ProcureRisk.git
+cd ProcureRisk/site
+python servidor.py
+# abra http://127.0.0.1:8000
+```
+
+| Endereço | O que é |
 |---|---|
-| `site/index.html` | Site institucional com o cubo 3D. "Entrar na plataforma" leva à plataforma. |
-| `site/app.html` | Plataforma funcional (detalhes abaixo) |
-| `site/testes.html` | Testes de aceite CA01–CA21 (22 de 22 passam) |
-| `site/empresa.html` | Conheça nossa empresa |
+| `/` | Site institucional (cubo 3D, soluções, simulador) |
+| `/app.html` | **Plataforma** |
+| `/testes.html` | Testes de aceite |
+| `/empresa.html` | Conheça nossa empresa |
 
-## Atividade da Aula 04: protótipo clicável
+Sem Python, basta abrir `site/index.html` no navegador. Tudo funciona, exceto a busca de preços públicos, porque a API do governo não aceita chamadas feitas direto do navegador.
 
-Protótipo no Claude Design: https://claude.ai/artifact/RjuBVnvudp957LrZYSJH4s (acesso restrito às pessoas com quem foi compartilhado). O código-fonte exportado está em [docs/prototipo/claude-design](docs/prototipo/claude-design/README.md).
+**Dica:** no Painel, clique em **"Abrir exemplo do PRD"** para ver o fluxo inteiro com o cenário dos sensores A, B e C.
 
-**Prompt usado, a partir do modelo do professor:**
+---
+
+## 🧮 Regras de negócio (v2.0)
+
+| Regra | O que define |
+|---|---|
+| **RN01** | `D = P × Q + F`, em centavos exatos, com arredondamento HALF_UP |
+| **RN02** | Prazo acima do máximo ou requisito incompatível elimina a proposta. Campo essencial desconhecido deixa a proposta pendente |
+| **RN03** | Desempate por D, depois prazo, depois nome, depois identificador |
+| **RN04** | `E = D + p × L`, com p entre 0 e 1 e L ≥ 0 |
+| **RN05** | O ranking econômico só aparece se todas as válidas tiverem p, L e fonte |
+| **RN06** | Se houver proposta pendente, a recomendação é **provisória** |
+| **RN07** | Alçada pelo custo direto: Comprador ≤ R$ 5.000,00 < Gerente ≤ R$ 20.000,00 < Diretoria |
+
+## ✅ Testes
+
+<img src="docs/img/testes.webp" alt="Testes de aceite" width="560" align="right">
+
+`site/testes.html` executa os critérios de aceite **CA01 a CA21** do PRD e um teste de determinismo. Eles usam o mesmo `regras.js` e `extrator.js` da plataforma.
+
+**Resultado: 22 de 22 passam.**
+
+Alguns exemplos:
+
+- **CA01:** 10,00 × 100 + 50,00 = **1.050,00**
+- **CA12:** E(A) = 16.000 e E(B) = 13.000, então B é recomendada, com alçada Gerente
+- **CA17:** 20.000,00 vai para o Gerente; 20.000,01 vai para a Diretoria
+- **CA20:** com uma proposta pendente, o resultado fica provisório
+
+<br clear="right">
+
+---
+
+## 🎨 Atividade da Aula 04: protótipo clicável
+
+Protótipo desktop no **Claude Design**: [abrir o protótipo](https://claude.ai/artifact/RjuBVnvudp957LrZYSJH4s) (acesso restrito às pessoas com quem foi compartilhado). O código-fonte exportado está em [`docs/prototipo/claude-design`](docs/prototipo/claude-design/README.md).
+
+<details>
+<summary><b>Prompt usado, a partir do modelo do professor</b></summary>
 
 > Com base no PRD do meu projeto, crie um protótipo clicável para **DESKTOP** com o fluxo completo: 1. **o comprador cadastra a requisição e envia os e-mails dos fornecedores** 2. **revisa os dados extraídos, compara as propostas e simula o risco de atraso** 3. **relatório com a recomendação e a alçada de aprovação**. Inclua os estados: **pasta sem propostas (vazio)**, **IA indisponível com entrada manual (erro)**, **resultado provisório com proposta pendente (CA20)**. Crie duas alternativas para **"como mostrar custo direto vs. custo esperado?"**, cada uma em uma prancheta separada. Não desenhe **login, envio de pedido, aprovação automática, integração com ERP, pagamentos, upload de PDF ou imagem, múltiplos itens ou moedas**.
 
-| O que o professor pediu | Onde está no protótipo | Onde está na plataforma |
+</details>
+
+| O que o professor pediu | No protótipo | Na plataforma |
 |---|---|---|
-| Fluxo principal completo | Requisição → Extração → Comparação → Risco → Relatório | Nova análise, passos 1 a 5 |
-| Pelo menos três estados extras | Vazio (CA09), Erro da IA com entrada manual (CA18), Provisório (CA20) | Painel sem análises, aviso de arquivo inválido e "Digitar manualmente", faixa "Resultado provisório" |
-| Duas alternativas lado a lado | `AltA` (rankings lado a lado) e `AltB` (recomendação em destaque) | A no passo Risco; B no "Resumo para o aprovador" do Relatório |
-| Nota na prancheta com uma decisão | Nota "DECISÃO — 10/12/2026" no canvas | Aba **Decisões**, registro D06 |
+| ✅ Fluxo principal completo | Requisição → Extração → Comparação → Risco → Relatório | Nova análise, passos 1 a 5 |
+| ✅ Pelo menos três estados extras | Vazio (CA09), Erro da IA com entrada manual (CA18), Provisório (CA20) | Painel vazio, aviso de arquivo inválido e "Digitar manualmente", faixa "Resultado provisório" |
+| ✅ Duas alternativas lado a lado | `AltA` (rankings lado a lado) e `AltB` (recomendação em destaque) | A no passo Risco; B no "Resumo para o aprovador" |
+| ✅ Nota na prancheta com uma decisão | Nota "DECISÃO — 10/12/2026" no canvas | Aba **Decisões**, registro D06 |
 
-## Plataforma
+---
 
-A plataforma implementa o fluxo do PRD com as regras RN01–RN08. Os valores são calculados em centavos exatos, com arredondamento HALF_UP, e cada execução registra a versão das regras (v2.0).
+## 🧭 Decisões do projeto
 
-- **Painel:** análises salvas, indicadores e dois exemplos prontos: o do PRD e um com pendências e texto suspeito.
-- **Nova análise:** os cinco passos acima. Cada valor extraído mostra o trecho de origem e só entra na conta depois de confirmado.
-- **Fornecedores:** consulta de CNPJ em dados públicos reais (BrasilAPI / Receita Federal). Tem exemplos de empresas abertas: Petrobras, Vale e WEG.
-- **Preços de referência:** preços realmente pagos por órgãos públicos para um código CATMAT (API de Dados Abertos do Compras.gov.br). Mostra mediana, mínimo, máximo, distribuição e a comparação com o preço proposto. Também traz links para o Painel de Preços, o PNCP e o Portal da Transparência.
-- **Decisões:** registro das decisões do projeto (D01–D08) e das decisões de compra tomadas na plataforma, com contexto, alternativas e consequências. Pode ser exportado em Markdown.
-- **Ajuda:** guia de uso, cobertura dos critérios de aceite e privacidade.
+| # | Decisão | Situação |
+|---|---|---|
+| D01 | Regras determinísticas; a IA só extrai | Adotada |
+| D02 | Manter dois rankings: custo direto e custo esperado | Adotada |
+| D03 | Alçada sempre pelo custo direto | Adotada |
+| D04 | Campo ausente nunca vira zero | Adotada |
+| D05 | Premissas de risco informadas pelo usuário, com fonte | Adotada |
+| D06 | Tela de risco com rankings lado a lado (Alternativa A) | Adotada |
+| D07 | Plataforma web de demonstração antes da CLI | Proposta |
+| D08 | Dados públicos reais como referência, nunca como regra | Proposta |
 
-Os dados públicos servem só como referência e nunca mudam o ranking. Os dados das análises ficam apenas no navegador. Mais detalhes em [site/README.md](site/README.md).
+Contexto, alternativas e consequências de cada uma estão na aba **Decisões** da plataforma.
 
-## Documentação
-- [PRD](docs/prd.md)
-- [Tech Design](docs/design.md)
-- [Exemplos de uso](docs/prototipo/exemplos.md)
-- [Protótipo clicável (Claude Design)](docs/prototipo/claude-design/README.md)
-- [Site e plataforma](site/README.md)
+---
 
-## Estado
-Já estão prontos:
+## 📁 Estrutura
 
-- especificação v2.0;
-- protótipo clicável desktop;
-- site institucional;
-- plataforma web funcional, com testes de aceite no navegador.
+```text
+ProcureRisk/
+├── docs/
+│   ├── prd.md                  # requisitos, regras e critérios de aceite
+│   ├── design.md               # Tech Design
+│   ├── img/                    # imagens deste README
+│   └── prototipo/
+│       ├── exemplos.md         # cenários de uso fictícios
+│       └── claude-design/      # protótipo da Aula 04 (fonte exportada)
+└── site/
+    ├── index.html              # site institucional
+    ├── empresa.html            # conheça nossa empresa
+    ├── app.html                # plataforma
+    ├── testes.html             # testes de aceite CA01–CA21
+    ├── servidor.py             # servidor local + ponte para o Compras.gov.br
+    └── assets/
+        ├── css/                # style.css (site) e app.css (plataforma)
+        ├── img/                # logo, ícones e artes da marca
+        └── js/
+            ├── main.js         # site: cubo, onda, simulador
+            └── app/            # regras.js · extrator.js · dados.js · fontes.js · app.js
+```
 
-A CLI em Python prevista no Tech Design ainda não foi feita. A plataforma web veio antes dela (decisão D07, que ainda depende da confirmação da dupla). Os exemplos usam dados fictícios; apenas as consultas de CNPJ e de preços públicos trazem dados reais.
+## 📌 Estado
 
-Repositório privado para desenvolvimento acadêmico da dupla e avaliação pelo professor. Não divulgar sem autorização das autoras.
+| Item | Situação |
+|---|---|
+| Especificação (PRD + Tech Design) | ✅ v2.0 |
+| Protótipo clicável desktop | ✅ Aula 04 |
+| Site institucional | ✅ |
+| Plataforma web com dados públicos | ✅ |
+| Testes de aceite | ✅ 22/22 no navegador |
+| CLI em Python (Tech Design) | ⏳ pendente (ver D07) |
+
+Os exemplos usam **dados fictícios**. Só as consultas de CNPJ e de preços públicos trazem dados reais.
+
+## 👩‍💻 Equipe
+
+| | |
+|---|---|
+| **Alessandra Vaz** | [@vaz-123ale](https://github.com/vaz-123ale) |
+| **Isadora** | [@isadora-cmn](https://github.com/isadora-cmn) |
+
+<sub>Repositório privado para desenvolvimento acadêmico da dupla e avaliação pelo professor. Não divulgar sem autorização das autoras.</sub>
