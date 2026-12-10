@@ -113,10 +113,9 @@ p { margin: 0; }
 .hero-actions { margin-top: 56px; display: flex; gap: 16px; flex-wrap: wrap; }
 
 /* ---------- Cubo 3D ---------- */
-.cube-stage { position: relative; height: calc(var(--cube) * 2); display: grid; place-items: center; perspective: 1400px; }
-.cube-tilt { transform-style: preserve-3d; transition: transform .6s cubic-bezier(.2, .7, .2, 1); animation: float 6s ease-in-out infinite; }
+.cube-stage { position: relative; height: calc(var(--cube) * 1.9); display: grid; place-items: center; perspective: 1400px; pointer-events: none; user-select: none; transform: translateY(-12%); }
+.cube-tilt { transform-style: preserve-3d; animation: float 6s ease-in-out infinite; }
 .cube { position: relative; width: var(--cube); height: var(--cube); transform-style: preserve-3d; animation: spin 22s linear infinite; }
-.cube-stage:hover .cube { animation-duration: 44s; }
 @keyframes spin { from { transform: rotateX(-24deg) rotateY(0deg); } to { transform: rotateX(-24deg) rotateY(-360deg); } }
 @keyframes float { 0%, 100% { translate: 0 -10px; } 50% { translate: 0 14px; } }
 
@@ -314,7 +313,8 @@ p { margin: 0; }
   .btn-enter { width: 100%; }
   .hero { min-height: 0; padding-top: 10px; }
   .hero-grid { grid-template-columns: 1fr; }
-  .cube-stage { order: -1; height: calc(var(--cube) * 1.8); --cube: clamp(200px, 52vw, 320px); }
+  .cube-stage { order: -1; height: calc(var(--cube) * 1.7); --cube: clamp(180px, 50vw, 320px); transform: none; margin-top: -10px; }
+  .orbit-a { width: calc(var(--cube) * 1.9); }
   .steps { grid-template-columns: 1fr; gap: 26px; text-align: left; }
   .steps::before { top: 0; bottom: 0; left: 27px; right: auto; width: 2px; height: auto; }
   .step { display: grid; grid-template-columns: 56px 1fr; column-gap: 20px; text-align: left; padding: 0; }

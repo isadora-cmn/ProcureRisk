@@ -55,21 +55,6 @@
     });
   });
 
-  /* ---------- Cubo: inclina com o mouse ---------- */
-  var stage = document.querySelector('[data-cube-stage]');
-  var tilt = document.querySelector('[data-cube-tilt]');
-  if (stage && tilt && !reduceMotion) {
-    stage.addEventListener('pointermove', function (e) {
-      var r = stage.getBoundingClientRect();
-      var x = (e.clientX - r.left) / r.width - 0.5;
-      var y = (e.clientY - r.top) / r.height - 0.5;
-      tilt.style.transform = 'rotateX(' + (-y * 22).toFixed(2) + 'deg) rotateY(' + (x * 28).toFixed(2) + 'deg)';
-    });
-    stage.addEventListener('pointerleave', function () {
-      tilt.style.transform = '';
-    });
-  }
-
   /* ---------- Onda de partículas ---------- */
   var canvas = document.querySelector('[data-wave]');
   if (canvas && canvas.getContext) {

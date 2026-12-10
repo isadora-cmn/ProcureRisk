@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plataforma – ProcureRisk</title>
+  <meta name="description" content="Plataforma ProcureRisk: comparação de propostas, custo esperado e alçada.">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body class="app">
+  <a class="skip" href="#view">Pular para o conteúdo</a>
+  <div class="app-shell">
+    <aside class="side" aria-label="Navegação da plataforma">
+      <a class="brand" href="index.html" aria-label="ProcureRisk, voltar ao site">
+        <img class="brand-mark" src="assets/img/logo-simbolo.png" alt="" width="42" height="48">
+        <span class="brand-name">ProcureRisk</span>
+      </a>
+      <span class="side-sub">Cotação Certa · plataforma</span>
+
+      <nav aria-label="Abas">
+        <ul class="tabs">
+          <li><a class="tab" data-tab="painel" href="#/painel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+            Painel <span class="badge" data-badge="analises">0</span></a></li>
+          <li><a class="tab" data-tab="nova" href="#/nova">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 7H6"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg>
+            Nova análise</a></li>
+          <li><a class="tab" data-tab="fornecedores" href="#/fornecedores">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6"/><path d="M17.5 14.2A6 6 0 0 1 21 20"/></svg>
+            Fornecedores</a></li>
+          <li><a class="tab" data-tab="precos" href="#/precos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+            Preços de referência</a></li>
+          <li><a class="tab" data-tab="decisoes" href="#/decisoes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m8.8 12 2.2 2.2 4.4-4.4"/></svg>
+            Decisões <span class="badge" data-badge="decisoes">0</span></a></li>
+          <li><a class="tab" data-tab="ajuda" href="#/ajuda">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>
+            Ajuda</a></li>
+        </ul>
+      </nav>
+
+      <div class="side-cta"><a class="btn btn-grad" href="#/nova">Nova análise</a></div>
+
+      <div class="side-foot">
+        <div id="status-fontes" class="stack" style="gap:6px"><span><span class="dot-status"></span>Verificando fontes…</span></div>
+        <a href="index.html">← Voltar ao site</a>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div><p class="crumb" id="crumb">ProcureRisk</p><h1 id="titulo">Painel</h1></div>
+        <div class="top-actions" id="acoes"></div>
+      </header>
+      <main class="view" id="view" tabindex="-1" aria-live="polite"></main>
+    </div>
+  </div>
+
+  <dialog class="modal" id="modal" aria-label="Formulário"></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/app/regras.js"></script>
+  <script src="assets/js/app/extrator.js"></script>
+  <script src="assets/js/app/dados.js"></script>
+  <script src="assets/js/app/fontes.js"></script>
+  <script src="assets/js/app/app.js"></script>
+</body>
+</html>

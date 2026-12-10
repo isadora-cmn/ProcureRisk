@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Testes de aceite – ProcureRisk</title>
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <style>
+    body { font: 15px/1.5 Inter, system-ui, sans-serif; margin: 0; background: #F4F6FB; color: #0B1033; }
+    main { max-width: 980px; margin: 0 auto; padding: 32px 20px 60px; }
+    h1 { font-family: Outfit, Inter, sans-serif; margin: 0 0 4px; }
+    .resumo { font-weight: 700; padding: 12px 16px; border-radius: 12px; margin: 16px 0; }
+    .ok-all { background: #DDF8EF; color: #0B6B4F; } .fail-all { background: #FDE3E3; color: #9B1C1C; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; }
+    th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #E6E9F2; vertical-align: top; }
+    th { background: #0B1033; color: #fff; font-size: 13px; }
+    .ok { color: #0B6B4F; font-weight: 700; } .fail { color: #B42318; font-weight: 700; }
+    code { font-size: 13px; } a { color: #1F5FD6; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Testes de aceite (CA01–CA21)</h1>
+  <p>Executa as regras reais da plataforma (<code>regras.js</code> e <code>extrator.js</code>) com os cenários do PRD. <a href="app.html#/ajuda">Voltar à plataforma</a></p>
+  <div id="resumo" class="resumo">Executando…</div>
+  <table><thead><tr><th>CA</th><th>Cenário</th><th>Resultado</th></tr></thead><tbody id="tbody"></tbody></table>
+</main>
+<script src="assets/js/app/regras.js"></script>
+<script src="assets/js/app/extrator.js"></script>
+<script>
+(function () {
+  'use strict';
+  var R = window.PRRegras, X = window.PRExtrator;
+  var linhas = [], falhas = 0;
+
+  function teste(ca, nome, fn) {
+    var ok, det = '';
+    try { var r = fn(); ok = r === true; if (!ok) det = String(r); }
+    catch (e) { ok = false; det = 'Exceção: ' + e.message; }
+    if (!ok) falhas++;
+    linhas.push('<tr data-ca="' + ca + '" data-ok="' + ok + '"><td><strong>' + ca + '</strong></td><td>' + nome + (det ? '<br><small>' + det + '</small>' : '') + '</td><td class="' + (ok ? 'ok">✔ passou' : 'fail">✘ falhou') + '</td></tr>');
+  }
+  function eq(a, b) { return a === b ? true : 'esperado ' + String(b) + ', obtido ' + String(a); }
+  function todos() { for (var i = 0; i < arguments.length; i++) if (arguments[i] !== true) return arguments[i]; return true; }
+
+  // proposta já conferida e confirmada
+  function prop(id, nome, preco, frete, prazo, extra) {
+    return Object.assign({ id: id, fornecedor: nome, preco: preco, frete: frete, prazo: prazo, itemConfere: true, quantidadeConfere: true, confirmada: true, requisitos: {} }, extra || {});
+  }
+  function req(q, max, requisitos) { return { codigo: 'REQ-T', item: 'Item de teste', quantidade: String(q), prazoMaximo: String(max), requisitos: requisitos || [] }; }
+  function brl(c) { return R.formatarBRL(c); }
+
+  var cenarioCA12 = {
+    requisicao: req(100, 10),
+    propostas: [prop('a', 'A', '99,00', '100,00', '8'), prop('b', 'B', '119,00', '100,00', '5')],
+    riscos: { a: { p: '0,30', L: '20.000,00', fonte: 'teste', natureza: 'Hipótese' }, b: { p: '0,05', L: '20.000,00', fonte: 'teste', natureza: 'Hipótese' } }
+  };
+
+  teste('CA01', 'Preço 10,00 × 100 + frete 50,00 = 1.050,00', function () {
+    return eq(brl(R.custoDireto(R.parseDinheiro('10,00'), 100, R.parseDinheiro('50,00'))), 'R$ 1.050,00');
+  });
+  teste('CA02', 'Menor total lidera mesmo com preço unitário maior', function () {
+    var r = R.analisar({ requisicao: req(100, 10), propostas: [prop('x', 'X', '9,00', '500,00', '5'), prop('y', 'Y', '10,00', '0,00', '5')] });
+    return eq(r.rankingBase[0].fornecedor, 'Y');
+  });
+  teste('CA03', 'Prazo acima do máximo elimina com motivo', function () {
+    var r = R.analisar({ requisicao: req(100, 10), propostas: [prop('c', 'C', '80,00', '0,00', '15')] });
+    return todos(eq(r.eliminadas.length, 1), eq(/acima do máximo/.test(r.eliminadas[0].motivos[0]), true));
+  });
+  teste('CA04', 'Empate em D: menor prazo vence; depois nome e ID', function () {
+    var r1 = R.analisar({ requisicao: req(10, 30), propostas: [prop('1', 'Beta', '10,00', '0,00', '9'), prop('2', 'Alfa', '10,00', '0,00', '7')] });
+    var r2 = R.analisar({ requisicao: req(10, 30), propostas: [prop('2', 'Beta', '10,00', '0,00', '7'), prop('1', 'Álfa', '10,00', '0,00', '7')] });
+    var r3 = R.analisar({ requisicao: req(10, 30), propostas: [prop('z', 'Mesmo', '10,00', '0,00', '7'), prop('k', 'Mesmo', '10,00', '0,00', '7')] });
+    return todos(eq(r1.recomendacao.fornecedor, 'Alfa'), eq(r2.recomendacao.fornecedor, 'Álfa'), eq(r3.recomendacao.id, 'k'));
+  });
+  teste('CA05', 'D = 5.000,00 → Comprador', function () { return eq(R.alcada(R.parseDinheiro('5.000,00')).papel, 'Comprador'); });
+  teste('CA06', 'D = 5.000,01 → Gerente', function () { return eq(R.alcada(R.parseDinheiro('5.000,01')).papel, 'Gerente'); });
+  teste('CA07', 'Todas fora do prazo → nenhuma recomendação, motivos listados', function () {
+    var r = R.analisar({ requisicao: req(10, 5), propostas: [prop('a', 'A', '1,00', '0,00', '6'), prop('b', 'B', '1,00', '0,00', '9')] });
+    return todos(eq(r.semRecomendacao, true), eq(r.eliminadas.every(function (p) { return p.motivos.length > 0; }), true));
+  });
+  teste('CA08', 'Quantidade zero, negativa ou fracionária gera erro claro', function () {
+    return todos(eq(R.validarRequisicao(req(0, 5)).ok, false), eq(R.validarRequisicao(req(-3, 5)).ok, false),
+      eq(R.validarRequisicao(req('2.5', 5)).ok, false), eq(typeof R.validarRequisicao(req(0, 5)).erros.quantidade, 'string'));
+  });
+  teste('CA09', 'Arquivo vazio gera mensagem clara', function () {
+    var r = X.extrair('   ', 'vazio.txt');
+    return todos(eq(r.ok, false), eq(typeof r.erro === 'string' && r.erro.length > 0, true));
+  });
+  teste('CA10', 'E-mail com preço, frete e prazo explícitos: campos e origem', function () {
+    var r = X.extrair('Fornecedor A\n100 sensores, R$ 99,00 cada, frete R$ 100,00, entrega em 8 dias.', 'a.txt');
+    return todos(eq(r.campos.preco.valor, '99,00'), eq(r.campos.frete.valor, '100,00'), eq(String(r.campos.prazo.valor), '8'),
+      eq(!!r.campos.preco.evidencia, true));
+  });
+  teste('CA11', 'Frete ausente e prazo ilegível: sem valor inventado', function () {
+    var r = X.extrair('Fornecedor Z\nPreço R$ 50,00 cada. Entrega rápida.', 'z.txt');
+    var a = R.analisar({ requisicao: req(10, 10), propostas: [prop('z', 'Z', '50,00', r.campos.frete.valor, r.campos.prazo.valor)] });
+    return todos(eq(r.campos.frete.valor, null), eq(r.campos.prazo.valor, null), eq(a.pendentes.length, 1));
+  });
+  teste('CA12', 'E(A)=16.000, E(B)=13.000; B recomendada; diferença 3.000; Gerente', function () {
+    var r = R.analisar(cenarioCA12);
+    var E = {}; r.rankingEconomico.forEach(function (p) { E[p.fornecedor] = brl(p.E); });
+    return todos(eq(E.A, 'R$ 16.000,00'), eq(E.B, 'R$ 13.000,00'), eq(r.recomendacao.fornecedor, 'B'),
+      eq(brl(r.diferencaEsperada), 'R$ 3.000,00'), eq(r.alcada.papel, 'Gerente'));
+  });
+  teste('CA13', 'Sensibilidade L = 0 → A lidera com 10.000', function () {
+    var c = JSON.parse(JSON.stringify(cenarioCA12)); c.riscos.a.L = '0'; c.riscos.b.L = '0';
+    var r = R.analisar(c);
+    return todos(eq(r.recomendacao.fornecedor, 'A'), eq(brl(r.recomendacao.E), 'R$ 10.000,00'));
+  });
+  teste('CA14', 'p fora de [0,1] ou L negativo é rejeitado', function () {
+    return todos(eq(R.avaliarRisco({ p: '1,5', L: '10', fonte: 't' }).ok, false), eq(R.avaliarRisco({ p: '0,2', L: '-10', fonte: 't' }).ok, false),
+      eq(R.avaliarRisco({ p: '0,2', L: '10', fonte: 't' }).ok, true));
+  });
+  teste('CA15', 'Sem p ou L: ranking-base disponível, econômico indisponível', function () {
+    var c = JSON.parse(JSON.stringify(cenarioCA12)); delete c.riscos.b;
+    var r = R.analisar(c);
+    return todos(eq(r.rankingBase.length, 2), eq(r.rankingEconomico, null), eq(r.criterio, 'base'));
+  });
+  teste('CA16', 'Requisito 24 V, oferta 12 V → eliminada; desconhecida → pendente', function () {
+    var rq = [{ id: 't', nome: 'Tensão 24 V' }];
+    var r = R.analisar({ requisicao: req(10, 10, rq), propostas: [prop('a', 'A', '1,00', '0,00', '5', { requisitos: { t: 'incompativel' } }), prop('b', 'B', '1,00', '0,00', '5', { requisitos: {} })] });
+    return todos(eq(r.eliminadas[0].fornecedor, 'A'), eq(r.pendentes[0].fornecedor, 'B'));
+  });
+  teste('CA17', 'D = 20.000,00 → Gerente; 20.000,01 → Diretoria', function () {
+    return todos(eq(R.alcada(R.parseDinheiro('20.000,00')).papel, 'Gerente'), eq(R.alcada(R.parseDinheiro('20.000,01')).papel, 'Diretoria'));
+  });
+  teste('CA18', 'Falha na extração: erro claro sem perder as outras propostas', function () {
+    var falha = X.extrair('', 'quebrado.txt');
+    var r = R.analisar({ requisicao: req(100, 10), propostas: [prop('a', 'A', '99,00', '100,00', '8'), prop('m', 'Manual', '95,00', '0,00', '9')] });
+    return todos(eq(falha.ok, false), eq(r.validas.length, 2));
+  });
+  teste('CA19', 'Análise concluída registra entradas, cálculos, ranking, alçada e versão', function () {
+    var r = R.analisar(cenarioCA12);
+    return todos(eq(r.versaoRegras, '2.0'), eq(r.propostas.length, 2), eq(r.rankingBase.length, 2), eq(!!r.rankingEconomico, true), eq(!!r.alcada, true));
+  });
+  teste('CA20', 'Uma válida e outra pendente → resultado provisório', function () {
+    var r = R.analisar({ requisicao: req(100, 10), propostas: [prop('a', 'A', '99,00', '100,00', '8'), prop('p', 'P', '90,00', null, '8')] });
+    return todos(eq(r.provisoria, true), eq(r.recomendacao.fornecedor, 'A'));
+  });
+  teste('CA21', 'D = 4.900, E = 7.000 → Comprador; risco separado', function () {
+    var r = R.analisar({ requisicao: req(1, 10), propostas: [prop('a', 'A', '4.900,00', '0,00', '5')],
+      riscos: { a: { p: '0,5', L: '4.200,00', fonte: 't', natureza: 'Hipótese' } } });
+    return todos(eq(brl(r.recomendacao.E), 'R$ 7.000,00'), eq(r.alcada.papel, 'Comprador'));
+  });
+  teste('RNF01', 'Mesma entrada → mesmo resultado (determinismo)', function () {
+    var a = R.analisar(cenarioCA12), b = R.analisar(JSON.parse(JSON.stringify(cenarioCA12)));
+    return eq(a.rankingEconomico.map(function (p) { return p.id + p.E; }).join(), b.rankingEconomico.map(function (p) { return p.id + p.E; }).join());
+  });
+
+  document.getElementById('tbody').innerHTML = linhas.join('');
+  var res = document.getElementById('resumo');
+  res.className = 'resumo ' + (falhas ? 'fail-all' : 'ok-all');
+  res.textContent = (linhas.length - falhas) + ' de ' + linhas.length + ' testes passaram' + (falhas ? ' · ' + falhas + ' falharam' : '');
+  res.setAttribute('data-falhas', falhas);
+})();
+</script>
+</body>
+</html>
