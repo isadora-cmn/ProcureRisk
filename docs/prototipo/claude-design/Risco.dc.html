@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Simulação de risco</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F5F7}
+a{color:#1F4FD1}a:hover{color:#163A9C}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:8px;font:600 15px Inter,sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;box-sizing:border-box}
+.btn-p{background:#1F4FD1;color:#fff}.btn-p:hover{background:#163A9C;color:#fff}
+.btn-s{background:#fff;color:#14171F;border-color:#C9CDD6}.btn-s:hover{background:#EEF0F4;color:#14171F}
+.card{background:#fff;border:1px solid #DDE1E8;border-radius:12px;box-sizing:border-box}
+.lbl{display:block;font:600 13px Inter,sans-serif;color:#3D4350;margin-bottom:6px}
+.in{box-sizing:border-box;width:100%;min-height:44px;padding:0 12px;border:1px solid #C9CDD6;border-radius:8px;font:400 15px Inter,sans-serif;color:#14171F;background:#fff}
+.err{font:500 13px Inter,sans-serif;color:#B42318;margin:6px 0 0}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font:600 12px Inter,sans-serif;white-space:nowrap}
+.cap{margin:0;font:600 12px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#5B6170}
+.st{display:flex;align-items:center;gap:8px;min-height:52px;text-decoration:none;font:600 14px Inter,sans-serif}
+.dot{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:700 12px Inter,sans-serif}
+</style>
+</helmet>
+<div style="min-height: 1040px; font-family: Inter, sans-serif; color: #14171F">
+<header style="background: #14171F; color: #fff">
+<div style="max-width: 1200px; margin: 0 auto; padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<div style="display: flex; align-items: baseline; gap: 10px"><span style="font: 700 19px 'Space Grotesk', sans-serif">ProcureRisk</span><span style="font: 500 14px Inter, sans-serif; color: #B8BECB">Cotação Certa</span></div>
+<span style="font: 500 13px Inter, sans-serif; color: #B8BECB">REQ-001 · Sensor industrial · 100 un. · prazo máx. 10 dias</span>
+</div>
+</header>
+<nav aria-label="Etapas da análise" style="background: #fff; border-bottom: 1px solid #DDE1E8">
+<ol style="max-width: 1200px; margin: 0 auto; padding: 0 32px; list-style: none; display: flex; flex-wrap: wrap; gap: 0 28px; box-sizing: border-box">
+<li><a class="st" href="Main.dc.html" style="color: #166534"><span class="dot" style="background: #E7F4EC; color: #166534">1</span>Requisição</a></li>
+<li><a class="st" href="Extracao.dc.html" style="color: #166534"><span class="dot" style="background: #E7F4EC; color: #166534">2</span>Extração</a></li>
+<li><a class="st" href="Comparacao.dc.html" style="color: #166534"><span class="dot" style="background: #E7F4EC; color: #166534">3</span>Comparação</a></li>
+<li><a class="st" href="Risco.dc.html" aria-current="step" style="color: #14171F; box-shadow: inset 0 -3px 0 #1F4FD1"><span class="dot" style="background: #1F4FD1; color: #fff">4</span>Risco</a></li>
+<li><a class="st" href="Relatorio.dc.html" style="color: #5B6170"><span class="dot" style="background: #EEF0F4; color: #5B6170">5</span>Relatório</a></li>
+</ol>
+</nav>
+<main style="max-width: 1200px; margin: 0 auto; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+<div>
+<h1 style="margin: 0; font: 700 30px 'Space Grotesk', sans-serif">Simulação de risco de atraso</h1>
+<p style="margin: 8px 0 0; font-size: 16px; color: #3D4350; max-width: 760px">Custo esperado E = D + p × L. p é a chance de descumprir o prazo prometido; L é a perda adicional se atrasar. Você informa as premissas; a IA nunca as inventa.</p>
+</div>
+<span class="tag" style="background: #FFF4E5; color: #8A4B08; font-size: 13px; padding: 6px 14px">Cenário hipotético</span>
+</div>
+<section class="card" style="padding: 20px 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+<h2 style="margin: 0; font: 600 18px 'Space Grotesk', sans-serif">Premissas por fornecedor</h2>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button class="btn btn-s" type="button" onClick="{{presetDemo}}" style="min-height: 40px; font-size: 14px">Cenário de demonstração</button>
+<button class="btn btn-s" type="button" onClick="{{presetZero}}" style="min-height: 40px; font-size: 14px">Sensibilidade: L = 0</button>
+</div>
+</div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="2">
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; align-items: start; padding-top: 14px; border-top: 1px solid #EDEFF3">
+<div><p class="cap">{{r.nome}}</p><p style="margin: 8px 0 0; font: 600 16px Inter, sans-serif">D = {{r.dTxt}}</p><p style="margin: 2px 0 0; font-size: 13px; color: #5B6170">prazo {{r.prazo}} dias</p></div>
+<div><label class="lbl" for="{{r.pId}}">p (0 a 1)</label><input class="in" id="{{r.pId}}" value="{{r.p}}" onChange="{{r.onP}}" style="border-color: {{r.pBorder}}"><sc-if value="{{r.pBad}}" hint-placeholder-val="{{ false }}"><p class="err" role="alert">Use um valor entre 0 e 1.</p></sc-if></div>
+<div><label class="lbl" for="{{r.lId}}">L — perda (R$)</label><input class="in" id="{{r.lId}}" value="{{r.l}}" onChange="{{r.onL}}" style="border-color: {{r.lBorder}}"><sc-if value="{{r.lBad}}" hint-placeholder-val="{{ false }}"><p class="err" role="alert">A perda não pode ser negativa.</p></sc-if></div>
+<div style="grid-column: span 2"><label class="lbl" for="{{r.fId}}">Fonte da premissa</label><input class="in" id="{{r.fId}}" value="{{r.fonte}}" onChange="{{r.onF}}" placeholder="Obrigatória"></div>
+<div><label class="lbl" for="{{r.nId}}">Natureza</label><select class="in" id="{{r.nId}}" value="{{r.nat}}" onChange="{{r.onN}}"><option value="Hipótese">Hipótese</option><option value="Histórico">Histórico</option></select></div>
+</div>
+</sc-for>
+</section>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<section class="card" style="padding: 20px 24px">
+<p class="cap">Ranking-base · custo direto (D)</p>
+<ol style="list-style: none; margin: 12px 0 0; padding: 0">
+<li style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #EDEFF3"><span style="font-weight: 600">1. Fornecedor A</span><span style="font-variant-numeric: tabular-nums">R$ 10.000,00</span></li>
+<li style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 0"><span style="font-weight: 600">2. Fornecedor B</span><span style="font-variant-numeric: tabular-nums">R$ 12.000,00</span></li>
+</ol>
+</section>
+<section class="card" style="padding: 20px 24px; border-color: {{econBorder}}">
+<p class="cap" style="color: #1F4FD1">Ranking econômico · custo esperado (E)</p>
+<sc-if value="{{econOk}}" hint-placeholder-val="{{ true }}">
+<ol style="list-style: none; margin: 12px 0 0; padding: 0">
+<sc-for list="{{econ}}" as="e" hint-placeholder-count="2">
+<li style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #EDEFF3"><span style="font-weight: 600">{{e.pos}}. {{e.nome}}</span><span style="font-variant-numeric: tabular-nums">{{e.eTxt}}</span></li>
+</sc-for>
+</ol>
+</sc-if>
+<sc-if value="{{econNo}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 12px 0 0; font-size: 15px; line-height: 1.5; color: #8A4B08">Indisponível: todas as propostas elegíveis precisam de p, L e fonte válidos. O ranking-base continua valendo, mas não é uma conclusão sobre risco.</p>
+</sc-if>
+</section>
+</div>
+<section class="card" style="padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 20px 40px; border: 2px solid #1F4FD1">
+<div style="flex: 2 1 420px; min-width: 0">
+<p class="cap" style="color: #1F4FD1">{{recCap}}</p>
+<p style="margin: 6px 0 0; font: 700 24px 'Space Grotesk', sans-serif">{{recNome}}</p>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: #3D4350">{{recTxt}}</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0">
+<p class="cap">Alçada indicada</p>
+<p style="margin: 6px 0 0; font: 700 20px 'Space Grotesk', sans-serif">{{alcada}}</p>
+<p style="margin: 6px 0 0; font-size: 14px; color: #3D4350">Pelo custo direto de {{recNome}} ({{recD}}), não pelo custo esperado.</p>
+</div>
+</section>
+<div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+<a class="btn btn-s" href="Comparacao.dc.html">Voltar à comparação</a>
+<a class="btn btn-p" href="Relatorio.dc.html">Gerar relatório</a>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const v = s.v || { A_p: '0,30', A_l: '20.000,00', A_f: 'Hipótese de demonstração', A_n: 'Hipótese', B_p: '0,05', B_l: '20.000,00', B_f: 'Hipótese de demonstração', B_n: 'Hipótese' };
+    const set = (k) => (e) => this.setState({ v: { ...v, [k]: e.target.value } });
+    const num = (t) => { t = String(t).trim(); if (t === '') return NaN; if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); return Number(t); };
+    const fmt = (n) => 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const alc = (d) => d <= 5000 ? 'Comprador' : d <= 20000 ? 'Gerente' : 'Diretoria';
+    const sup = [{ id: 'A', nome: 'Fornecedor A', d: 10000, prazo: 8 }, { id: 'B', nome: 'Fornecedor B', d: 12000, prazo: 5 }];
+    const rows = sup.map((x) => {
+      const p = num(v[x.id + '_p']); const l = num(v[x.id + '_l']);
+      const pOk = isFinite(p) && p >= 0 && p <= 1; const lOk = isFinite(l) && l >= 0;
+      const fOk = String(v[x.id + '_f']).trim() !== '';
+      return { ...x, dTxt: fmt(x.d), pId: x.id + 'p', lId: x.id + 'l', fId: x.id + 'f', nId: x.id + 'n',
+        p: v[x.id + '_p'], l: v[x.id + '_l'], fonte: v[x.id + '_f'], nat: v[x.id + '_n'],
+        onP: set(x.id + '_p'), onL: set(x.id + '_l'), onF: set(x.id + '_f'), onN: set(x.id + '_n'),
+        pBad: !pOk && String(v[x.id + '_p']).trim() !== '', lBad: !lOk && String(v[x.id + '_l']).trim() !== '',
+        pBorder: pOk ? '#C9CDD6' : '#B42318', lBorder: lOk ? '#C9CDD6' : '#B42318',
+        ok: pOk && lOk && fOk, e: pOk && lOk ? Math.round((x.d + p * l) * 100) / 100 : null };
+    });
+    const econOk = rows.every((r) => r.ok);
+    const econ = econOk ? [...rows].sort((a, b) => a.e - b.e || a.d - b.d || a.prazo - b.prazo || a.nome.localeCompare(b.nome)).map((r, i) => ({ pos: i + 1, nome: r.nome, eTxt: fmt(r.e) })) : [];
+    const sorted = econOk ? [...rows].sort((a, b) => a.e - b.e || a.d - b.d || a.prazo - b.prazo || a.nome.localeCompare(b.nome)) : [];
+    const rec = econOk ? sorted[0] : rows[0];
+    let recTxt;
+    if (!econOk) recTxt = 'Sem premissas completas, vale a escolha por custo direto (R$ 10.000,00). Não é uma conclusão sobre risco.';
+    else {
+      const diff = fmt(Math.round((sorted[1].e - sorted[0].e) * 100) / 100);
+      recTxt = 'Custo esperado ' + fmt(rec.e) + ', ' + diff + ' abaixo de ' + sorted[1].nome + '. ' + (rec.id !== 'A' ? 'Difere da escolha por custo direto (Fornecedor A).' : 'Coincide com a escolha por custo direto.') + ' Diferença esperada, não economia garantida.';
+    }
+    return {
+      rows, econ, econOk, econNo: !econOk, econBorder: econOk ? '#1F4FD1' : '#E8B35C',
+      recCap: econOk ? 'Recomendação no cenário' : 'Recomendação por custo direto',
+      recNome: rec.nome, recTxt, recD: fmt(rec.d), alcada: alc(rec.d),
+      presetDemo: () => this.setState({ v: { ...v, A_p: '0,30', A_l: '20.000,00', B_p: '0,05', B_l: '20.000,00' } }),
+      presetZero: () => this.setState({ v: { ...v, A_l: '0,00', B_l: '0,00' } })
+    };
+  }
+}
+</script>
+</body>
+</html>

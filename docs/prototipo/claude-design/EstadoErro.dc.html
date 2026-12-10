@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Estado de erro: IA indisponível</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F5F7}
+a{color:#1F4FD1}a:hover{color:#163A9C}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:8px;font:600 15px Inter,sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;box-sizing:border-box}
+.btn-p{background:#1F4FD1;color:#fff}.btn-p:hover{background:#163A9C;color:#fff}
+.btn-s{background:#fff;color:#14171F;border-color:#C9CDD6}.btn-s:hover{background:#EEF0F4;color:#14171F}
+.btn-off{background:#E3E6EC;color:#5B6170;cursor:not-allowed}
+.card{background:#fff;border:1px solid #DDE1E8;border-radius:12px;box-sizing:border-box}
+.lbl{display:block;font:600 13px Inter,sans-serif;color:#3D4350;margin-bottom:6px}
+.in{box-sizing:border-box;width:100%;min-height:44px;padding:0 12px;border:1px solid #C9CDD6;border-radius:8px;font:400 15px Inter,sans-serif;color:#14171F;background:#fff}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font:600 12px Inter,sans-serif;white-space:nowrap}
+.st{display:flex;align-items:center;gap:8px;min-height:52px;text-decoration:none;font:600 14px Inter,sans-serif}
+.dot{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:700 12px Inter,sans-serif}
+</style>
+</helmet>
+<div style="min-height: 980px; font-family: Inter, sans-serif; color: #14171F">
+<header style="background: #14171F; color: #fff">
+<div style="max-width: 1200px; margin: 0 auto; padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<div style="display: flex; align-items: baseline; gap: 10px"><span style="font: 700 19px 'Space Grotesk', sans-serif">ProcureRisk</span><span style="font: 500 14px Inter, sans-serif; color: #B8BECB">Cotação Certa</span></div>
+<span style="font: 500 13px Inter, sans-serif; color: #B8BECB">REQ-001 · Sensor industrial · 100 un. · prazo máx. 10 dias</span>
+</div>
+</header>
+<nav aria-label="Etapas da análise" style="background: #fff; border-bottom: 1px solid #DDE1E8">
+<ol style="max-width: 1200px; margin: 0 auto; padding: 0 32px; list-style: none; display: flex; flex-wrap: wrap; gap: 0 28px; box-sizing: border-box">
+<li><a class="st" href="Main.dc.html" style="color: #166534"><span class="dot" style="background: #E7F4EC; color: #166534">1</span>Requisição</a></li>
+<li><a class="st" href="Extracao.dc.html" aria-current="step" style="color: #14171F; box-shadow: inset 0 -3px 0 #1F4FD1"><span class="dot" style="background: #1F4FD1; color: #fff">2</span>Extração</a></li>
+<li><span class="st" style="color: #5B6170"><span class="dot" style="background: #EEF0F4; color: #5B6170">3</span>Comparação</span></li>
+<li><span class="st" style="color: #5B6170"><span class="dot" style="background: #EEF0F4; color: #5B6170">4</span>Risco</span></li>
+<li><span class="st" style="color: #5B6170"><span class="dot" style="background: #EEF0F4; color: #5B6170">5</span>Relatório</span></li>
+</ol>
+</nav>
+<main style="max-width: 1200px; margin: 0 auto; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<h1 style="margin: 0; font: 700 30px 'Space Grotesk', sans-serif">Revise os dados extraídos</h1>
+<div role="alert" style="display: flex; gap: 14px; align-items: flex-start; padding: 16px 20px; background: #FDF3F2; border: 1px solid #F1B8B2; border-radius: 12px">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><circle cx="12" cy="12" r="10"></circle><path d="M12 7v6"></path><path d="M12 17h.01"></path></svg>
+<div style="flex: 1; min-width: 0">
+<p style="margin: 0; font: 600 16px Inter, sans-serif; color: #8F1D14">Não foi possível extrair a proposta do Fornecedor B</p>
+<p style="margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: #5C1810">O serviço de IA não respondeu em 30 segundos. As propostas de A e C foram mantidas. Tente de novo ou digite os dados de B.</p>
+</div>
+<button class="btn btn-s" type="button" onClick="{{retry}}" style="flex: none">{{retryLabel}}</button>
+</div>
+<section class="card" style="padding: 8px 24px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #EDEFF3"><span style="font-weight: 600">Fornecedor A</span><span style="color: #3D4350; font-size: 14px">R$ 99,00 · frete R$ 100,00 · 8 dias</span><span class="tag" style="background: #E7F4EC; color: #166534">Confirmada</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0"><span style="font-weight: 600">Fornecedor C</span><span style="color: #3D4350; font-size: 14px">R$ 80,00 · frete grátis · 15 dias</span><span class="tag" style="background: #E7F4EC; color: #166534">Confirmada</span></div>
+</section>
+<section class="card" style="padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; border: 2px solid {{bBorder}}">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+<div style="display: flex; align-items: baseline; gap: 12px"><h2 style="margin: 0; font: 600 19px 'Space Grotesk', sans-serif">Fornecedor B</h2><span style="font: 400 13px ui-monospace, Consolas, monospace; color: #5B6170">emails/b.txt</span></div>
+<span class="tag" style="background: {{bTagBg}}; color: {{bTagFg}}">{{bTag}}</span>
+</div>
+<p style="margin: 0; font-size: 14px; color: #3D4350">Entrada manual: copie os valores do e-mail. Campos vazios ficam pendentes, nunca viram zero.</p>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+<div><label class="lbl" for="bp">Preço unitário (R$)</label><input class="in" id="bp" placeholder="Ex.: 119,00" value="{{p}}" onChange="{{onP}}"></div>
+<div><label class="lbl" for="bf">Frete (R$)</label><input class="in" id="bf" placeholder="Ex.: 100,00" value="{{f}}" onChange="{{onF}}"></div>
+<div><label class="lbl" for="bd">Prazo (dias)</label><input class="in" id="bd" placeholder="Ex.: 5" value="{{d}}" onChange="{{onD}}"></div>
+<div><label class="lbl" for="bq">Item e quantidade</label><input class="in" id="bq" placeholder="Ex.: 100 sensores" value="{{q}}" onChange="{{onQ}}"></div>
+</div>
+<div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
+<button class="btn btn-s" type="button" onClick="{{fill}}">Preencher exemplo</button>
+<span style="font-size: 14px; color: #5B6170">{{faltam}}</span>
+</div>
+</section>
+<div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+<a class="btn btn-s" href="Main.dc.html">Voltar</a>
+<sc-if value="{{ok}}" hint-placeholder-val="{{ false }}"><a class="btn btn-p" href="Comparacao.dc.html">Comparar propostas</a></sc-if>
+<sc-if value="{{notOk}}" hint-placeholder-val="{{ true }}"><span class="btn btn-off" aria-disabled="true">Complete o Fornecedor B para comparar</span></sc-if>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const set = (k) => (e) => this.setState({ [k]: e.target.value });
+    const p = s.p ?? '', f = s.f ?? '', d = s.d ?? '', q = s.q ?? '';
+    const n = [p, f, d, q].filter((x) => String(x).trim() === '').length;
+    const ok = n === 0;
+    return {
+      p, f, d, q, onP: set('p'), onF: set('f'), onD: set('d'), onQ: set('q'),
+      ok, notOk: !ok,
+      faltam: ok ? 'Todos os campos preenchidos.' : n + (n === 1 ? ' campo pendente' : ' campos pendentes'),
+      bTag: ok ? 'Entrada manual · confirmada' : 'Pendente', bTagBg: ok ? '#E7F4EC' : '#FFF4E5', bTagFg: ok ? '#166534' : '#8A4B08',
+      bBorder: ok ? '#9CCFAE' : '#E8B35C',
+      fill: () => this.setState({ p: '119,00', f: '100,00', d: '5', q: '100 sensores' }),
+      retryLabel: s.tries ? 'Ainda indisponível · tentar de novo' : 'Tentar de novo',
+      retry: () => this.setState({ tries: (s.tries || 0) + 1 })
+    };
+  }
+}
+</script>
+</body>
+</html>

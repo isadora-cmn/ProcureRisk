@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Revisão da extração</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F5F7}
+a{color:#1F4FD1}a:hover{color:#163A9C}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:8px;font:600 15px Inter,sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;box-sizing:border-box}
+.btn-p{background:#1F4FD1;color:#fff}.btn-p:hover{background:#163A9C;color:#fff}
+.btn-s{background:#fff;color:#14171F;border-color:#C9CDD6}.btn-s:hover{background:#EEF0F4;color:#14171F}
+.btn-off{background:#E3E6EC;color:#5B6170;cursor:not-allowed}
+.card{background:#fff;border:1px solid #DDE1E8;border-radius:12px;box-sizing:border-box}
+.lbl{display:block;font:600 13px Inter,sans-serif;color:#3D4350;margin-bottom:6px}
+.in{box-sizing:border-box;width:100%;min-height:44px;padding:0 12px;border:1px solid #C9CDD6;border-radius:8px;font:400 15px Inter,sans-serif;color:#14171F;background:#fff}
+.ev{margin:6px 0 0;font:400 12px ui-monospace,Consolas,monospace;color:#3D4350;background:#F4F5F7;border-radius:6px;padding:4px 8px}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font:600 12px Inter,sans-serif}
+.st{display:flex;align-items:center;gap:8px;min-height:52px;text-decoration:none;font:600 14px Inter,sans-serif}
+.dot{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:700 12px Inter,sans-serif}
+</style>
+</helmet>
+<div style="min-height: 1180px; font-family: Inter, sans-serif; color: #14171F">
+<header style="background: #14171F; color: #fff">
+<div style="max-width: 1200px; margin: 0 auto; padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<div style="display: flex; align-items: baseline; gap: 10px"><span style="font: 700 19px 'Space Grotesk', sans-serif">ProcureRisk</span><span style="font: 500 14px Inter, sans-serif; color: #B8BECB">Cotação Certa</span></div>
+<span style="font: 500 13px Inter, sans-serif; color: #B8BECB">REQ-001 · Sensor industrial · 100 un. · prazo máx. 10 dias</span>
+</div>
+</header>
+<nav aria-label="Etapas da análise" style="background: #fff; border-bottom: 1px solid #DDE1E8">
+<ol style="max-width: 1200px; margin: 0 auto; padding: 0 32px; list-style: none; display: flex; flex-wrap: wrap; gap: 0 28px; box-sizing: border-box">
+<li><a class="st" href="Main.dc.html" style="color: #166534"><span class="dot" style="background: #E7F4EC; color: #166534">1</span>Requisição</a></li>
+<li><a class="st" href="Extracao.dc.html" aria-current="step" style="color: #14171F; box-shadow: inset 0 -3px 0 #1F4FD1"><span class="dot" style="background: #1F4FD1; color: #fff">2</span>Extração</a></li>
+<li><a class="st" href="Comparacao.dc.html" style="color: #5B6170"><span class="dot" style="background: #EEF0F4; color: #5B6170">3</span>Comparação</a></li>
+<li><a class="st" href="Risco.dc.html" style="color: #5B6170"><span class="dot" style="background: #EEF0F4; color: #5B6170">4</span>Risco</a></li>
+<li><a class="st" href="Relatorio.dc.html" style="color: #5B6170"><span class="dot" style="background: #EEF0F4; color: #5B6170">5</span>Relatório</a></li>
+</ol>
+</nav>
+<main style="max-width: 1200px; margin: 0 auto; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+<div>
+<h1 style="margin: 0; font: 700 30px 'Space Grotesk', sans-serif">Revise os dados extraídos</h1>
+<p style="margin: 8px 0 0; font-size: 16px; color: #3D4350; max-width: 720px">A IA leu cada e-mail e mostra o trecho de onde tirou cada valor. Corrija o que estiver errado e confirme cada proposta.</p>
+</div>
+<span class="tag" style="background: {{countBg}}; color: {{countFg}}; font-size: 14px; padding: 6px 14px">{{count}} de 3 confirmadas</span>
+</div>
+<sc-for list="{{props}}" as="p" hint-placeholder-count="3">
+<section class="card" style="padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; border-color: {{p.border}}">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+<div style="display: flex; align-items: baseline; gap: 12px"><h2 style="margin: 0; font: 600 19px 'Space Grotesk', sans-serif">{{p.nome}}</h2><span style="font: 400 13px ui-monospace, Consolas, monospace; color: #5B6170">{{p.arquivo}}</span></div>
+<span class="tag" style="background: {{p.tagBg}}; color: {{p.tagFg}}">{{p.tag}}</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{p.fields}}" as="f" hint-placeholder-count="4">
+<div><label class="lbl" for="{{f.id}}">{{f.label}}</label><input class="in" id="{{f.id}}" value="{{f.val}}" onChange="{{f.onChange}}"><p class="ev">“{{f.trecho}}”</p></div>
+</sc-for>
+</div>
+<sc-if value="{{p.hasNota}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; color: #3D4350">{{p.nota}}</p></sc-if>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 44px; font: 500 15px Inter, sans-serif; cursor: pointer; align-self: flex-start"><input type="checkbox" checked="{{p.ok}}" onChange="{{p.toggle}}" style="width: 20px; height: 20px; accent-color: #1F4FD1">Confirmo os dados do {{p.nome}}</label>
+</section>
+</sc-for>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+<a class="btn btn-s" href="Main.dc.html">Voltar</a>
+<div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
+<button class="btn btn-s" type="button" onClick="{{confirmAll}}">Confirmar todas</button>
+<sc-if value="{{allOk}}" hint-placeholder-val="{{ false }}"><a class="btn btn-p" href="Comparacao.dc.html">Comparar propostas</a></sc-if>
+<sc-if value="{{notAll}}" hint-placeholder-val="{{ true }}"><span class="btn btn-off" aria-disabled="true">Confirme as 3 propostas para comparar</span></sc-if>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const ok = s.ok || {};
+    const vals = s.vals || {};
+    const base = [
+      { id: 'A', nome: 'Fornecedor A', arquivo: 'emails/a.txt', f: [['preco', 'Preço unitário (R$)', '99,00', 'R$ 99,00 cada'], ['frete', 'Frete (R$)', '100,00', 'frete R$ 100,00'], ['prazo', 'Prazo (dias)', '8', 'entrega em 8 dias'], ['qtd', 'Item e quantidade', '100 sensores', '100 sensores']] },
+      { id: 'B', nome: 'Fornecedor B', arquivo: 'emails/b.txt', f: [['preco', 'Preço unitário (R$)', '119,00', 'R$ 119,00 cada'], ['frete', 'Frete (R$)', '100,00', 'frete R$ 100,00'], ['prazo', 'Prazo (dias)', '5', 'entrega em 5 dias'], ['qtd', 'Item e quantidade', '100 sensores', '100 sensores']] },
+      { id: 'C', nome: 'Fornecedor C', arquivo: 'emails/c.txt', nota: 'Frete zero aceito porque o e-mail diz “frete grátis” explicitamente. Ausência de frete nunca vira zero.', f: [['preco', 'Preço unitário (R$)', '80,00', 'R$ 80,00 cada'], ['frete', 'Frete (R$)', '0,00', 'frete grátis'], ['prazo', 'Prazo (dias)', '15', 'entrega em 15 dias'], ['qtd', 'Item e quantidade', '100 sensores', '100 sensores']] }
+    ];
+    const props = base.map((p) => ({
+      nome: p.nome, arquivo: p.arquivo, ok: !!ok[p.id],
+      hasNota: !!p.nota, nota: p.nota || '',
+      tag: ok[p.id] ? 'Confirmada' : 'Extraída pela IA · revisar',
+      tagBg: ok[p.id] ? '#E7F4EC' : '#FFF4E5', tagFg: ok[p.id] ? '#166534' : '#8A4B08',
+      border: ok[p.id] ? '#9CCFAE' : '#DDE1E8',
+      toggle: () => this.setState({ ok: { ...ok, [p.id]: !ok[p.id] } }),
+      fields: p.f.map(([k, label, v, trecho]) => {
+        const key = p.id + '_' + k;
+        return { id: key, label, trecho, val: vals[key] ?? v, onChange: (e) => this.setState({ vals: { ...vals, [key]: e.target.value } }) };
+      })
+    }));
+    const count = ['A', 'B', 'C'].filter((k) => ok[k]).length;
+    return {
+      props, count, allOk: count === 3, notAll: count !== 3,
+      countBg: count === 3 ? '#E7F4EC' : '#EEF0F4', countFg: count === 3 ? '#166534' : '#3D4350',
+      confirmAll: () => this.setState({ ok: { A: true, B: true, C: true } })
+    };
+  }
+}
+</script>
+</body>
+</html>

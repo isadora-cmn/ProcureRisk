@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Estado provisório: proposta pendente</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F5F7}
+a{color:#1F4FD1}a:hover{color:#163A9C}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:8px;font:600 15px Inter,sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;box-sizing:border-box}
+.btn-p{background:#1F4FD1;color:#fff}.btn-p:hover{background:#163A9C;color:#fff}
+.btn-s{background:#fff;color:#14171F;border-color:#C9CDD6}.btn-s:hover{background:#EEF0F4;color:#14171F}
+.btn-off{background:#E3E6EC;color:#5B6170;cursor:not-allowed}
+.card{background:#fff;border:1px solid #DDE1E8;border-radius:12px;box-sizing:border-box}
+.in{box-sizing:border-box;width:100%;min-height:44px;padding:0 12px;border:1px solid #C9CDD6;border-radius:8px;font:400 15px Inter,sans-serif;color:#14171F;background:#fff}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font:600 12px Inter,sans-serif;white-space:nowrap}
+.th{font:600 12px Inter,sans-serif;color:#5B6170;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:10px 16px;border-bottom:1px solid #DDE1E8}
+.td{padding:14px 16px;border-bottom:1px solid #EDEFF3;font:400 15px Inter,sans-serif;color:#14171F;vertical-align:top}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.cap{margin:0;font:600 12px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#5B6170}
+.st{display:flex;align-items:center;gap:8px;min-height:52px;text-decoration:none;font:600 14px Inter,sans-serif}
+.dot{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:700 12px Inter,sans-serif}
+</style>
+</helmet>
+<div style="min-height: 960px; font-family: Inter, sans-serif; color: #14171F">
+<header style="background: #14171F; color: #fff">
+<div style="max-width: 1200px; margin: 0 auto; padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<div style="display: flex; align-items: baseline; gap: 10px"><span style="font: 700 19px 'Space Grotesk', sans-serif">ProcureRisk</span><span style="font: 500 14px Inter, sans-serif; color: #B8BECB">Cotação Certa</span></div>
+<span style="font: 500 13px Inter, sans-serif; color: #B8BECB">REQ-001 · Sensor industrial · 100 un. · prazo máx. 10 dias</span>
+</div>
+</header>
+<nav aria-label="Etapas da análise" style="background: #fff; border-bottom: 1px solid #DDE1E8">
+<ol style="max-width: 1200px; margin: 0 auto; padding: 0 32px; list-style: none; display: flex; flex-wrap: wrap; gap: 0 28px; box-sizing: border-box">
+<li><a class="st" href="Main.dc.html" style="color: #166534"><span class="dot" style="background: #E7F4EC; color: #166534">1</span>Requisição</a></li>
+<li><a class="st" href="Extracao.dc.html" style="color: #166534"><span class="dot" style="background: #E7F4EC; color: #166534">2</span>Extração</a></li>
+<li><a class="st" href="Comparacao.dc.html" aria-current="step" style="color: #14171F; box-shadow: inset 0 -3px 0 #1F4FD1"><span class="dot" style="background: #1F4FD1; color: #fff">3</span>Comparação</a></li>
+<li><span class="st" style="color: #5B6170"><span class="dot" style="background: #EEF0F4; color: #5B6170">4</span>Risco</span></li>
+<li><span class="st" style="color: #5B6170"><span class="dot" style="background: #EEF0F4; color: #5B6170">5</span>Relatório</span></li>
+</ol>
+</nav>
+<main style="max-width: 1200px; margin: 0 auto; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<h1 style="margin: 0; font: 700 30px 'Space Grotesk', sans-serif">Comparação por custo direto</h1>
+<div role="status" style="display: flex; gap: 14px; align-items: flex-start; padding: 16px 20px; background: {{bannerBg}}; border: 1px solid {{bannerBorder}}; border-radius: 12px">
+<div style="flex: 1; min-width: 0">
+<p style="margin: 0; font: 600 16px Inter, sans-serif; color: {{bannerFg}}">{{bannerTitle}}</p>
+<p style="margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: #3D4350">{{bannerTxt}}</p>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section class="card" style="flex: 999 1 600px; min-width: 0; overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; min-width: 600px">
+<thead><tr><th class="th">Fornecedor</th><th class="th num">Preço un.</th><th class="th num">Frete</th><th class="th num">Prazo</th><th class="th num">Custo direto</th><th class="th">Situação</th></tr></thead>
+<tbody>
+<tr><td class="td" style="font-weight: 600">Fornecedor A</td><td class="td num">R$ 99,00</td><td class="td num">R$ 100,00</td><td class="td num">8 dias</td><td class="td num" style="font-weight: 700">R$ 10.000,00</td><td class="td"><span class="tag" style="background: #E7F4EC; color: #166534">Válida</span></td></tr>
+<tr style="background: {{bRowBg}}"><td class="td" style="font-weight: 600">Fornecedor B</td><td class="td num">R$ 119,00</td><td class="td num" style="color: {{bFreteFg}}; font-weight: 600">{{bFrete}}</td><td class="td num">5 dias</td><td class="td num" style="font-weight: 700">{{bD}}</td><td class="td"><span class="tag" style="background: {{bTagBg}}; color: {{bTagFg}}">{{bTag}}</span>
+<sc-if value="{{pend}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 6px 0 10px; font-size: 13px; color: #6B3A06">O e-mail não informa o frete. Ausência não é frete zero.</p>
+<div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+<label for="fr" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Frete do Fornecedor B</label>
+<input class="in" id="fr" placeholder="Frete R$" value="{{frete}}" onChange="{{onFrete}}" style="width: 120px">
+<button class="btn btn-p" type="button" onClick="{{confirmar}}" style="min-height: 44px; padding: 0 14px; font-size: 14px">Confirmar frete</button>
+<button class="btn btn-s" type="button" onClick="{{excluir}}" style="min-height: 44px; padding: 0 14px; font-size: 14px">Excluir B</button>
+</div>
+</sc-if>
+</td></tr>
+<tr style="background: #FDF3F2"><td class="td" style="font-weight: 600">Fornecedor C</td><td class="td num">R$ 80,00</td><td class="td num">R$ 0,00</td><td class="td num" style="color: #B42318; font-weight: 600">15 dias</td><td class="td num" style="color: #5B6170">R$ 8.000,00</td><td class="td"><span class="tag" style="background: #B42318; color: #fff">Eliminada</span><p style="margin: 6px 0 0; font-size: 13px; color: #8F1D14">Prazo acima do máximo.</p></td></tr>
+</tbody>
+</table>
+</section>
+<aside style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section class="card" style="padding: 20px; border: 2px dashed {{recBorder}}">
+<p class="cap" style="color: {{recCapFg}}">{{recCap}}</p>
+<p style="margin: 8px 0 0; font: 700 24px 'Space Grotesk', sans-serif">Fornecedor A</p>
+<p style="margin: 4px 0 0; font-size: 15px; color: #3D4350">R$ 10.000,00 · 8 dias</p>
+</section>
+<section class="card" style="padding: 20px">
+<p class="cap">{{alcCap}}</p>
+<p style="margin: 8px 0 0; font: 700 20px 'Space Grotesk', sans-serif">Gerente</p>
+<p style="margin: 6px 0 0; font-size: 14px; color: #3D4350">{{alcTxt}}</p>
+</section>
+</aside>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+<button class="btn btn-s" type="button" onClick="{{reset}}">Voltar ao estado pendente</button>
+<sc-if value="{{final}}" hint-placeholder-val="{{ false }}"><a class="btn btn-p" href="Relatorio.dc.html">Gerar relatório final</a></sc-if>
+<sc-if value="{{pend}}" hint-placeholder-val="{{ true }}"><span class="btn btn-off" aria-disabled="true">Resolva a pendência para gerar o relatório final</span></sc-if>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const mode = s.mode || 'pend';
+    const fmt = (n) => 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const t = String(s.frete ?? '').trim();
+    const fv = Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t);
+    const pend = mode === 'pend';
+    const fixed = mode === 'frete';
+    const excl = mode === 'excl';
+    return {
+      pend, final: !pend, frete: s.frete ?? '',
+      onFrete: (e) => this.setState({ frete: e.target.value }),
+      confirmar: () => { if (t !== '' && isFinite(fv) && fv >= 0) this.setState({ mode: 'frete' }); },
+      excluir: () => this.setState({ mode: 'excl' }),
+      reset: () => this.setState({ mode: 'pend', frete: '' }),
+      bannerTitle: pend ? 'Resultado provisório: 1 proposta pendente' : excl ? 'Resultado final: Fornecedor B excluído por você' : 'Resultado final: pendência resolvida',
+      bannerTxt: pend ? 'A recomendação abaixo pode mudar. Informe o frete do Fornecedor B ou exclua a proposta explicitamente antes de encaminhar para aprovação.' : excl ? 'A exclusão fica registrada no relatório com o motivo: frete não informado.' : 'O frete informado fica registrado como confirmação manual.',
+      bannerBg: pend ? '#FFF4E5' : '#E7F4EC', bannerBorder: pend ? '#E8B35C' : '#9CCFAE', bannerFg: pend ? '#6B3A06' : '#14532D',
+      bFrete: fixed ? fmt(fv) : excl ? '—' : 'não informado', bFreteFg: pend ? '#8A4B08' : '#14171F',
+      bD: fixed ? fmt(Math.round((11900 + fv) * 100) / 100) : '—',
+      bTag: pend ? 'Pendente' : excl ? 'Excluída' : 'Válida',
+      bTagBg: pend ? '#FFF4E5' : excl ? '#EEF0F4' : '#E7F4EC', bTagFg: pend ? '#8A4B08' : excl ? '#3D4350' : '#166534',
+      bRowBg: pend ? '#FFFAF2' : '#FFFFFF',
+      recCap: pend ? 'Recomendação provisória' : 'Recomendação por custo direto',
+      recCapFg: pend ? '#8A4B08' : '#1F4FD1', recBorder: pend ? '#E8B35C' : '#1F4FD1',
+      alcCap: pend ? 'Alçada indicativa' : 'Alçada indicada',
+      alcTxt: pend ? 'Sem encaminhamento enquanto houver pendência.' : 'Indicação de papel. Não equivale a aprovação.'
+    };
+  }
+}
+</script>
+</body>
+</html>

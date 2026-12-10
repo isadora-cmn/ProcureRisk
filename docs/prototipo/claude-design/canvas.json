@@ -1,0 +1,183 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "AltA.dc.html": {
+      "h": 620,
+      "title": "Alternativa A · Rankings lado a lado",
+      "w": 760,
+      "x": 0,
+      "y": 2900
+    },
+    "AltB.dc.html": {
+      "h": 620,
+      "is_interactive": true,
+      "title": "Alternativa B · Recomendação em destaque",
+      "w": 760,
+      "x": 840,
+      "y": 2900
+    },
+    "Artboard-7py2.dc.html": {
+      "h": 600,
+      "handmade": true,
+      "page": "page-0u3i47",
+      "title": "Artboard 1",
+      "w": 800,
+      "x": 0,
+      "y": 0
+    },
+    "Comparacao.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "title": "3 · Comparação (custo direto)",
+      "w": 1280,
+      "x": 2720,
+      "y": 0
+    },
+    "EstadoErro.dc.html": {
+      "expand": "fill",
+      "h": 980,
+      "is_interactive": true,
+      "title": "Estado · Erro (IA indisponível, CA18)",
+      "w": 1280,
+      "x": 1360,
+      "y": 1500
+    },
+    "EstadoProvisorio.dc.html": {
+      "expand": "fill",
+      "h": 960,
+      "is_interactive": true,
+      "title": "Estado · Provisório (CA20)",
+      "w": 1280,
+      "x": 2720,
+      "y": 1500
+    },
+    "EstadoVazio.dc.html": {
+      "expand": "fill",
+      "h": 820,
+      "is_interactive": true,
+      "title": "Estado · Vazio (pasta sem propostas)",
+      "w": 1280,
+      "x": 0,
+      "y": 1500
+    },
+    "Extracao.dc.html": {
+      "expand": "fill",
+      "h": 1180,
+      "is_interactive": true,
+      "title": "2 · Revisão da extração",
+      "w": 1280,
+      "x": 1360,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 820,
+      "is_interactive": true,
+      "title": "1 · Requisição",
+      "w": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "Relatorio.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "5 · Relatório e alçada",
+      "w": 1280,
+      "x": 5440,
+      "y": 0
+    },
+    "Risco.dc.html": {
+      "expand": "fill",
+      "h": 1040,
+      "is_interactive": true,
+      "title": "4 · Simulação de risco",
+      "w": 1280,
+      "x": 4080,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-10T14:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "fluxo",
+    "estados",
+    "alternativas",
+    "decisao",
+    "escopo"
+  ],
+  "notes": {
+    "alternativas": {
+      "kind": "title1",
+      "maxW": 2560,
+      "text": "Pergunta em aberto: como mostrar custo direto vs. custo esperado?",
+      "w": 240,
+      "x": 0,
+      "y": 2640
+    },
+    "decisao": {
+      "fill": "orange",
+      "size": 24,
+      "text": "DECISÃO — 10/12/2026\n\nAdotamos a Alternativa A (rankings lado a lado) na tela de risco do fluxo principal: ela deixa visível que B passa à frente de A e por quanto (R$ 3.000,00 de custo esperado), como pedem RN05 e RF11.\n\nA Alternativa B fica como resumo para o aprovador.\n\nRegra mantida: a alçada usa sempre o custo direto (RN07), nunca o custo esperado.\n\nResponsáveis: Alessandra e Isadora.",
+      "w": 420,
+      "x": 1680,
+      "y": 2900
+    },
+    "escopo": {
+      "fill": "gray",
+      "size": 24,
+      "text": "FORA DO ESCOPO — não desenhado\n\nLogin, envio de pedido, aprovação automática, integração com ERP ou marketplace, pagamentos, upload de PDF/imagem, múltiplos itens ou moedas.",
+      "w": 380,
+      "x": 2180,
+      "y": 2900
+    },
+    "estados": {
+      "kind": "title1",
+      "maxW": 4000,
+      "text": "Estados extras: vazio, erro e resultado provisório",
+      "w": 240,
+      "x": 0,
+      "y": 1240
+    },
+    "fluxo": {
+      "kind": "title1",
+      "maxW": 6720,
+      "text": "Fluxo principal: requisição → extração → comparação → risco → relatório",
+      "w": 240,
+      "x": 0,
+      "y": -260
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Extracao.dc.html",
+    "Comparacao.dc.html",
+    "Risco.dc.html",
+    "Relatorio.dc.html",
+    "EstadoVazio.dc.html",
+    "EstadoErro.dc.html",
+    "EstadoProvisorio.dc.html",
+    "AltA.dc.html",
+    "AltB.dc.html",
+    "Artboard-7py2.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "Page 1"
+    },
+    {
+      "id": "page-0u3i47",
+      "name": "Page 2"
+    }
+  ],
+  "title": "ProcureRisk — Protótipo Cotação Certa"
+}

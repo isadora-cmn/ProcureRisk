@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Alternativa A: rankings lado a lado</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F4FD1}a:hover{color:#163A9C}
+</style>
+</helmet>
+<div style="width: 760px; height: 620px; box-sizing: border-box; padding: 36px 40px; background: #F4F5F7; font-family: Inter, sans-serif; color: #14171F; display: flex; flex-direction: column; gap: 18px">
+<div>
+<p style="margin: 0; font: 600 12px Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #1F4FD1">Alternativa A</p>
+<h1 style="margin: 4px 0 0; font: 700 26px 'Space Grotesk', sans-serif">Rankings lado a lado</h1>
+<p style="margin: 6px 0 0; font-size: 14px; color: #3D4350">Os dois critérios aparecem juntos; a mudança de posição fica explícita.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<section style="background: #fff; border: 1px solid #DDE1E8; border-radius: 12px; padding: 16px 18px">
+<p style="margin: 0; font: 600 11px Inter, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #5B6170">Custo direto (D)</p>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #EDEFF3"><span style="font-weight: 600">1. Fornecedor A</span><span style="font-variant-numeric: tabular-nums">R$ 10.000,00</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0"><span style="font-weight: 600">2. Fornecedor B</span><span style="font-variant-numeric: tabular-nums">R$ 12.000,00</span></div>
+</section>
+<section style="background: #fff; border: 2px solid #1F4FD1; border-radius: 12px; padding: 15px 17px">
+<p style="margin: 0; font: 600 11px Inter, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #1F4FD1">Custo esperado (E)</p>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #EDEFF3"><span style="font-weight: 600">1. Fornecedor B <span style="font: 600 11px Inter, sans-serif; color: #166534; background: #E7F4EC; padding: 2px 6px; border-radius: 999px">sobe 1</span></span><span style="font-variant-numeric: tabular-nums">R$ 13.000,00</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0"><span style="font-weight: 600">2. Fornecedor A <span style="font: 600 11px Inter, sans-serif; color: #8F1D14; background: #FDF3F2; padding: 2px 6px; border-radius: 999px">desce 1</span></span><span style="font-variant-numeric: tabular-nums">R$ 16.000,00</span></div>
+</section>
+</div>
+<section style="background: #fff; border: 1px solid #DDE1E8; border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font: 600 11px Inter, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #5B6170">Recomendação no cenário</p>
+<p style="margin: 0; font: 700 20px 'Space Grotesk', sans-serif">Fornecedor B · diferença esperada de R$ 3.000,00</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #3D4350">A tem menor custo direto, mas 30% de chance de atraso com perda de R$ 20.000,00.</p>
+</section>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; background: #EEF0F4; border-radius: 10px; font-size: 13px">
+<span><strong>Alçada:</strong> Gerente, pelo custo direto de B (R$ 12.000,00)</span>
+<span style="color: #8A4B08; font-weight: 600">Cenário hipotético</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":760,"height":620}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

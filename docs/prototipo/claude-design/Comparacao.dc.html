@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Comparação por custo direto</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F5F7}
+a{color:#1F4FD1}a:hover{color:#163A9C}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:8px;font:600 15px Inter,sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;box-sizing:border-box}
+.btn-p{background:#1F4FD1;color:#fff}.btn-p:hover{background:#163A9C;color:#fff}
+.btn-s{background:#fff;color:#14171F;border-color:#C9CDD6}.btn-s:hover{background:#EEF0F4;color:#14171F}
+.card{background:#fff;border:1px solid #DDE1E8;border-radius:12px;box-sizing:border-box}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font:600 12px Inter,sans-serif;white-space:nowrap}
+.th{font:600 12px Inter,sans-serif;color:#5B6170;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:10px 16px;border-bottom:1px solid #DDE1E8}
+.td{padding:14px 16px;border-bottom:1px solid #EDEFF3;font:400 15px Inter,sans-serif;color:#14171F;vertical-align:top}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.st{display:flex;align-items:center;gap:8px;min-height:52px;text-decoration:none;font:600 14px Inter,sans-serif}
+.dot{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:700 12px Inter,sans-serif}
+</style>
+</helmet>
+<div style="min-height: 900px; font-family: Inter, sans-serif; color: #14171F">
+<header style="background: #14171F; color: #fff">
+<div style="max-width: 1200px; margin: 0 auto; padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<div style="display: flex; align-items: baseline; gap: 10px"><span style="font: 700 19px 'Space Grotesk', sans-serif">ProcureRisk</span><span style="font: 500 14px Inter, sans-serif; color: #B8BECB">Cotação Certa</span></div>
+<span style="font: 500 13px Inter, sans-serif; color: #B8BECB">REQ-001 · Sensor industrial · 100 un. · prazo máx. 10 dias</span>
+</div>
+</header>
+<nav aria-label="Etapas da análise" style="background: #fff; border-bottom: 1px solid #DDE1E8">
+<ol style="max-width: 1200px; margin: 0 auto; padding: 0 32px; list-style: none; display: flex; flex-wrap: wrap; gap: 0 28px; box-sizing: border-box">
+<li><a class="st" href="Main.dc.html" style="color: #166534"><span class="dot" style="background: #E7F4EC; color: #166534">1</span>Requisição</a></li>
+<li><a class="st" href="Extracao.dc.html" style="color: #166534"><span class="dot" style="background: #E7F4EC; color: #166534">2</span>Extração</a></li>
+<li><a class="st" href="Comparacao.dc.html" aria-current="step" style="color: #14171F; box-shadow: inset 0 -3px 0 #1F4FD1"><span class="dot" style="background: #1F4FD1; color: #fff">3</span>Comparação</a></li>
+<li><a class="st" href="Risco.dc.html" style="color: #5B6170"><span class="dot" style="background: #EEF0F4; color: #5B6170">4</span>Risco</a></li>
+<li><a class="st" href="Relatorio.dc.html" style="color: #5B6170"><span class="dot" style="background: #EEF0F4; color: #5B6170">5</span>Relatório</a></li>
+</ol>
+</nav>
+<main style="max-width: 1200px; margin: 0 auto; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<div>
+<h1 style="margin: 0; font: 700 30px 'Space Grotesk', sans-serif">Comparação por custo direto</h1>
+<p style="margin: 8px 0 0; font-size: 16px; color: #3D4350">Custo direto = preço unitário × quantidade + frete. Propostas acima do prazo máximo são eliminadas.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+<div class="card" style="padding: 16px 20px"><p style="margin: 0; font-size: 13px; color: #5B6170">Válidas</p><p style="margin: 4px 0 0; font: 700 28px 'Space Grotesk', sans-serif; color: #166534">2</p></div>
+<div class="card" style="padding: 16px 20px"><p style="margin: 0; font-size: 13px; color: #5B6170">Eliminadas</p><p style="margin: 4px 0 0; font: 700 28px 'Space Grotesk', sans-serif; color: #B42318">1</p></div>
+<div class="card" style="padding: 16px 20px"><p style="margin: 0; font-size: 13px; color: #5B6170">Pendentes</p><p style="margin: 4px 0 0; font: 700 28px 'Space Grotesk', sans-serif; color: #3D4350">0</p></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section class="card" style="flex: 999 1 600px; min-width: 0; overflow-x: auto">
+<h2 style="margin: 0; padding: 18px 16px 10px; font: 600 18px 'Space Grotesk', sans-serif">Ranking-base</h2>
+<table style="width: 100%; border-collapse: collapse; min-width: 600px">
+<thead><tr><th class="th">#</th><th class="th">Fornecedor</th><th class="th num">Preço un.</th><th class="th num">Frete</th><th class="th num">Prazo</th><th class="th num">Custo direto</th><th class="th">Situação</th></tr></thead>
+<tbody>
+<tr><td class="td" style="font-weight: 700">1</td><td class="td" style="font-weight: 600">Fornecedor A</td><td class="td num">R$ 99,00</td><td class="td num">R$ 100,00</td><td class="td num">8 dias</td><td class="td num" style="font-weight: 700">R$ 10.000,00</td><td class="td"><span class="tag" style="background: #E7F4EC; color: #166534">Válida</span></td></tr>
+<tr><td class="td" style="font-weight: 700">2</td><td class="td" style="font-weight: 600">Fornecedor B</td><td class="td num">R$ 119,00</td><td class="td num">R$ 100,00</td><td class="td num">5 dias</td><td class="td num" style="font-weight: 700">R$ 12.000,00</td><td class="td"><span class="tag" style="background: #E7F4EC; color: #166534">Válida</span></td></tr>
+<tr style="background: #FDF3F2"><td class="td" style="color: #5B6170">—</td><td class="td" style="font-weight: 600">Fornecedor C</td><td class="td num">R$ 80,00</td><td class="td num">R$ 0,00</td><td class="td num" style="color: #B42318; font-weight: 600">15 dias</td><td class="td num" style="color: #5B6170">R$ 8.000,00</td><td class="td"><span class="tag" style="background: #B42318; color: #fff">Eliminada</span><p style="margin: 6px 0 0; font-size: 13px; color: #8F1D14">Prazo de 15 dias acima do máximo de 10.</p></td></tr>
+</tbody>
+</table>
+</section>
+<aside style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section class="card" style="padding: 20px; border: 2px solid #1F4FD1">
+<p style="margin: 0; font: 600 12px Inter, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #1F4FD1">Recomendação por custo direto</p>
+<p style="margin: 8px 0 0; font: 700 24px 'Space Grotesk', sans-serif">Fornecedor A</p>
+<p style="margin: 4px 0 0; font-size: 15px; color: #3D4350">R$ 10.000,00 · 8 dias</p>
+<p style="margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: #3D4350">Menor custo direto entre as válidas. C seria mais barata, mas promete entregar depois do prazo.</p>
+</section>
+<section class="card" style="padding: 20px">
+<p style="margin: 0; font: 600 12px Inter, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #5B6170">Alçada indicada</p>
+<p style="margin: 8px 0 0; font: 700 20px 'Space Grotesk', sans-serif">Gerente</p>
+<p style="margin: 4px 0 0; font-size: 14px; color: #3D4350">Custo direto entre R$ 5.000,01 e R$ 20.000,00.</p>
+<p style="margin: 10px 0 0; font-size: 13px; color: #5B6170">Indicação de papel. Não equivale a aprovação.</p>
+</section>
+<p style="margin: 0; padding: 14px 16px; background: #EEF3FF; border-radius: 8px; font-size: 14px; line-height: 1.5; color: #1E2A55">Ranking econômico indisponível: informe a probabilidade de atraso e a perda para A e B para ver se a recomendação muda.</p>
+</aside>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+<a class="btn btn-s" href="Extracao.dc.html">Voltar à revisão</a>
+<div style="display: flex; gap: 12px; flex-wrap: wrap">
+<a class="btn btn-s" href="Relatorio.dc.html">Gerar relatório sem risco</a>
+<a class="btn btn-p" href="Risco.dc.html">Simular risco de atraso</a>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
