@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ProcureRisk – Cotação Certa</title>
+  <meta name="description" content="Compare propostas, custos e riscos em um só lugar, com análise econômica e regras de alçada.">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>document.documentElement.classList.add("js")</script>
+</head>
+<body class="theme-dark">
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="site-header" data-header>
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="ProcureRisk, página inicial">
+        <img class="brand-mark" src="assets/img/logo-simbolo.png" alt="" width="44" height="50">
+        <span class="brand-name">ProcureRisk</span>
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="brand-sub">Cotação Certa</span>
+      </a>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+        <span class="sr-only">Abrir menu</span>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+
+      <nav class="nav" id="menu" aria-label="Principal" data-menu>
+        <ul class="nav-list">
+          <li class="has-drop">
+            <button class="nav-link drop-btn" type="button" aria-expanded="false" aria-controls="drop-solucoes" data-drop>
+              Soluções
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <ul class="dropdown" id="drop-solucoes">
+              <li><a href="#cotacao"><strong>Cotação Certa</strong><span>Extração e comparação de propostas</span></a></li>
+              <li><a href="#risco"><strong>Análise de risco</strong><span>Custo esperado e cenários de atraso</span></a></li>
+              <li><a href="#fornecedores"><strong>Fornecedores</strong><span>Prazos, requisitos e pendências</span></a></li>
+              <li><a href="#alcada"><strong>Alçada e relatórios</strong><span>Quem aprova e por quê</span></a></li>
+            </ul>
+          </li>
+          <li><a class="nav-link" href="#como-funciona">Como funciona</a></li>
+          <li><a class="nav-link" href="empresa.html">Conheça nossa empresa</a></li>
+        </ul>
+        <a class="btn btn-grad btn-enter" href="https://claude.ai/artifact/RjuBVnvudp957LrZYSJH4s" target="_blank" rel="noopener">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>
+          Entrar na plataforma
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <!-- HERO -->
+    <section class="hero">
+      <canvas class="wave" data-wave aria-hidden="true"></canvas>
+      <div class="hero-glow" aria-hidden="true"></div>
+
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <span class="accent-line" aria-hidden="true"></span>
+          <h1 class="hero-title">Decisões de compras <span class="grad-text">mais inteligentes.</span></h1>
+          <p class="hero-lead">Compare propostas, custos e riscos em um só lugar, com análise econômica e regras de alçada.</p>
+          <div class="hero-actions">
+            <a class="btn btn-grad btn-lg" href="#como-funciona">
+              Começar agora
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Cubo 3D -->
+        <div class="cube-stage" data-cube-stage>
+          <div class="orbit orbit-a" aria-hidden="true"></div>
+          <div class="orbit orbit-b" aria-hidden="true"></div>
+          <div class="sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+          <div class="cube-tilt" data-cube-tilt>
+            <div class="cube" role="img" aria-label="Cubo girando com as faces Cotação, Risco, Fornecedores, Alçada, Relatório e o símbolo ProcureRisk">
+              <!-- frente: Cotação -->
+              <div class="face face-front">
+                <div class="face-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 7H6"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg>
+                  <span>Cotação</span>
+                </div>
+                <div class="bars"><i style="--h:22%"></i><i style="--h:38%"></i><i style="--h:30%"></i><i style="--h:52%"></i><i style="--h:44%"></i><i style="--h:68%"></i><i style="--h:58%"></i><i style="--h:82%"></i><i style="--h:74%"></i><i style="--h:96%"></i></div>
+              </div>
+              <!-- direita: Fornecedores -->
+              <div class="face face-right">
+                <div class="face-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6"/><path d="M17.5 14.2A6 6 0 0 1 21 20"/></svg>
+                  <span>Fornecedores</span>
+                </div>
+                <ul class="checks">
+                  <li><i></i><b class="ok">✓</b></li>
+                  <li><i></i><b class="ok alt">✓</b></li>
+                  <li><i></i><b class="pend"></b></li>
+                </ul>
+              </div>
+              <!-- trás: Alçada -->
+              <div class="face face-back">
+                <div class="face-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 8h14"/><path d="M5 8 2 15a3.5 3.5 0 0 0 6 0L5 8Z"/><path d="m19 8-3 7a3.5 3.5 0 0 0 6 0l-3-7Z"/></svg>
+                  <span>Alçada</span>
+                </div>
+                <ol class="tiers">
+                  <li><span>Comprador</span><em>até R$ 5 mil</em></li>
+                  <li class="on"><span>Gerente</span><em>até R$ 20 mil</em></li>
+                  <li><span>Diretoria</span><em>acima</em></li>
+                </ol>
+              </div>
+              <!-- esquerda: Risco -->
+              <div class="face face-left">
+                <div class="face-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m8.8 12 2.2 2.2 4.4-4.4"/></svg>
+                  <span>Risco</span>
+                </div>
+                <svg class="gauge" viewBox="0 0 200 120" aria-hidden="true">
+                  <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#22C55E"/><stop offset=".5" stop-color="#FACC15"/><stop offset="1" stop-color="#EF4444"/></linearGradient></defs>
+                  <path d="M20 105a80 80 0 0 1 160 0" fill="none" stroke="url(#gg)" stroke-width="18" stroke-dasharray="22 4"/>
+                  <g class="needle"><path d="M100 105 152 78" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
+                  <circle cx="100" cy="105" r="7" fill="#fff"/>
+                </svg>
+                <div class="lines"><i></i><i></i><i></i></div>
+              </div>
+              <!-- topo: símbolo -->
+              <div class="face face-top">
+                <img src="assets/img/logo-simbolo.png" alt="" width="120" height="136">
+              </div>
+              <!-- base: Relatório -->
+              <div class="face face-bottom">
+                <div class="face-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+                  <span>Relatório</span>
+                </div>
+                <div class="lines"><i></i><i></i><i></i><i></i></div>
+              </div>
+            </div>
+          </div>
+          <div class="cube-shadow" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <a class="scroll-hint" href="#solucoes" aria-label="Rolar para as soluções">
+        <span class="mouse" aria-hidden="true"><i></i></span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </a>
+    </section>
+
+    <!-- SOLUÇÕES -->
+    <section class="section" id="solucoes">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">Soluções</p>
+          <h2 class="section-title">Tudo o que a decisão de compra precisa, <span class="grad-text">no mesmo lugar.</span></h2>
+          <p class="section-lead">Do e-mail do fornecedor ao relatório para o aprovador, cada etapa é explicável e auditável.</p>
+        </header>
+
+        <div class="cards">
+          <article class="card reveal" id="cotacao">
+            <img src="assets/img/icone-ia.png" alt="" width="64" height="64" loading="lazy">
+            <h3>Cotação Certa</h3>
+            <p>A IA lê as propostas recebidas por e-mail e extrai preço, frete e prazo, sempre com o trecho de origem. Você confirma ou corrige antes de qualquer cálculo.</p>
+            <ul class="ticks"><li>Frete ausente nunca vira zero</li><li>Custo direto em reais, com centavos</li></ul>
+          </article>
+          <article class="card reveal" id="risco">
+            <img src="assets/img/icone-risco.png" alt="" width="64" height="64" loading="lazy">
+            <h3>Análise de risco</h3>
+            <p>Simule a chance de atraso e a perda que ele causaria. O custo esperado mostra quando a proposta mais barata não é a melhor escolha.</p>
+            <ul class="ticks"><li>E = D + p × L</li><li>Cenários hipotéticos sempre rotulados</li></ul>
+          </article>
+          <article class="card reveal" id="fornecedores">
+            <img src="assets/img/icone-decisao.png" alt="" width="64" height="64" loading="lazy">
+            <h3>Fornecedores</h3>
+            <p>Propostas fora do prazo ou incompatíveis com os requisitos são eliminadas com o motivo. As incompletas ficam pendentes, nunca são tratadas como válidas.</p>
+            <ul class="ticks"><li>Válidas, eliminadas e pendentes</li><li>Desempate previsível</li></ul>
+          </article>
+          <article class="card reveal" id="alcada">
+            <img src="assets/img/icone-transparencia.png" alt="" width="64" height="64" loading="lazy">
+            <h3>Alçada e relatórios</h3>
+            <p>Indicamos quem deve aprovar pelo custo direto da recomendada e geramos um relatório com entradas, fontes, rankings e premissas.</p>
+            <ul class="ticks"><li>Indicação não é aprovação</li><li>Relatório reproduzível</li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMO FUNCIONA -->
+    <section class="section section-alt" id="como-funciona">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">Como funciona</p>
+          <h2 class="section-title">Cinco passos, <span class="grad-text">nenhuma caixa-preta.</span></h2>
+        </header>
+
+        <ol class="steps">
+          <li class="step reveal"><span class="step-n">1</span><h3>Requisição</h3><p>Item, quantidade, prazo máximo e requisitos técnicos.</p></li>
+          <li class="step reveal"><span class="step-n">2</span><h3>Extração</h3><p>A IA lê os e-mails; você confirma cada campo com o trecho de origem.</p></li>
+          <li class="step reveal"><span class="step-n">3</span><h3>Comparação</h3><p>Custo direto, eliminações por prazo e ranking-base.</p></li>
+          <li class="step reveal"><span class="step-n">4</span><h3>Risco</h3><p>Probabilidade de atraso e perda geram o custo esperado.</p></li>
+          <li class="step reveal"><span class="step-n">5</span><h3>Relatório</h3><p>Recomendação, alçada e premissas, prontos para o aprovador.</p></li>
+        </ol>
+
+        <!-- Simulador -->
+        <div class="sim reveal" data-sim>
+          <div class="sim-copy">
+            <p class="eyebrow">Experimente</p>
+            <h3 class="sim-title">Quando o mais barato sai mais caro</h3>
+            <p>Exemplo fictício: 100 sensores, prazo máximo de 10 dias. A custa R$ 10.000,00 e B custa R$ 12.000,00. Ajuste a chance de atraso de cada um e a perda se atrasar.</p>
+            <div class="sim-controls">
+              <label>Chance de atraso de A <output data-out="pa">30%</output>
+                <input type="range" min="0" max="100" step="1" value="30" data-in="pa"></label>
+              <label>Chance de atraso de B <output data-out="pb">5%</output>
+                <input type="range" min="0" max="100" step="1" value="5" data-in="pb"></label>
+              <label>Perda se atrasar (L) <output data-out="l">R$ 20.000,00</output>
+                <input type="range" min="0" max="50000" step="1000" value="20000" data-in="l"></label>
+            </div>
+          </div>
+          <div class="sim-result">
+            <div class="sim-row">
+              <div class="sim-label"><strong>Fornecedor A</strong><span>D = R$ 10.000,00</span></div>
+              <div class="sim-bar"><i data-bar="a"></i></div>
+              <output class="sim-val" data-val="a">R$ 16.000,00</output>
+            </div>
+            <div class="sim-row">
+              <div class="sim-label"><strong>Fornecedor B</strong><span>D = R$ 12.000,00</span></div>
+              <div class="sim-bar"><i data-bar="b"></i></div>
+              <output class="sim-val" data-val="b">R$ 13.000,00</output>
+            </div>
+            <p class="sim-verdict" data-verdict aria-live="polite">Recomendado no cenário: <strong>Fornecedor B</strong>, R$ 3.000,00 abaixo em custo esperado.</p>
+            <p class="sim-note">Alçada: <strong data-alcada>Gerente</strong>, sempre pelo custo direto da recomendada. Cenário hipotético, não é previsão.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISÕES -->
+    <section class="section" id="visoes">
+      <div class="container split">
+        <div class="split-art reveal">
+          <img class="float" src="assets/img/cubo-vidro.webp" alt="Cubo de vidro com as faces Cotação, Risco e Fornecedores" width="900" height="983" loading="lazy">
+        </div>
+        <div class="split-copy reveal">
+          <p class="eyebrow">Três visões, uma decisão</p>
+          <h2 class="section-title">Cotação, risco e fornecedores <span class="grad-text">lado a lado.</span></h2>
+          <p class="section-lead">O ranking por custo direto e o ranking por custo esperado aparecem juntos. Quando eles divergem, você vê por quê e por quanto.</p>
+          <ul class="ticks big">
+            <li>Mesma entrada, mesmo resultado: regras determinísticas e versionadas</li>
+            <li>O texto dos e-mails é tratado como dado, nunca como instrução</li>
+            <li>A decisão final continua com o comprador e o aprovador</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-band">
+      <div class="container cta-inner reveal">
+        <div>
+          <h2>Pronto para comparar com clareza?</h2>
+          <p>Abra o protótipo e percorra o fluxo completo com dados de demonstração.</p>
+        </div>
+        <a class="btn btn-grad btn-lg" href="https://claude.ai/artifact/RjuBVnvudp957LrZYSJH4s" target="_blank" rel="noopener">
+          Entrar na plataforma
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="brand" href="index.html" aria-label="ProcureRisk, página inicial">
+        <img class="brand-mark" src="assets/img/logo-simbolo.png" alt="" width="36" height="41">
+        <span class="brand-name">ProcureRisk</span>
+      </a>
+      <p>Projeto acadêmico da disciplina Especificar e Construir com IA. Dados de demonstração fictícios.</p>
+      <nav aria-label="Rodapé" class="footer-nav">
+        <a href="#solucoes">Soluções</a>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="empresa.html">Conheça nossa empresa</a>
+      </nav>
+      <p class="copy">© <span data-year>2026</span> ProcureRisk</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>

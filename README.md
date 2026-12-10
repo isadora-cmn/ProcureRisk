@@ -14,6 +14,7 @@ Apoiar decisões de compras corporativas B2B, extraindo dados de propostas de fo
 - [Tech Design](docs/design.md)
 - [Exemplos de uso](docs/prototipo/exemplos.md)
 - [Protótipo clicável (Claude)](docs/prototipo/claude-design/README.md)
+- [Site institucional](site/README.md): abra `site/index.html` no navegador
 
 ## Estado
 Especificação v2.0 e protótipo clicável desktop. Implementação e testes pendentes. Os exemplos e o protótipo usam dados fictícios, não resultados experimentais.
