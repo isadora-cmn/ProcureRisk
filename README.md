@@ -1,9 +1,6 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/logo-escuro.png">
-  <img src="site/assets/img/logo-procurerisk.png" alt="ProcureRisk" width="380">
-</picture>
+<img src="docs/img/logo-readme-cartao.png" alt="ProcureRisk" width="380">
 
 ### Cotação Certa · decisões de compras mais inteligentes
 
@@ -16,7 +13,7 @@ com regras claras de alçada e dados públicos reais como referência.
 ![Regras](https://img.shields.io/badge/regras-v2.0-8B5CF6?style=flat-square)
 ![Dados](https://img.shields.io/badge/dados-Compras.gov.br%20%C2%B7%20BrasilAPI-1F5FD6?style=flat-square)
 
-[**Como rodar**](#-como-rodar) · [**Funcionalidades**](#-funcionalidades) · [**Telas**](#-telas) · [**Dados reais**](#-dados-públicos-reais) · [**Atividade da Aula 04**](#-atividade-da-aula-04-protótipo-clicável) · [**PRD**](docs/prd.md) · [**Tech Design**](docs/design.md)
+[**Como rodar**](#-como-rodar) · [**Funcionalidades**](#-funcionalidades) · [**Telas**](#telas) · [**Dados reais**](#-dados-públicos-reais) · [**Atividade da Aula 04**](#-atividade-da-aula-04-protótipo-clicável) · [**PRD**](docs/prd.md) · [**Tech Design**](docs/design.md)
 
 <img src="docs/img/site.webp" alt="Página inicial do ProcureRisk com o cubo 3D" width="100%">
 
@@ -78,6 +75,8 @@ flowchart LR
 ```
 
 ---
+
+<a id="telas"></a>
 
 ## 🖼️ Telas
 
