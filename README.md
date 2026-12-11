@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/img/logo-readme-cartao.png" alt="ProcureRisk" width="380">
+<img src="docs/img/logo-readme.png" alt="ProcureRisk" width="380">
 
 ### Cotação Certa · decisões de compras mais inteligentes
 
