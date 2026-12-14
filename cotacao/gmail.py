@@ -24,6 +24,7 @@ import os
 import re
 import sys
 from dataclasses import asdict, dataclass
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -47,6 +48,7 @@ class PropostaEmail:
     data: str
     texto: str | None = None
     erro: str | None = None
+    assunto: str = ""
 
 
 def pasta_credenciais() -> Path:
@@ -164,7 +166,7 @@ def propostas_da_mensagem(svc: Any, msg: dict) -> list[PropostaEmail]:
     anexos = [p for p in _partes(msg.get("payload", {})) if p.get("filename", "").lower().endswith((".pdf", ".txt"))]
     for n, p in enumerate(anexos, start=1):
         nome = p["filename"]
-        item = PropostaEmail(f"{mid}:{n}", nome, remetente, data)
+        item = PropostaEmail(f"{mid}:{n}", nome, remetente, data, assunto=assunto)
         try:
             corpo = p.get("body") or {}
             if corpo.get("attachmentId"):
@@ -183,7 +185,7 @@ def propostas_da_mensagem(svc: Any, msg: dict) -> list[PropostaEmail]:
         saida.append(item)
     if not anexos:
         corpo = _corpo(msg)
-        item = PropostaEmail(mid, f"e-mail: {assunto[:80]}", remetente, data)
+        item = PropostaEmail(mid, f"e-mail: {assunto[:80]}", remetente, data, assunto=assunto)
         if not corpo:
             item.erro = "E-mail sem texto e sem anexo PDF ou .txt."
         elif len(corpo.encode("utf-8")) > LIMITE_TEXTO:
@@ -194,12 +196,42 @@ def propostas_da_mensagem(svc: Any, msg: dict) -> list[PropostaEmail]:
     return saida
 
 
+TERMOS_PADRAO = ("orçamento", "orcamento", "cotação", "cotacao", "proposta", "proforma")
+LIMITE_VARREDURA = 50
+LIMITE_DIAS_VARREDURA = 366
+
+
+def consulta_periodo(inicio: date, fim: date, termo: str = "") -> str:
+    """Caixa de entrada no período, só o que parece orçamento: palavras-chave ou PDF anexo."""
+    if fim < inicio:
+        raise ErroGmail("A data final é anterior à inicial.")
+    if (fim - inicio).days > LIMITE_DIAS_VARREDURA:
+        raise ErroGmail("Escolha um período de até 1 ano.")
+    termo = (termo or "").strip()
+    if termo and not re.fullmatch(r"[\w .,/-]{1,60}", termo):
+        raise ErroGmail("Palavra-chave inválida: use letras, números e espaços.")
+    # "before:" do Gmail é exclusivo: soma um dia para incluir a data final
+    base = f"in:inbox after:{inicio:%Y/%m/%d} before:{fim + timedelta(days=1):%Y/%m/%d}"
+    if termo:
+        return f'{base} "{termo}"'
+    return base + " ({" + " ".join(TERMOS_PADRAO) + "} OR filename:pdf)"
+
+
+def varrer(inicio: date, fim: date, termo: str = "", svc: Any = None, ja_vistas: set[str] | None = None) -> list[PropostaEmail]:
+    """Varredura por período: devolve candidatas para o comprador escolher quais importar."""
+    return _executar(consulta_periodo(inicio, fim, termo), svc, ja_vistas, LIMITE_VARREDURA)
+
+
 def buscar(codigo: str, svc: Any = None, ja_vistas: set[str] | None = None, dias: int = 30) -> list[PropostaEmail]:
     """Propostas que chegaram para a requisição, ignorando mensagens já processadas."""
+    return _executar(consulta(codigo, dias), svc, ja_vistas, LIMITE_MENSAGENS)
+
+
+def _executar(q: str, svc: Any, ja_vistas: set[str] | None, maximo: int) -> list[PropostaEmail]:
     svc = svc or servico()
     ja_vistas = ja_vistas or set()
     try:
-        r = svc.users().messages().list(userId="me", q=consulta(codigo, dias), maxResults=LIMITE_MENSAGENS).execute()
+        r = svc.users().messages().list(userId="me", q=q, maxResults=maximo).execute()
         saida: list[PropostaEmail] = []
         for ref in reversed(r.get("messages", []) or []):  # mais antigas primeiro
             if ref["id"] in ja_vistas:
@@ -225,11 +257,21 @@ def main(argv: list[str] | None = None) -> int:
     p_b = sub.add_parser("baixar", help="grava as propostas em .txt para python -m cotacao")
     p_b.add_argument("codigo")
     p_b.add_argument("pasta", type=Path)
+    p_v = sub.add_parser("varrer", help="procura orçamentos na caixa de entrada num período (AAAA-MM-DD)")
+    p_v.add_argument("inicio", type=date.fromisoformat)
+    p_v.add_argument("fim", type=date.fromisoformat)
+    p_v.add_argument("--termo", default="", help="palavra-chave em vez de orçamento/cotação/proposta/PDF")
     args = ap.parse_args(argv)
     try:
         if args.cmd == "login":
             credenciais(interativo=True)
             print(f"Gmail conectado. Token salvo em {pasta_credenciais() / 'token.json'} (fora do repositório).")
+            return 0
+        if args.cmd == "varrer":
+            itens = varrer(args.inicio, args.fim, args.termo)
+            for it in itens:
+                print(f"- {it.data} · {it.assunto[:60]} · {it.arquivo} · " + ("ok" if it.texto else f"erro: {it.erro}"))
+            print(f"{len(itens)} candidata(s) no período.")
             return 0
         itens = buscar(args.codigo)
         if not itens:

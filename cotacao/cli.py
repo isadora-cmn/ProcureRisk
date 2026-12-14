@@ -13,12 +13,14 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import asdict
 from pathlib import Path
 from typing import Callable
 
 from . import VERSAO_REGRAS, __version__
 from . import observability as obs
 from .extractors import CAMPOS, Extrator, FalhaExtracao, conferir_evidencias, criar_extrator
+from .alertas import verificar as verificar_alertas
 from .motor import analisar
 from .pdf import ErroPdf, texto_do_pdf
 from .pricing import normalizar_nome
@@ -249,9 +251,16 @@ def main(argv: list[str] | None = None) -> int:
                    eliminadas=len(res.eliminadas), provisoria=res.provisoria, economico=res.ranking_economico is not None)
 
         dados = relatorio_json(execucao, req, propostas, res, extrator.nome)
+        alertas = verificar_alertas(propostas)
+        dados["alertas"] = [asdict(a) for a in alertas]
         if args.saida:
             args.saida.write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(json.dumps(dados, ensure_ascii=False, indent=2) if args.json else relatorio_texto(req, res))
+        if args.json:
+            print(json.dumps(dados, ensure_ascii=False, indent=2))
+        else:
+            print(relatorio_texto(req, res))
+            for a in alertas:
+                print(f"\nALERTA ({'proposta repetida' if a.tipo == 'repetida' else 'propostas diferentes da mesma empresa'}): {a.mensagem}")
         if args.saida:
             print(f"\nRelatório gravado em {args.saida}", file=sys.stderr)
         return 0

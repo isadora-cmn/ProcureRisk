@@ -134,7 +134,8 @@ def servidor(monkeypatch):
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     falso = SimpleNamespace(ErroGmail=g.ErroGmail, credenciais=lambda: None, como_dicts=g.como_dicts,
-                            buscar=lambda codigo, ja_vistas: g.buscar(codigo, svc=FakeGmail(), ja_vistas=ja_vistas))
+                            buscar=lambda codigo, ja_vistas: g.buscar(codigo, svc=FakeGmail(), ja_vistas=ja_vistas),
+                            varrer=lambda inicio, fim, termo: g.varrer(inicio, fim, termo, svc=FakeGmail()))
     monkeypatch.setattr(mod, "gmail", lambda: falso)
     srv = ThreadingHTTPServer(("127.0.0.1", 0), partial(mod.Manipulador, directory=str(RAIZ / "site")))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -159,3 +160,11 @@ def test_rota_gmail_local(servidor):
 def test_rota_gmail_bloqueia_outros_sites(servidor):
     assert pedir(servidor + "/api/gmail/propostas?codigo=REQ-001", Origin="https://site-malicioso.example")[0] == 403
     assert pedir(servidor + "/api/gmail/status", Host="atacante.example:8000")[0] == 403
+
+
+def test_rota_varredura_por_periodo(servidor):
+    st, d = pedir(servidor + "/api/gmail/varrer?inicio=2026-12-01&fim=2026-12-13&termo=")
+    assert st == 200 and len(d["propostas"]) == 3 and all("assunto" in p for p in d["propostas"])
+    assert pedir(servidor + "/api/gmail/varrer?inicio=ontem&fim=2026-12-13")[0] == 400
+    st, d = pedir(servidor + "/api/gmail/varrer?inicio=2026-12-13&fim=2026-12-01")
+    assert "anterior" in d["erro"]

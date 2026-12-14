@@ -18,6 +18,7 @@ import re
 import sys
 import time
 import urllib.error
+from datetime import date
 import urllib.parse
 import urllib.request
 from functools import partial
@@ -109,6 +110,14 @@ class Manipulador(SimpleHTTPRequestHandler):
             if partes.path == "/api/gmail/propostas":
                 vistas = {v for v in q.get("vistas", [""])[0].split(",") if _ID_GMAIL.match(v)}
                 itens = g.buscar(q.get("codigo", [""])[0], ja_vistas=vistas)
+                return self.responder_json(200, json.dumps({"propostas": g.como_dicts(itens)}, ensure_ascii=False).encode())
+            if partes.path == "/api/gmail/varrer":
+                try:
+                    inicio = date.fromisoformat(q.get("inicio", [""])[0])
+                    fim = date.fromisoformat(q.get("fim", [""])[0])
+                except ValueError:
+                    return self.responder_json(400, '{"erro": "Datas inválidas: use AAAA-MM-DD."}'.encode())
+                itens = g.varrer(inicio, fim, q.get("termo", [""])[0])
                 return self.responder_json(200, json.dumps({"propostas": g.como_dicts(itens)}, ensure_ascii=False).encode())
         except g.ErroGmail as e:
             return self.responder_json(200, json.dumps({"conectado": False, "erro": str(e)}, ensure_ascii=False).encode())

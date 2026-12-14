@@ -223,6 +223,118 @@
     return p;
   }
 
+  /* ----- Gmail: varredura por período (o comprador escolhe o que importar) ----- */
+  function dataISO(d) { return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+  function gm(a) { a.gmail = a.gmail || { vistas: [], itens: [] }; a.gmail.itens = a.gmail.itens || []; a.gmail.vistas = a.gmail.vistas || []; return a.gmail; }
+
+  function varredura() {
+    if (!estado.varredura) {
+      var hoje = new Date();
+      estado.varredura = { inicio: dataISO(new Date(hoje.getTime() - 7 * 86400000)), fim: dataISO(hoje), termo: '', itens: null, sel: {}, carregando: false, erro: null };
+    }
+    return estado.varredura;
+  }
+
+  function previa(it) {
+    if (!it.texto) return '<span style="color:#B3261E">' + esc(it.erro || 'sem texto') + '</span>';
+    var c = X.extrair(it.texto, it.arquivo).campos || {};
+    var v = function (k) { return c[k] && c[k].valor !== null ? String(c[k].valor) : null; };
+    var partes = [v('fornecedor') ? '<strong>' + esc(v('fornecedor')) + '</strong>' : null,
+      v('preco') ? 'R$ ' + esc(v('preco')) + ' un.' : 'preço ?', v('frete') ? 'frete R$ ' + esc(v('frete')) : 'frete ?', v('prazo') ? esc(v('prazo')) + ' dias' : 'prazo ?'];
+    return partes.filter(Boolean).join(' · ');
+  }
+
+  function blocoVarredura(a) {
+    var v = varredura(), g = gm(a);
+    if (v.analise !== a.id) { v.analise = a.id; v.itens = null; v.sel = {}; v.erro = null; }  // resultado é de uma análise só
+    var h = '<div class="row" style="align-items:flex-end;gap:12px;flex-wrap:wrap">' +
+      '<div class="field"><label for="gm-inicio">De</label><input class="input" type="date" id="gm-inicio" value="' + esc(v.inicio) + '"></div>' +
+      '<div class="field"><label for="gm-fim">Até</label><input class="input" type="date" id="gm-fim" value="' + esc(v.fim) + '"></div>' +
+      '<div class="field"><label for="gm-termo">Palavra-chave (opcional)</label><input class="input" id="gm-termo" placeholder="ex.: sensor, REQ-001" value="' + esc(v.termo) + '"></div>' +
+      '<button class="btn btn-grad btn-sm" type="button" data-act="gmail-varrer"' + (v.carregando ? ' disabled' : '') + '>' + (v.carregando ? 'Procurando…' : 'Varrer Gmail') + '</button></div>';
+    if (v.erro) h += banner('err', 'Gmail', esc(v.erro));
+    if (v.itens) {
+      if (!v.itens.length) return h + '<p class="muted small">Nenhum e-mail com cara de orçamento nesse período.</p>';
+      h += '<div class="table-wrap"><table class="table"><thead><tr><th></th><th>Recebido</th><th>De / assunto</th><th>Documento</th><th>O que o sistema leu</th></tr></thead><tbody>';
+      v.itens.forEach(function (it, i) {
+        var ja = g.itens.indexOf(it.id) >= 0;
+        h += '<tr' + (ja ? ' class="muted"' : '') + '><td><input type="checkbox" class="gm-sel" data-i="' + i + '" aria-label="Importar ' + esc(it.arquivo) + '"' +
+          (ja || !it.texto ? ' disabled' : (v.sel[i] ? ' checked' : '')) + '></td>' +
+          '<td class="small">' + esc(new Date(it.data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) || it.data) + '</td>' +
+          '<td class="small">' + esc(it.remetente) + '<div class="muted">' + esc(it.assunto) + '</div></td>' +
+          '<td class="small">' + esc(it.arquivo) + (ja ? '<div><span class="chip chip-info">já importada</span></div>' : '') + '</td>' +
+          '<td class="small">' + previa(it) + '</td></tr>';
+      });
+      var n = Object.keys(v.sel).filter(function (k) { return v.sel[k]; }).length;
+      h += '</tbody></table></div><div class="row"><button class="btn btn-grad btn-sm" type="button" data-act="gmail-importar"' + (n ? '' : ' disabled') + '>Importar selecionadas (' + n + ')</button>' +
+        '<span class="muted small">Cada proposta importada ainda precisa da sua revisão.</span></div>';
+    }
+    return h;
+  }
+
+  function varrerGmail(a) {
+    var v = varredura();
+    v.inicio = document.getElementById('gm-inicio').value; v.fim = document.getElementById('gm-fim').value; v.termo = document.getElementById('gm-termo').value.trim();
+    if (!v.inicio || !v.fim) { toast('Escolha as datas de início e fim.'); return; }
+    v.carregando = true; v.erro = null; rerender();
+    var url = '/api/gmail/varrer?inicio=' + v.inicio + '&fim=' + v.fim + '&termo=' + encodeURIComponent(v.termo);
+    fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+      v.carregando = false;
+      if (d.erro) { v.erro = d.erro; v.itens = null; return rerender(); }
+      var g = gm(a);
+      v.itens = d.propostas || []; v.sel = {};
+      v.itens.forEach(function (it, i) {  // pré-marca o que tem texto, preço e ainda não foi importado
+        if (it.texto && g.itens.indexOf(it.id) < 0) { var c = X.extrair(it.texto, it.arquivo).campos || {}; v.sel[i] = !!(c.preco && c.preco.valor); }
+      });
+      rerender();
+      toast(v.itens.length + ' e-mail(s) encontrado(s). Confira e importe os que forem propostas.');
+    }).catch(function () {
+      v.carregando = false;
+      v.erro = 'Sem resposta do servidor local. Abra a plataforma com "python servidor.py" para usar o Gmail.';
+      rerender();
+    });
+  }
+
+  function importarDoGmail(a, it) {
+    var g = gm(a);
+    if (g.itens.indexOf(it.id) >= 0 || !it.texto) return false;
+    if (a.propostas.length >= 20) return false;
+    var p = adicionarProposta(a, it.texto, it.arquivo);
+    p.origemEmail = { remetente: it.remetente, data: it.data, assunto: it.assunto || '' };
+    g.itens = g.itens.concat(it.id).slice(-200);
+    var msg = it.id.split(':')[0];
+    if (g.vistas.indexOf(msg) < 0) g.vistas = g.vistas.concat(msg).slice(-50);
+    return true;
+  }
+
+  function importarSelecionadas(a) {
+    var v = varredura(), n = 0, sobra = 0;
+    (v.itens || []).forEach(function (it, i) { if (v.sel[i]) { if (importarDoGmail(a, it)) n++; else sobra++; } });
+    v.sel = {};
+    DB.salvarAnalise(a); rerender();
+    toast(n + ' proposta(s) importada(s). Revise os campos.' + (sobra ? ' ' + sobra + ' não entraram (já importadas ou limite de 20).' : ''));
+  }
+
+  view.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.classList && t.classList.contains('gm-sel')) {
+      varredura().sel[t.getAttribute('data-i')] = t.checked;
+      var n = Object.keys(estado.varredura.sel).filter(function (k) { return estado.varredura.sel[k]; }).length;
+      var b = document.querySelector('[data-act="gmail-importar"]');
+      if (b) { b.disabled = !n; b.textContent = 'Importar selecionadas (' + n + ')'; }
+    } else if (t.id === 'gm-inicio' || t.id === 'gm-fim' || t.id === 'gm-termo') {
+      varredura()[t.id.slice(3)] = t.value;
+    }
+  });
+
+  /* ----- Alertas de conflito entre propostas ----- */
+  function blocoAlertas(a) {
+    var lista = window.PRAlertas ? window.PRAlertas.verificar(a.propostas) : [];
+    return lista.map(function (al) {
+      return banner('warn', al.tipo === 'repetida' ? 'Proposta repetida' : 'Propostas diferentes da mesma empresa', esc(al.mensagem));
+    }).join('');
+  }
+
   /* ----- Gmail: respostas com o código da requisição no assunto entram sozinhas ----- */
   var GMAIL_INTERVALO_MS = 60 * 1000;
 
@@ -234,7 +346,7 @@
         : 'Ligado. Verifica a cada minuto' + (g.ultimo ? '; última verificação às ' + esc(new Date(g.ultimo).toLocaleTimeString('pt-BR')) : '') + '.')
       : 'Desligado.';
     return '<div class="field" style="margin-top:16px;border-top:1px solid rgba(0,0,0,.08);padding-top:12px">' +
-      '<label>Receber pelo Gmail</label>' +
+      '<label>Receber automaticamente</label>' +
       '<p class="muted small">Peça a cotação aos fornecedores com <strong>' + esc(cod || 'o código da requisição') + '</strong> no assunto. ' +
       'As respostas que chegarem na caixa de entrada entram aqui sozinhas: anexo PDF ou .txt vira proposta; sem anexo, vale o texto do e-mail. ' +
       'Acesso só de leitura; nada é enviado.</p>' +
@@ -255,16 +367,17 @@
       if (d.erro) { g.erro = d.erro; DB.salvarAnalise(a); if (manual) toast(d.erro); return rerender(); }
       g.erro = null;
       var novas = 0, erros = [];
+      gm(a);
       (d.propostas || []).forEach(function (it) {
-        if ((g.itens || []).indexOf(it.id) >= 0) return;
-        g.itens = (g.itens || []).concat(it.id).slice(-200);
-        var msg = it.id.split(':')[0];
-        if ((g.vistas || []).indexOf(msg) < 0) g.vistas = (g.vistas || []).concat(msg).slice(-50);
-        if (!it.texto) { erros.push(it.arquivo + ': ' + it.erro); return; }
-        if (a.propostas.length >= 20) { erros.push(it.arquivo + ': limite de 20 propostas.'); return; }
-        var p = adicionarProposta(a, it.texto, it.arquivo);
-        p.origemEmail = { remetente: it.remetente, data: it.data };
-        novas++;
+        if (g.itens.indexOf(it.id) >= 0) return;
+        if (!it.texto) {
+          erros.push(it.arquivo + ': ' + it.erro);
+          g.itens = g.itens.concat(it.id).slice(-200);
+          var msg = it.id.split(':')[0];
+          if (g.vistas.indexOf(msg) < 0) g.vistas = g.vistas.concat(msg).slice(-50);
+          return;
+        }
+        if (importarDoGmail(a, it)) novas++; else erros.push(it.arquivo + ': limite de 20 propostas.');
       });
       DB.salvarAnalise(a);
       if (novas || erros.length || manual) {
@@ -287,13 +400,15 @@
     var res = R.analisar(a);
     var porId = {}; res.propostas.forEach(function (x) { porId[x.id] = x; });
     var h = '';
-    h += '<section class="panel no-print"><div class="panel-head"><div><h2>Adicionar propostas</h2><p class="muted small">E-mails em texto (.txt, UTF-8, até 100 KB) ou propostas em PDF com texto (até 5 MB e 20 páginas); até 20 propostas. O texto é tratado como dado: instruções escritas nele são ignoradas. PDF digitalizado (só imagem) não tem texto: digite os dados.</p></div>' +
-      '<div class="row"><button class="btn btn-line btn-sm" type="button" data-act="manual">Digitar manualmente</button></div></div>' +
+    h += '<section class="panel no-print"><div class="panel-head"><div><h2>Buscar propostas no Gmail</h2><p class="muted small">Escolha o período: o sistema procura na caixa de entrada os e-mails que parecem orçamento (PDF anexo ou as palavras orçamento, cotação, proposta) e lê os documentos. Você escolhe quais entram na análise. Acesso só de leitura.</p></div></div>' +
+      blocoVarredura(a) + blocoGmail(a) + '</section>';
+    h += '<details class="panel no-print"><summary><strong>Outras formas de adicionar</strong> <span class="muted small">arrastar arquivos, colar texto ou digitar</span></summary>' +
+      '<p class="muted small">E-mails em texto (.txt, UTF-8, até 100 KB) ou propostas em PDF com texto (até 5 MB e 20 páginas); até 20 propostas. O texto é tratado como dado: instruções escritas nele são ignoradas. PDF digitalizado (só imagem) não tem texto: digite os dados.</p>' +
+      '<div class="row"><button class="btn btn-line btn-sm" type="button" data-act="manual">Digitar manualmente</button></div>' +
       '<div class="grid-2"><div class="drop" id="drop"><img src="assets/img/icone-ia.png" alt=""><strong>Arraste os arquivos .txt ou .pdf aqui</strong><span class="muted small">ou</span>' +
       '<label class="btn btn-grad btn-sm" for="arquivos" style="cursor:pointer">Escolher arquivos</label><input class="sr-only" type="file" id="arquivos" accept=".txt,.pdf,text/plain,application/pdf" multiple></div>' +
       '<div class="field"><label for="colar">Ou cole o texto de um e-mail</label><textarea class="textarea" id="colar" placeholder="Fornecedor X: 100 unidades, R$ 99,00 cada, frete R$ 100,00, entrega em 8 dias."></textarea>' +
-      '<div class="row"><button class="btn btn-line btn-sm" type="button" data-act="colar">Extrair dados do texto</button></div></div></div>' +
-      blocoGmail(a) + '</section>';
+      '<div class="row"><button class="btn btn-line btn-sm" type="button" data-act="colar">Extrair dados do texto</button></div></div></div></details>';
 
     if (!a.propostas.length) {
       h += '<section class="panel"><div class="empty"><img src="assets/img/icone-proposito.png" alt=""><h3>Nenhuma proposta ainda</h3><p>Envie os e-mails dos fornecedores, cole um texto ou digite os dados manualmente. Sem propostas não há comparação nem recomendação.</p></div></section>';
@@ -301,6 +416,7 @@
       return h;
     }
 
+    h += blocoAlertas(a);
     var confirmadas = a.propostas.filter(function (p) { return p.confirmada || p.excluida; }).length;
     h += '<div class="row" style="justify-content:space-between"><p><strong>' + confirmadas + ' de ' + a.propostas.length + '</strong> propostas confirmadas ou excluídas.</p>' +
       '<button class="btn btn-line btn-sm" type="button" data-act="confirmar-todas">Confirmar todas</button></div>';
@@ -385,6 +501,7 @@
     h += '<div class="grid-4"><div class="kpi"><p>Válidas</p><strong style="color:#116B3C">' + res.validas.length + '</strong></div><div class="kpi"><p>Eliminadas</p><strong style="color:#B42318">' + res.eliminadas.length + '</strong></div>' +
       '<div class="kpi"><p>Pendentes</p><strong style="color:#8A4B08">' + res.pendentes.length + '</strong></div><div class="kpi"><p>Excluídas</p><strong>' + res.excluidas.length + '</strong></div></div>';
     if (res.provisoria) h += banner('warn', 'Resultado provisório: ' + res.pendentes.length + ' proposta(s) pendente(s)', ' Resolva os dados no passo 2 ou exclua a proposta explicitamente antes de encaminhar para aprovação.');
+    h += blocoAlertas(a);
 
     h += blocoRecomendacao(a, res, 'comparacao');
 
@@ -479,6 +596,7 @@
       rankingEconomico: res.rankingEconomico ? res.rankingEconomico.map(function (p, i) { return { posicao: i + 1, fornecedor: p.fornecedor, custoEsperado: s(p.E), p: R.formatarProb(p.risco.p), L: s(p.risco.L), fonte: p.risco.fonte, natureza: p.risco.natureza }; }) : null,
       recomendacao: res.recomendacao ? { fornecedor: res.recomendacao.fornecedor, criterio: res.criterio, provisoria: res.provisoria, custoDireto: s(res.recomendacao.D), custoEsperado: s(res.recomendacao.E) } : null,
       alcada: res.alcada, referenciaPublica: estado.precos[a.requisicao.catmat] ? { codigo: a.requisicao.catmat, mediana: estado.precos[a.requisicao.catmat].estatisticas && estado.precos[a.requisicao.catmat].estatisticas.mediana, fonte: estado.precos[a.requisicao.catmat].fonte } : null,
+      alertas: window.PRAlertas ? window.PRAlertas.verificar(a.propostas) : [],
       aviso: 'Indicação de alçada não equivale a aprovação. Nenhum pedido foi enviado.'
     };
     var blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
@@ -837,6 +955,8 @@
         DB.salvarAnalise(a); rerender(); sincronizarGmail(a, true); break;
       case 'gmail-desligar': a.gmail.ativo = false; DB.salvarAnalise(a); rerender(); toast('Recebimento pelo Gmail desligado.'); break;
       case 'gmail-buscar': sincronizarGmail(a, true); break;
+      case 'gmail-varrer': varrerGmail(a); break;
+      case 'gmail-importar': importarSelecionadas(a); break;
       case 'colar':
         var txt = document.getElementById('colar').value;
         if (!txt.trim()) { toast('Cole o texto de um e-mail primeiro.'); break; }

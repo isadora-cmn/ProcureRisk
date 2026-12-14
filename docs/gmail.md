@@ -1,6 +1,17 @@
 # Receber propostas pelo Gmail
 
-A plataforma lê, **só para leitura**, as respostas que chegam na caixa de entrada com o código da requisição no assunto, por exemplo `Re: Cotação REQ-001`. A cada minuto ela confere se chegou algo novo e adiciona as propostas sozinha:
+A plataforma lê o Gmail **só para leitura**, de dois jeitos, no passo **Propostas**:
+
+1. **Varredura por período** (principal). Você escolhe as datas, e opcionalmente uma palavra-chave, e clica em **Varrer Gmail**. O sistema procura na caixa de entrada os e-mails que parecem orçamento: PDF anexo, ou as palavras orçamento, cotação, proposta, proforma. Ele lê os documentos e mostra uma lista com o que extraiu (fornecedor, preço, frete, prazo). Os que têm preço já vêm marcados; você confere e clica em **Importar selecionadas**. O que já foi importado aparece como "já importada".
+2. **Recebimento automático.** As respostas com o código da requisição no assunto, por exemplo `Re: Cotação REQ-001`, entram sozinhas: a cada minuto a plataforma confere se chegou algo novo.
+
+**Alertas.** Depois de importar, a plataforma avisa quando:
+- a mesma empresa aparece duas vezes com os mesmos valores (**proposta repetida**), por exemplo um reenvio;
+- a mesma empresa mandou propostas com valores diferentes (**propostas diferentes da mesma empresa**), por exemplo um orçamento revisado. O alerta mostra as diferenças.
+
+"Mesma empresa" é decidido por CNPJ, pelo domínio do e-mail do remetente (ou pelo endereço inteiro, em Gmail, Hotmail e outros e-mails pessoais) ou pelo nome. CNPJs diferentes nunca são juntados. Os alertas não mudam o cálculo: você decide qual proposta vale e exclui as outras.
+
+Em ambos os modos:
 
 - anexo PDF (com texto) ou `.txt`: cada anexo vira uma proposta;
 - sem anexo: vale o texto do e-mail, sem o pedido original citado na resposta.
@@ -49,6 +60,7 @@ O login fica salvo em `~/.procurerisk/token.json`. **No modo de teste do Google,
 Pelo terminal, sem a plataforma:
 
 ```bash
+python -m cotacao.gmail varrer 2026-12-01 2026-12-13       # orçamentos no período
 python -m cotacao.gmail listar REQ-001
 python -m cotacao.gmail baixar REQ-001 respostas/
 python -m cotacao exemplos/prd/requisicao.json respostas/
@@ -56,7 +68,8 @@ python -m cotacao exemplos/prd/requisicao.json respostas/
 
 ## Como funciona e limites
 
-- **Busca:** `in:inbox subject:"REQ-001" newer_than:30d`, até 20 mensagens. Mensagens já lidas não são baixadas de novo.
+- **Varredura:** `in:inbox after:<início> before:<fim + 1 dia> ({orçamento orcamento cotação cotacao proposta proforma} OR filename:pdf)`, até 50 mensagens e período de até 1 ano. Com palavra-chave, ela substitui esse filtro.
+- **Automático:** `in:inbox subject:"REQ-001" newer_than:30d`, até 20 mensagens. Mensagens já lidas não são baixadas de novo.
 - **Verificação a cada minuto (polling):** notificação instantânea exigiria um endereço público na internet e o Google Cloud Pub/Sub, o que não faz sentido num servidor local.
 - **Segurança:** a rota `/api/gmail/` do `servidor.py` só responde a pedidos vindos do próprio computador (`localhost` / `127.0.0.1`), para que outros sites abertos no navegador não consigam ler os e-mails.
 - **Privacidade:** o log do servidor não registra assunto, remetente nem conteúdo. O texto das propostas fica no `localStorage` do navegador, como as outras propostas.
