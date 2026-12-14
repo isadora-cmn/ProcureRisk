@@ -23,6 +23,7 @@ from .extractors import CAMPOS, Extrator, FalhaExtracao, conferir_evidencias, cr
 from .alertas import verificar as verificar_alertas
 from .motor import analisar
 from .pdf import ErroPdf, texto_do_pdf
+from .planilha import texto_de_csv
 from .pricing import normalizar_nome
 from .reporting import relatorio_json, relatorio_texto
 from .schemas import ErroEntrada, Premissa, Proposta, Requisicao, ler_json, premissas_de_dict, requisicao_de_dict
@@ -52,9 +53,9 @@ def ler_emails(pasta: Path) -> list[tuple[str, str | None, str | None]]:
         raise ErroEntrada(f"Pasta de e-mails não encontrada: {pasta}")
     if not pasta.is_dir():
         raise ErroEntrada(f"Informe uma pasta com os e-mails em .txt: {pasta}")
-    arquivos = sorted(p for p in pasta.iterdir() if p.suffix.lower() in (".txt", ".pdf") and p.is_file() and not p.is_symlink())
+    arquivos = sorted(p for p in pasta.iterdir() if p.suffix.lower() in (".txt", ".pdf", ".csv") and p.is_file() and not p.is_symlink())
     if not arquivos:
-        raise ErroEntrada(f"Nenhum arquivo .txt ou .pdf em {pasta}. Sem propostas não há comparação.")
+        raise ErroEntrada(f"Nenhum arquivo .txt, .csv ou .pdf em {pasta}. Sem propostas não há comparação.")
     if len(arquivos) > LIMITE_PROPOSTAS:
         raise ErroEntrada(f"Há {len(arquivos)} arquivos; o limite é {LIMITE_PROPOSTAS} propostas por execução.")
     saida = []
@@ -74,7 +75,8 @@ def ler_emails(pasta: Path) -> list[tuple[str, str | None, str | None]]:
             saida.append((arq.name, None, "O texto passa do limite de 100 KB por e-mail."))
             continue
         try:
-            saida.append((arq.name, arq.read_text(encoding="utf-8-sig"), None))
+            texto = arq.read_text(encoding="utf-8-sig")
+            saida.append((arq.name, texto_de_csv(texto) if arq.suffix.lower() == ".csv" else texto, None))
         except UnicodeDecodeError:
             saida.append((arq.name, None, "O arquivo não está em UTF-8."))
     return saida
@@ -204,7 +206,7 @@ def revisar(propostas: list[Proposta], req: Requisicao, entrada: Callable[[str],
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m cotacao", description="ProcureRisk · Cotação Certa: compara propostas com regras determinísticas.")
     ap.add_argument("requisicao", type=Path, help="requisicao.json (id, item, quantidade, prazo_maximo_dias, requisitos)")
-    ap.add_argument("emails", type=Path, help="pasta com as propostas: e-mails .txt (UTF-8, até 100 KB) ou PDF com texto (até 5 MB); até 20")
+    ap.add_argument("emails", type=Path, help="pasta com as propostas: e-mails .txt ou planilhas .csv (UTF-8, até 100 KB) ou PDF com texto (até 5 MB); até 20")
     ap.add_argument("--riscos", type=Path, help="riscos.json com p, L e fonte por fornecedor (ativa o ranking econômico)")
     ap.add_argument("--saida", type=Path, help="grava o relatório completo em JSON neste arquivo")
     ap.add_argument("--json", action="store_true", help="imprime o relatório em JSON em vez de texto")

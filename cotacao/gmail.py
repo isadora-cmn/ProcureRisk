@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Any
 
 from .pdf import ErroPdf, texto_de_bytes
+from .planilha import texto_de_csv
 
 ESCOPOS = ["https://www.googleapis.com/auth/gmail.readonly"]
 LIMITE_TEXTO = 100 * 1024
@@ -166,7 +167,7 @@ def propostas_da_mensagem(svc: Any, msg: dict) -> list[PropostaEmail]:
     remetente = _cabecalho(msg, "Reply-To") or _cabecalho(msg, "From")
     data, assunto = _cabecalho(msg, "Date"), _cabecalho(msg, "Subject")
     saida: list[PropostaEmail] = []
-    anexos = [p for p in _partes(msg.get("payload", {})) if p.get("filename", "").lower().endswith((".pdf", ".txt"))]
+    anexos = [p for p in _partes(msg.get("payload", {})) if p.get("filename", "").lower().endswith((".pdf", ".txt", ".csv"))]
     for n, p in enumerate(anexos, start=1):
         nome = p["filename"]
         item = PropostaEmail(f"{mid}:{n}", nome, remetente, data, assunto=assunto)
@@ -177,6 +178,8 @@ def propostas_da_mensagem(svc: Any, msg: dict) -> list[PropostaEmail]:
             else:
                 dados = _b64(corpo.get("data", ""))
             texto = texto_de_bytes(dados) if nome.lower().endswith(".pdf") else dados.decode("utf-8-sig")
+            if nome.lower().endswith(".csv"):
+                texto = texto_de_csv(texto)
             if len(texto.encode("utf-8")) > LIMITE_TEXTO:
                 item.erro = "O texto passa do limite de 100 KB."
             else:
@@ -184,13 +187,13 @@ def propostas_da_mensagem(svc: Any, msg: dict) -> list[PropostaEmail]:
         except ErroPdf as e:
             item.erro = str(e)
         except UnicodeDecodeError:
-            item.erro = "O anexo .txt não está em UTF-8."
+            item.erro = "O anexo .txt/.csv não está em UTF-8."
         saida.append(item)
     if not anexos:
         corpo = _corpo(msg)
         item = PropostaEmail(mid, f"e-mail: {assunto[:80]}", remetente, data, assunto=assunto)
         if not corpo:
-            item.erro = "E-mail sem texto e sem anexo PDF ou .txt."
+            item.erro = "E-mail sem texto e sem anexo PDF, .txt ou .csv."
         elif len(corpo.encode("utf-8")) > LIMITE_TEXTO:
             item.erro = "O texto passa do limite de 100 KB."
         else:

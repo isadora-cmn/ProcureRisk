@@ -1,0 +1,123 @@
+{
+  "$schema": "../../../schemas/riscos.schema.json",
+  "303-p01-rotamax": {
+    "p": "0.10",
+    "L": "15000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "303-p02-esferatec": {
+    "p": "0.20",
+    "L": "15000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "303-p03-girassol": {
+    "p": "0.08",
+    "L": "15000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "303-p04-eixo-forte": {
+    "p": "0.15",
+    "L": "15000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "303-p05-rodaviva": {
+    "p": "0.05",
+    "L": "15000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "303-p06-mancal-norte": {
+    "p": "0.12",
+    "L": "15000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "303-p07-rotamax": {
+    "p": "0.25",
+    "L": "15000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "303-p08-atrito-zero": {
+    "p": "0.10",
+    "L": "15000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "303-p09-precisao-sul": {
+    "p": "0.20",
+    "L": "15000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "303-p10-rolatec": {
+    "p": "0.08",
+    "L": "15000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "303-c01-torquemar": {
+    "p": "0.15",
+    "L": "15000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "303-c02-rumo-pecas": {
+    "p": "0.05",
+    "L": "15000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "303-c03-bucha-e-eixo": {
+    "p": "0.12",
+    "L": "15000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "303-c04-ferrovale": {
+    "p": "0.25",
+    "L": "15000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "303-c05-rodaviva": {
+    "p": "0.10",
+    "L": "15000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "303-c06-mancal-norte": {
+    "p": "0.20",
+    "L": "15000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "303-c07-esferatec-filial-sul": {
+    "p": "0.08",
+    "L": "15000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "303-c08-torquemar": {
+    "p": "0.15",
+    "L": "15000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "303-c09-mecanica-aurora": {
+    "p": "0.05",
+    "L": "15000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "303-c10-rolabras": {
+    "p": "0.12",
+    "L": "15000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  }
+}

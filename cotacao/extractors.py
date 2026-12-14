@@ -73,15 +73,18 @@ class ExtratorLocal:
 
         c = {k: Campo() for k in CAMPOS}
 
-        f = (_achar(t, r"(?:^|\n)\s*(?:fornecedor|empresa|raz[aã]o social)\s*[:\-–]?\s*([^\n:,.;]{2,60})")
+        f = (_achar(t, r"(?:^|\n)\s*(?:fornecedor|empresa|raz[aã]o social)\s*[:;\-–]?\s*([^\n:,.;]{2,60})")
              or _achar(t, r"(?:atenciosamente|att\.?|cordialmente)[,.]?\s*\n+\s*([^\n]{2,60})"))
         if f:
             c["fornecedor"] = Campo(f[0].group(1).strip(), f[1])
         elif nome_arquivo:
             c["fornecedor"] = Campo(re.sub(r"\.[^.]+$", "", nome_arquivo), "nome do arquivo")
 
+        # rótulo explícito com dois-pontos vem primeiro ("Preço unitário: R$ 180,00"): um opcional
+        # "R$ 42,00 cada" não passa na frente; "preço unitário como R$ 99" (manipulação) não casa aqui.
         # "desconto de R$ 5,00 por unidade" não é o preço
-        p = (_achar(t, r"(?<!desconto de )(?<!abatimento de )(?<!acr[ée]scimo de )R\$\s*" + _DINHEIRO
+        p = (_achar(t, r"(?:^|\n)\s*pre[çc]o\s+unit[aá]rio[^\d\n:]{0,20}:\s*(?:R\$\s*)?" + _DINHEIRO)
+             or _achar(t, r"(?<!desconto de )(?<!abatimento de )(?<!acr[ée]scimo de )R\$\s*" + _DINHEIRO
                        + r"\s*(?:cada|por\s+unidade|/\s*un(?:idade|\.)?|a\s+unidade|unit[aá]rio)")
              or _achar(t, r"pre[çc]o\s+unit[aá]rio[^\d\n]{0,25}" + _DINHEIRO)
              or _achar(t, r"valor\s+unit[aá]rio[^\d\n]{0,25}" + _DINHEIRO))
@@ -109,7 +112,7 @@ class ExtratorLocal:
 
         # "15 dias", "30 meses" etc. não são quantidade; "000" de "1.000" também não, mas "1.000" inteiro sim
         q = _achar(t, r"(?<![\d.,])(?<!acima de )(?<!a partir de )(\d{1,3}(?:\.\d{3})+|\d{1,6})\s*(?!(?:dias|horas|meses|anos|semanas|reais|parcelas|vezes)\b)"
-                      r"(?:unidades|unid\.?|un\.|pe[çc]as|itens|p[çc]s|[a-zà-ú]{3,}(?:es|s))\b")
+                      r"(?:unidades|unid\.?|un\.|pe[çc]as|itens|p[çc]s|[a-zà-ú]{3,}(?:es|s))(?![a-zà-ú\d])")
         if q:
             c["quantidade"] = Campo(q[0].group(1).replace(".", ""), q[1])
 

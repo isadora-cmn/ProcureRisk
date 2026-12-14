@@ -1,0 +1,123 @@
+{
+  "$schema": "../../../schemas/riscos.schema.json",
+  "301-p01-termaris": {
+    "p": "0.05",
+    "L": "30000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "301-p02-calvex": {
+    "p": "0.12",
+    "L": "30000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "301-p03-sondare": {
+    "p": "0.25",
+    "L": "30000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "301-p04-pirometra": {
+    "p": "0.10",
+    "L": "30000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "301-p05-vectran": {
+    "p": "0.20",
+    "L": "30000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "301-p06-lumetra": {
+    "p": "0.08",
+    "L": "30000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "301-p07-termaris": {
+    "p": "0.15",
+    "L": "30000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "301-p08-quartzo-azul": {
+    "p": "0.05",
+    "L": "30000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "301-p09-norvane": {
+    "p": "0.12",
+    "L": "30000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "301-p10-estrela-do-vale": {
+    "p": "0.25",
+    "L": "30000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "301-c01-metrion": {
+    "p": "0.10",
+    "L": "30000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "301-c02-celsiq": {
+    "p": "0.20",
+    "L": "30000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "301-c03-duratherm": {
+    "p": "0.08",
+    "L": "30000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "301-c04-ravena": {
+    "p": "0.15",
+    "L": "30000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "301-c05-vectran": {
+    "p": "0.05",
+    "L": "30000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "301-c06-lumetra": {
+    "p": "0.12",
+    "L": "30000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "301-c07-calvex-filial-sul": {
+    "p": "0.25",
+    "L": "30000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "301-c08-metrion": {
+    "p": "0.10",
+    "L": "30000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "301-c09-torvia": {
+    "p": "0.20",
+    "L": "30000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "301-c10-kelvara": {
+    "p": "0.08",
+    "L": "30000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  }
+}

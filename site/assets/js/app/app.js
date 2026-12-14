@@ -348,7 +348,7 @@
     return '<div class="field" style="margin-top:16px;border-top:1px solid rgba(0,0,0,.08);padding-top:12px">' +
       '<label>Receber automaticamente</label>' +
       '<p class="muted small">Peça a cotação aos fornecedores com <strong>' + esc(cod || 'o código da requisição') + '</strong> no assunto. ' +
-      'As respostas que chegarem na caixa de entrada entram aqui sozinhas: anexo PDF ou .txt vira proposta; sem anexo, vale o texto do e-mail. ' +
+      'As respostas que chegarem na caixa de entrada entram aqui sozinhas: anexo PDF, .txt ou .csv vira proposta; sem anexo, vale o texto do e-mail. ' +
       'Acesso só de leitura; nada é enviado.</p>' +
       '<p class="small">' + estadoTxt + '</p><div class="row">' +
       (g.ativo
@@ -403,10 +403,10 @@
     h += '<section class="panel no-print"><div class="panel-head"><div><h2>Buscar propostas no Gmail</h2><p class="muted small">Escolha o período: o sistema procura na caixa de entrada os e-mails que parecem orçamento (PDF anexo ou as palavras orçamento, cotação, proposta) e lê os documentos. Você escolhe quais entram na análise. Acesso só de leitura.</p></div></div>' +
       blocoVarredura(a) + blocoGmail(a) + '</section>';
     h += '<details class="panel no-print"><summary><strong>Outras formas de adicionar</strong> <span class="muted small">arrastar arquivos, colar texto ou digitar</span></summary>' +
-      '<p class="muted small">E-mails em texto (.txt, UTF-8, até 100 KB) ou propostas em PDF com texto (até 5 MB e 20 páginas); até 20 propostas. O texto é tratado como dado: instruções escritas nele são ignoradas. PDF digitalizado (só imagem) não tem texto: digite os dados.</p>' +
+      '<p class="muted small">E-mails em texto (.txt) ou planilhas (.csv), em UTF-8 e até 100 KB, ou propostas em PDF com texto (até 5 MB e 20 páginas); até 20 propostas. O texto é tratado como dado: instruções escritas nele são ignoradas. PDF digitalizado (só imagem) não tem texto: digite os dados.</p>' +
       '<div class="row"><button class="btn btn-line btn-sm" type="button" data-act="manual">Digitar manualmente</button></div>' +
-      '<div class="grid-2"><div class="drop" id="drop"><img src="assets/img/icone-ia.png" alt=""><strong>Arraste os arquivos .txt ou .pdf aqui</strong><span class="muted small">ou</span>' +
-      '<label class="btn btn-grad btn-sm" for="arquivos" style="cursor:pointer">Escolher arquivos</label><input class="sr-only" type="file" id="arquivos" accept=".txt,.pdf,text/plain,application/pdf" multiple></div>' +
+      '<div class="grid-2"><div class="drop" id="drop"><img src="assets/img/icone-ia.png" alt=""><strong>Arraste os arquivos .txt, .csv ou .pdf aqui</strong><span class="muted small">ou</span>' +
+      '<label class="btn btn-grad btn-sm" for="arquivos" style="cursor:pointer">Escolher arquivos</label><input class="sr-only" type="file" id="arquivos" accept=".txt,.csv,.pdf,text/plain,text/csv,application/pdf" multiple></div>' +
       '<div class="field"><label for="colar">Ou cole o texto de um e-mail</label><textarea class="textarea" id="colar" placeholder="Fornecedor X: 100 unidades, R$ 99,00 cada, frete R$ 100,00, entrega em 8 dias."></textarea>' +
       '<div class="row"><button class="btn btn-line btn-sm" type="button" data-act="colar">Extrair dados do texto</button></div></div></div></details>';
 
@@ -907,6 +907,27 @@
     if (tipo === 'precos') { estado.meuPreco = document.getElementById('meu-preco').value.trim(); consultarPrecos(document.getElementById('catmat-in').value.replace(/\D/g, '')); }
   });
 
+  // Planilha .csv vira texto: "Frete;R$ 250,00" -> "Frete: R$ 250,00"; tabelas viram células com " | ".
+  function textoDeCsv(texto) {
+    var linhas = String(texto).replace(/^\uFEFF/, '').split(/\r?\n/);
+    var amostra = linhas.find(function (l) { return l.trim(); }) || '';
+    var sep = [';', ',', '\t'].reduce(function (m, c) { return amostra.split(c).length > amostra.split(m).length ? c : m; }, ';');
+    if (amostra.indexOf(sep) < 0) return texto;
+    return linhas.map(function (l) {
+      var cel = [], atual = '', aspas = false;
+      for (var i = 0; i < l.length; i++) {
+        var ch = l[i];
+        if (ch === '"') { if (aspas && l[i + 1] === '"') { atual += '"'; i++; } else aspas = !aspas; }
+        else if (ch === sep && !aspas) { cel.push(atual.trim()); atual = ''; }
+        else atual += ch;
+      }
+      cel.push(atual.trim());
+      while (cel.length && !cel[cel.length - 1]) cel.pop();
+      if (!cel.length) return '';
+      return cel.length === 2 ? cel[0] + ': ' + cel[1] : cel.join(' | ');
+    }).join('\n');
+  }
+
   function lerArquivos(files) {
     var a = estado.analise; if (!a) return;
     var lista = Array.prototype.slice.call(files || []);
@@ -917,7 +938,7 @@
     lista.forEach(function (file) {
       var fim = function () { if (--pendentes === 0) { DB.salvarAnalise(a); rerender(); if (erros.length) toast(erros.join(' ')); else toast(lista.length + ' arquivo(s) lido(s).'); } };
       var ehPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
-      if (!ehPdf && !/\.txt$/i.test(file.name) && file.type !== 'text/plain') { erros.push(file.name + ': use arquivos .txt ou .pdf.'); return fim(); }
+      if (!ehPdf && !/\.(txt|csv)$/i.test(file.name) && file.type !== 'text/plain' && file.type !== 'text/csv') { erros.push(file.name + ': use arquivos .txt, .csv ou .pdf.'); return fim(); }
       if (file.size === 0) { erros.push(file.name + ': arquivo vazio.'); return fim(); }
       if (ehPdf) {
         if (!window.PRPdf) { erros.push(file.name + ': leitor de PDF indisponível.'); return fim(); }
@@ -927,7 +948,7 @@
       }
       if (file.size > X.LIMITE_BYTES) { erros.push(file.name + ': maior que 100 KB.'); return fim(); }
       var rd = new FileReader();
-      rd.onload = function () { adicionarProposta(a, String(rd.result), file.name); fim(); };
+      rd.onload = function () { var t = String(rd.result); if (/\.csv$/i.test(file.name)) t = textoDeCsv(t); adicionarProposta(a, t, file.name); fim(); };
       rd.onerror = function () { erros.push(file.name + ': não foi possível ler.'); fim(); };
       rd.readAsText(file, 'utf-8');
     });

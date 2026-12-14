@@ -20,6 +20,7 @@ A conta fornecedor precisa estar em "Usuários de teste" do mesmo projeto do Goo
 
 O login fica em ~/.procurerisk/token-envio.json, separado do token de leitura da plataforma.
 
+Outro conjunto: --pasta exemplos/ofertas (60 propostas: 30 PDF + 30 CSV).
 Opções: --somente 201-01-alfa,202-04-ni (envia só esses ids) · --pausa 3 (segundos entre envios).
 A senha fica só na variável de ambiente: não vai para o repositório nem para o log.
 O conteúdo dos e-mails também não é impresso; só id, assunto e anexo.
@@ -66,7 +67,7 @@ def montar(m: dict, remetente: str, destino: str) -> EmailMessage:
     msg.set_content(m["corpo"])
     if m.get("anexo"):
         arq = PASTA / "anexos" / m["anexo"]
-        tipo = ("application", "pdf") if arq.suffix == ".pdf" else ("text", "plain")
+        tipo = {".pdf": ("application", "pdf"), ".csv": ("text", "csv")}.get(arq.suffix.lower(), ("text", "plain"))
         msg.add_attachment(arq.read_bytes(), maintype=tipo[0], subtype=tipo[1], filename=arq.name)
     return msg
 
@@ -76,7 +77,7 @@ ESCOPO_ENVIO = ["https://www.googleapis.com/auth/gmail.send"]
 
 def servico_envio():
     """Login do Google só com permissão de enviar (gmail.send), salvo à parte em token-envio.json."""
-    raiz = str(PASTA.parents[1])
+    raiz = str(Path(__file__).resolve().parents[2])
     if raiz not in sys.path:
         sys.path.insert(0, raiz)
     from cotacao.gmail import _libs, pasta_credenciais
@@ -106,10 +107,17 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Envia as ofertas fictícias do estudo de caso (padrão: só simula).")
     ap.add_argument("--enviar", action="store_true", help="envia de verdade (sem isso, só simula)")
     ap.add_argument("--via-google", action="store_true", help="envia pelo login do Google (sem senha de app)")
+    ap.add_argument("--pasta", help="pasta com manifesto.json e anexos/ (padrão: a do estudo de caso)")
     ap.add_argument("--somente", help="ids separados por vírgula")
     ap.add_argument("--pausa", type=float, default=3.0, help="segundos entre envios (padrão 3)")
     a = ap.parse_args(argv)
 
+    if a.pasta:
+        global PASTA
+        PASTA = Path(a.pasta).resolve()
+        if not (PASTA / "manifesto.json").is_file():
+            print(f"Não achei manifesto.json em {PASTA}", file=sys.stderr)
+            return 2
     somente = {s.strip() for s in a.somente.split(",") if s.strip()} if a.somente else None
     msgs = carregar(somente)
 

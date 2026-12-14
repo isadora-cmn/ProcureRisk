@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../schemas/requisicao.schema.json",
+  "id": "REQ-302",
+  "item": "Luva nitrílica de proteção química (par)",
+  "quantidade": 500,
+  "prazo_maximo_dias": 7,
+  "requisitos": []
+}

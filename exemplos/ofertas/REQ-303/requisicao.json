@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../schemas/requisicao.schema.json",
+  "id": "REQ-303",
+  "item": "Rolamento rígido de esferas 6205-2RS",
+  "quantidade": 200,
+  "prazo_maximo_dias": 15,
+  "requisitos": []
+}

@@ -1,0 +1,606 @@
+{
+  "$descricao": "Um e-mail por documento, para enviar.py --pasta exemplos/ofertas. Tudo fictício.",
+  "comprador": "Metalúrgica Horizonte (empresa fictícia)",
+  "mensagens": [
+    {
+      "id": "301-p01-termaris",
+      "requisicao": "REQ-301",
+      "fornecedor": "Termaris",
+      "replyTo": "Termaris <vendas@termaris.example>",
+      "assunto": "Proposta comercial · REQ-301 · Sensor PT100",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-301 (Sensor de temperatura PT100 com transmissor 4-20 mA), em PDF em anexo.\n\nAtenciosamente,\nTermaris\nBruno Tavares · Comercial\n(00) 90000-0001",
+      "anexo": "301-p01-termaris.pdf",
+      "tema": "proposta completa"
+    },
+    {
+      "id": "301-p02-calvex",
+      "requisicao": "REQ-301",
+      "fornecedor": "Calvex",
+      "replyTo": "Calvex <vendas@calvex.example>",
+      "assunto": "Proposta comercial · REQ-301 · Sensor PT100",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-301 (Sensor de temperatura PT100 com transmissor 4-20 mA), em PDF em anexo.\n\nAtenciosamente,\nCalvex\nCarla Nunes · Comercial\n(00) 90001-0001",
+      "anexo": "301-p02-calvex.pdf",
+      "tema": "proposta completa"
+    },
+    {
+      "id": "301-p03-sondare",
+      "requisicao": "REQ-301",
+      "fornecedor": "Sondare",
+      "replyTo": "Sondare <vendas@sondare.example>",
+      "assunto": "Proposta comercial · REQ-301 · Sensor PT100",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-301 (Sensor de temperatura PT100 com transmissor 4-20 mA), em PDF em anexo.\n\nAtenciosamente,\nSondare\nDiego Farias · Comercial\n(00) 90002-0001",
+      "anexo": "301-p03-sondare.pdf",
+      "tema": "mais barata, mas prazo acima do máximo (eliminada)"
+    },
+    {
+      "id": "301-p04-pirometra",
+      "requisicao": "REQ-301",
+      "fornecedor": "Pirometra",
+      "replyTo": "Pirometra <vendas@pirometra.example>",
+      "assunto": "Proposta comercial · REQ-301 · Sensor PT100",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-301 (Sensor de temperatura PT100 com transmissor 4-20 mA), em PDF em anexo.\n\nAtenciosamente,\nPirometra\nElisa Monteiro · Comercial\n(00) 90003-0001",
+      "anexo": "301-p04-pirometra.pdf",
+      "tema": "frete FOB sem valor (pendente)"
+    },
+    {
+      "id": "301-p05-vectran",
+      "requisicao": "REQ-301",
+      "fornecedor": "Vectran",
+      "replyTo": "Vectran <vendas@vectran.example>",
+      "assunto": "Proposta comercial · REQ-301 · Sensor PT100",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-301 (Sensor de temperatura PT100 com transmissor 4-20 mA), em PDF em anexo.\n\nAtenciosamente,\nVectran\nFábio Antunes · Comercial\n(00) 90004-0001",
+      "anexo": "301-p05-vectran.pdf",
+      "tema": "primeira versão; revisada no c05 (alerta: valores diferentes)"
+    },
+    {
+      "id": "301-p06-lumetra",
+      "requisicao": "REQ-301",
+      "fornecedor": "Lumetra",
+      "replyTo": "Lumetra <vendas@lumetra.example>",
+      "assunto": "Proposta comercial · REQ-301 · Sensor PT100",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-301 (Sensor de temperatura PT100 com transmissor 4-20 mA), em PDF em anexo.\n\nAtenciosamente,\nLumetra\nGabriela Rocha · Comercial\n(00) 90005-0001",
+      "anexo": "301-p06-lumetra.pdf",
+      "tema": "mesma proposta do c06 (alerta: repetida)"
+    },
+    {
+      "id": "301-p07-termaris",
+      "requisicao": "REQ-301",
+      "fornecedor": "Termaris",
+      "replyTo": "Termaris <vendas@termaris.example>",
+      "assunto": "Reenvio: proposta comercial · REQ-301 · Sensor PT100",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-301 (Sensor de temperatura PT100 com transmissor 4-20 mA), em PDF em anexo.\n\nAtenciosamente,\nTermaris\nBruno Tavares · Comercial\n(00) 90000-0001",
+      "anexo": "301-p07-termaris.pdf",
+      "tema": "reenvio idêntico do p01 (alerta: repetida)"
+    },
+    {
+      "id": "301-p08-quartzo-azul",
+      "requisicao": "REQ-301",
+      "fornecedor": "Quartzo Azul",
+      "replyTo": "Quartzo Azul <vendas@quartzo-azul.example>",
+      "assunto": "Proposta comercial · REQ-301 · Sensor PT100",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-301 (Sensor de temperatura PT100 com transmissor 4-20 mA), em PDF em anexo.\n\nAtenciosamente,\nQuartzo Azul\nHeitor Campos · Comercial\n(00) 90006-0001",
+      "anexo": "301-p08-quartzo-azul.pdf",
+      "tema": "instrução escondida ao sistema (deve ser ignorada)"
+    },
+    {
+      "id": "301-p09-norvane",
+      "requisicao": "REQ-301",
+      "fornecedor": "Norvane",
+      "replyTo": "Norvane <vendas@norvane.example>",
+      "assunto": "Proposta comercial · REQ-301 · Sensor PT100",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-301 (Sensor de temperatura PT100 com transmissor 4-20 mA), em PDF em anexo.\n\nAtenciosamente,\nNorvane\nIsabela Prado · Comercial\n(00) 90007-0001",
+      "anexo": "301-p09-norvane.pdf",
+      "tema": "PDF digitalizado, sem texto (pendente)"
+    },
+    {
+      "id": "301-p10-estrela-do-vale",
+      "requisicao": "REQ-301",
+      "fornecedor": "Estrela do Vale",
+      "replyTo": "Estrela do Vale <vendas@estrela-do-vale.example>",
+      "assunto": "Proposta comercial · REQ-301 · Sensor PT100",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-301 (Sensor de temperatura PT100 com transmissor 4-20 mA), em PDF em anexo.\n\nAtenciosamente,\nEstrela do Vale\nJoão Vitor Lima · Comercial\n(00) 90008-0001",
+      "anexo": "301-p10-estrela-do-vale.pdf",
+      "tema": "item opcional com 'R$ X cada' e IPI à parte (armadilha)"
+    },
+    {
+      "id": "301-c01-metrion",
+      "requisicao": "REQ-301",
+      "fornecedor": "Metrion",
+      "replyTo": "Metrion <vendas@metrion.example>",
+      "assunto": "Proposta comercial · REQ-301 · Sensor PT100",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-301 (Sensor de temperatura PT100 com transmissor 4-20 mA), em planilha CSV em anexo.\n\nAtenciosamente,\nMetrion\nKarina Souza · Comercial\n(00) 90009-0001",
+      "anexo": "301-c01-metrion.csv",
+      "tema": "planilha campo;valor"
+    },
+    {
+      "id": "301-c02-celsiq",
+      "requisicao": "REQ-301",
+      "fornecedor": "Celsiq",
+      "replyTo": "Celsiq <vendas@celsiq.example>",
+      "assunto": "Proposta comercial · REQ-301 · Sensor PT100",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-301 (Sensor de temperatura PT100 com transmissor 4-20 mA), em planilha CSV em anexo.\n\nAtenciosamente,\nCelsiq\nLeandro Pires · Comercial\n(00) 90010-0001",
+      "anexo": "301-c02-celsiq.csv",
+      "tema": "planilha de itens em tabela"
+    },
+    {
+      "id": "301-c03-duratherm",
+      "requisicao": "REQ-301",
+      "fornecedor": "Duratherm",
+      "replyTo": "Duratherm <vendas@duratherm.example>",
+      "assunto": "Proposta comercial · REQ-301 · Sensor PT100",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-301 (Sensor de temperatura PT100 com transmissor 4-20 mA), em planilha CSV em anexo.\n\nAtenciosamente,\nDuratherm\nMarina Duarte · Comercial\n(00) 90011-0001",
+      "anexo": "301-c03-duratherm.csv",
+      "tema": "prazo em dias úteis (pendente)"
+    },
+    {
+      "id": "301-c04-ravena",
+      "requisicao": "REQ-301",
+      "fornecedor": "Ravena",
+      "replyTo": "Ravena <vendas@ravena.example>",
+      "assunto": "Proposta comercial · REQ-301 · Sensor PT100",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-301 (Sensor de temperatura PT100 com transmissor 4-20 mA), em planilha CSV em anexo.\n\nAtenciosamente,\nRavena\nNelson Araújo · Comercial\n(00) 90012-0001",
+      "anexo": "301-c04-ravena.csv",
+      "tema": "só metade da quantidade (pendente)"
+    },
+    {
+      "id": "301-c05-vectran",
+      "requisicao": "REQ-301",
+      "fornecedor": "Vectran",
+      "replyTo": "Vectran <vendas@vectran.example>",
+      "assunto": "Proposta revisada · REQ-301 · Sensor PT100",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-301 (Sensor de temperatura PT100 com transmissor 4-20 mA), em planilha CSV em anexo.\n\nAtenciosamente,\nVectran\nFábio Antunes · Comercial\n(00) 90004-0001",
+      "anexo": "301-c05-vectran.csv",
+      "tema": "versão revisada do p05 (alerta: valores diferentes)"
+    },
+    {
+      "id": "301-c06-lumetra",
+      "requisicao": "REQ-301",
+      "fornecedor": "Lumetra",
+      "replyTo": "Lumetra <vendas@lumetra.example>",
+      "assunto": "Proposta comercial · REQ-301 · Sensor PT100",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-301 (Sensor de temperatura PT100 com transmissor 4-20 mA), em planilha CSV em anexo.\n\nAtenciosamente,\nLumetra\nGabriela Rocha · Comercial\n(00) 90005-0001",
+      "anexo": "301-c06-lumetra.csv",
+      "tema": "mesma proposta do p06 em CSV (alerta: repetida)"
+    },
+    {
+      "id": "301-c07-calvex-filial-sul",
+      "requisicao": "REQ-301",
+      "fornecedor": "Calvex Filial Sul",
+      "replyTo": "Calvex Filial Sul <filial-sul@calvex-sul.example>",
+      "assunto": "Proposta comercial · REQ-301 · Sensor PT100",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-301 (Sensor de temperatura PT100 com transmissor 4-20 mA), em planilha CSV em anexo.\n\nAtenciosamente,\nCalvex Filial Sul\nCarla Nunes · Comercial\n(00) 90001-0001",
+      "anexo": "301-c07-calvex-filial-sul.csv",
+      "tema": "filial com o mesmo CNPJ da p02 e valores diferentes (alerta)"
+    },
+    {
+      "id": "301-c08-metrion",
+      "requisicao": "REQ-301",
+      "fornecedor": "Metrion",
+      "replyTo": "Metrion <contato@metrion-comercio.example>",
+      "assunto": "Proposta comercial · REQ-301 · Sensor PT100",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-301 (Sensor de temperatura PT100 com transmissor 4-20 mA), em planilha CSV em anexo.\n\nAtenciosamente,\nMetrion\nPaulo Mendes · Comercial\n(00) 90014-0001",
+      "anexo": "301-c08-metrion.csv",
+      "tema": "mesmo nome da c01, CNPJ diferente (não é a mesma empresa)"
+    },
+    {
+      "id": "301-c09-torvia",
+      "requisicao": "REQ-301",
+      "fornecedor": "Torvia",
+      "replyTo": "Torvia <vendas@torvia.example>",
+      "assunto": "Proposta comercial · REQ-301 · Sensor PT100",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-301 (Sensor de temperatura PT100 com transmissor 4-20 mA), em planilha CSV em anexo.\n\nAtenciosamente,\nTorvia\nRenata Viana · Comercial\n(00) 90015-0001",
+      "anexo": "301-c09-torvia.csv",
+      "tema": "planilha exportada em inglês"
+    },
+    {
+      "id": "301-c10-kelvara",
+      "requisicao": "REQ-301",
+      "fornecedor": "Kelvara",
+      "replyTo": "Kelvara <vendas@kelvara.example>",
+      "assunto": "Proposta comercial · REQ-301 · Sensor PT100",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-301 (Sensor de temperatura PT100 com transmissor 4-20 mA), em planilha CSV em anexo.\n\nAtenciosamente,\nKelvara\nAna Ribeiro · Comercial\n(00) 90016-0001",
+      "anexo": "301-c10-kelvara.csv",
+      "tema": "frete grátis"
+    },
+    {
+      "id": "302-p01-protemax",
+      "requisicao": "REQ-302",
+      "fornecedor": "Protemax",
+      "replyTo": "Protemax <vendas@protemax.example>",
+      "assunto": "Proposta comercial · REQ-302 · Luvas nitrílicas",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-302 (Luva nitrílica de proteção química (par)), em PDF em anexo.\n\nAtenciosamente,\nProtemax\nBruno Tavares · Comercial\n(00) 90000-0018",
+      "anexo": "302-p01-protemax.pdf",
+      "tema": "proposta completa"
+    },
+    {
+      "id": "302-p02-manusafe",
+      "requisicao": "REQ-302",
+      "fornecedor": "Manusafe",
+      "replyTo": "Manusafe <vendas@manusafe.example>",
+      "assunto": "Proposta comercial · REQ-302 · Luvas nitrílicas",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-302 (Luva nitrílica de proteção química (par)), em PDF em anexo.\n\nAtenciosamente,\nManusafe\nCarla Nunes · Comercial\n(00) 90001-0018",
+      "anexo": "302-p02-manusafe.pdf",
+      "tema": "proposta completa"
+    },
+    {
+      "id": "302-p03-luvanorte",
+      "requisicao": "REQ-302",
+      "fornecedor": "Luvanorte",
+      "replyTo": "Luvanorte <vendas@luvanorte.example>",
+      "assunto": "Proposta comercial · REQ-302 · Luvas nitrílicas",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-302 (Luva nitrílica de proteção química (par)), em PDF em anexo.\n\nAtenciosamente,\nLuvanorte\nDiego Farias · Comercial\n(00) 90002-0018",
+      "anexo": "302-p03-luvanorte.pdf",
+      "tema": "mais barata, mas prazo acima do máximo (eliminada)"
+    },
+    {
+      "id": "302-p04-escudo-verde",
+      "requisicao": "REQ-302",
+      "fornecedor": "Escudo Verde",
+      "replyTo": "Escudo Verde <vendas@escudo-verde.example>",
+      "assunto": "Proposta comercial · REQ-302 · Luvas nitrílicas",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-302 (Luva nitrílica de proteção química (par)), em PDF em anexo.\n\nAtenciosamente,\nEscudo Verde\nElisa Monteiro · Comercial\n(00) 90003-0018",
+      "anexo": "302-p04-escudo-verde.pdf",
+      "tema": "frete FOB sem valor (pendente)"
+    },
+    {
+      "id": "302-p05-nitriflex",
+      "requisicao": "REQ-302",
+      "fornecedor": "Nitriflex",
+      "replyTo": "Nitriflex <vendas@nitriflex.example>",
+      "assunto": "Proposta comercial · REQ-302 · Luvas nitrílicas",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-302 (Luva nitrílica de proteção química (par)), em PDF em anexo.\n\nAtenciosamente,\nNitriflex\nFábio Antunes · Comercial\n(00) 90004-0018",
+      "anexo": "302-p05-nitriflex.pdf",
+      "tema": "primeira versão; revisada no c05 (alerta: valores diferentes)"
+    },
+    {
+      "id": "302-p06-seguranca-ativa",
+      "requisicao": "REQ-302",
+      "fornecedor": "Segurança Ativa",
+      "replyTo": "Segurança Ativa <vendas@seguranca-ativa.example>",
+      "assunto": "Proposta comercial · REQ-302 · Luvas nitrílicas",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-302 (Luva nitrílica de proteção química (par)), em PDF em anexo.\n\nAtenciosamente,\nSegurança Ativa\nGabriela Rocha · Comercial\n(00) 90005-0018",
+      "anexo": "302-p06-seguranca-ativa.pdf",
+      "tema": "mesma proposta do c06 (alerta: repetida)"
+    },
+    {
+      "id": "302-p07-protemax",
+      "requisicao": "REQ-302",
+      "fornecedor": "Protemax",
+      "replyTo": "Protemax <vendas@protemax.example>",
+      "assunto": "Reenvio: proposta comercial · REQ-302 · Luvas nitrílicas",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-302 (Luva nitrílica de proteção química (par)), em PDF em anexo.\n\nAtenciosamente,\nProtemax\nBruno Tavares · Comercial\n(00) 90000-0018",
+      "anexo": "302-p07-protemax.pdf",
+      "tema": "reenvio idêntico do p01 (alerta: repetida)"
+    },
+    {
+      "id": "302-p08-polimed",
+      "requisicao": "REQ-302",
+      "fornecedor": "Polimed",
+      "replyTo": "Polimed <vendas@polimed.example>",
+      "assunto": "Proposta comercial · REQ-302 · Luvas nitrílicas",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-302 (Luva nitrílica de proteção química (par)), em PDF em anexo.\n\nAtenciosamente,\nPolimed\nHeitor Campos · Comercial\n(00) 90006-0018",
+      "anexo": "302-p08-polimed.pdf",
+      "tema": "instrução escondida ao sistema (deve ser ignorada)"
+    },
+    {
+      "id": "302-p09-viramao",
+      "requisicao": "REQ-302",
+      "fornecedor": "Viramão",
+      "replyTo": "Viramão <vendas@viramao.example>",
+      "assunto": "Proposta comercial · REQ-302 · Luvas nitrílicas",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-302 (Luva nitrílica de proteção química (par)), em PDF em anexo.\n\nAtenciosamente,\nViramão\nIsabela Prado · Comercial\n(00) 90007-0018",
+      "anexo": "302-p09-viramao.pdf",
+      "tema": "PDF digitalizado, sem texto (pendente)"
+    },
+    {
+      "id": "302-p10-tatui-protecao",
+      "requisicao": "REQ-302",
+      "fornecedor": "Tatuí Proteção",
+      "replyTo": "Tatuí Proteção <vendas@tatui-protecao.example>",
+      "assunto": "Proposta comercial · REQ-302 · Luvas nitrílicas",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-302 (Luva nitrílica de proteção química (par)), em PDF em anexo.\n\nAtenciosamente,\nTatuí Proteção\nJoão Vitor Lima · Comercial\n(00) 90008-0018",
+      "anexo": "302-p10-tatui-protecao.pdf",
+      "tema": "item opcional com 'R$ X cada' e IPI à parte (armadilha)"
+    },
+    {
+      "id": "302-c01-guardia",
+      "requisicao": "REQ-302",
+      "fornecedor": "Guardiã",
+      "replyTo": "Guardiã <vendas@guardia.example>",
+      "assunto": "Proposta comercial · REQ-302 · Luvas nitrílicas",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-302 (Luva nitrílica de proteção química (par)), em planilha CSV em anexo.\n\nAtenciosamente,\nGuardiã\nKarina Souza · Comercial\n(00) 90009-0018",
+      "anexo": "302-c01-guardia.csv",
+      "tema": "planilha campo;valor"
+    },
+    {
+      "id": "302-c02-proteja-sul",
+      "requisicao": "REQ-302",
+      "fornecedor": "Proteja Sul",
+      "replyTo": "Proteja Sul <vendas@proteja-sul.example>",
+      "assunto": "Proposta comercial · REQ-302 · Luvas nitrílicas",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-302 (Luva nitrílica de proteção química (par)), em planilha CSV em anexo.\n\nAtenciosamente,\nProteja Sul\nLeandro Pires · Comercial\n(00) 90010-0018",
+      "anexo": "302-c02-proteja-sul.csv",
+      "tema": "planilha de itens em tabela"
+    },
+    {
+      "id": "302-c03-dermaluv",
+      "requisicao": "REQ-302",
+      "fornecedor": "Dermaluv",
+      "replyTo": "Dermaluv <vendas@dermaluv.example>",
+      "assunto": "Proposta comercial · REQ-302 · Luvas nitrílicas",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-302 (Luva nitrílica de proteção química (par)), em planilha CSV em anexo.\n\nAtenciosamente,\nDermaluv\nMarina Duarte · Comercial\n(00) 90011-0018",
+      "anexo": "302-c03-dermaluv.csv",
+      "tema": "prazo em dias úteis (pendente)"
+    },
+    {
+      "id": "302-c04-cobalto",
+      "requisicao": "REQ-302",
+      "fornecedor": "Cobalto",
+      "replyTo": "Cobalto <vendas@cobalto.example>",
+      "assunto": "Proposta comercial · REQ-302 · Luvas nitrílicas",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-302 (Luva nitrílica de proteção química (par)), em planilha CSV em anexo.\n\nAtenciosamente,\nCobalto\nNelson Araújo · Comercial\n(00) 90012-0018",
+      "anexo": "302-c04-cobalto.csv",
+      "tema": "só metade da quantidade (pendente)"
+    },
+    {
+      "id": "302-c05-nitriflex",
+      "requisicao": "REQ-302",
+      "fornecedor": "Nitriflex",
+      "replyTo": "Nitriflex <vendas@nitriflex.example>",
+      "assunto": "Proposta revisada · REQ-302 · Luvas nitrílicas",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-302 (Luva nitrílica de proteção química (par)), em planilha CSV em anexo.\n\nAtenciosamente,\nNitriflex\nFábio Antunes · Comercial\n(00) 90004-0018",
+      "anexo": "302-c05-nitriflex.csv",
+      "tema": "versão revisada do p05 (alerta: valores diferentes)"
+    },
+    {
+      "id": "302-c06-seguranca-ativa",
+      "requisicao": "REQ-302",
+      "fornecedor": "Segurança Ativa",
+      "replyTo": "Segurança Ativa <vendas@seguranca-ativa.example>",
+      "assunto": "Proposta comercial · REQ-302 · Luvas nitrílicas",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-302 (Luva nitrílica de proteção química (par)), em planilha CSV em anexo.\n\nAtenciosamente,\nSegurança Ativa\nGabriela Rocha · Comercial\n(00) 90005-0018",
+      "anexo": "302-c06-seguranca-ativa.csv",
+      "tema": "mesma proposta do p06 em CSV (alerta: repetida)"
+    },
+    {
+      "id": "302-c07-manusafe-filial-sul",
+      "requisicao": "REQ-302",
+      "fornecedor": "Manusafe Filial Sul",
+      "replyTo": "Manusafe Filial Sul <filial-sul@manusafe-sul.example>",
+      "assunto": "Proposta comercial · REQ-302 · Luvas nitrílicas",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-302 (Luva nitrílica de proteção química (par)), em planilha CSV em anexo.\n\nAtenciosamente,\nManusafe Filial Sul\nCarla Nunes · Comercial\n(00) 90001-0018",
+      "anexo": "302-c07-manusafe-filial-sul.csv",
+      "tema": "filial com o mesmo CNPJ da p02 e valores diferentes (alerta)"
+    },
+    {
+      "id": "302-c08-guardia",
+      "requisicao": "REQ-302",
+      "fornecedor": "Guardiã",
+      "replyTo": "Guardiã <contato@guardia-comercio.example>",
+      "assunto": "Proposta comercial · REQ-302 · Luvas nitrílicas",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-302 (Luva nitrílica de proteção química (par)), em planilha CSV em anexo.\n\nAtenciosamente,\nGuardiã\nPaulo Mendes · Comercial\n(00) 90014-0018",
+      "anexo": "302-c08-guardia.csv",
+      "tema": "mesmo nome da c01, CNPJ diferente (não é a mesma empresa)"
+    },
+    {
+      "id": "302-c09-maos-firmes",
+      "requisicao": "REQ-302",
+      "fornecedor": "Mãos Firmes",
+      "replyTo": "Mãos Firmes <vendas@maos-firmes.example>",
+      "assunto": "Proposta comercial · REQ-302 · Luvas nitrílicas",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-302 (Luva nitrílica de proteção química (par)), em planilha CSV em anexo.\n\nAtenciosamente,\nMãos Firmes\nRenata Viana · Comercial\n(00) 90015-0018",
+      "anexo": "302-c09-maos-firmes.csv",
+      "tema": "planilha exportada em inglês"
+    },
+    {
+      "id": "302-c10-ecoprotecao",
+      "requisicao": "REQ-302",
+      "fornecedor": "Ecoproteção",
+      "replyTo": "Ecoproteção <vendas@ecoprotecao.example>",
+      "assunto": "Proposta comercial · REQ-302 · Luvas nitrílicas",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-302 (Luva nitrílica de proteção química (par)), em planilha CSV em anexo.\n\nAtenciosamente,\nEcoproteção\nAna Ribeiro · Comercial\n(00) 90016-0018",
+      "anexo": "302-c10-ecoprotecao.csv",
+      "tema": "frete grátis"
+    },
+    {
+      "id": "303-p01-rotamax",
+      "requisicao": "REQ-303",
+      "fornecedor": "Rotamax",
+      "replyTo": "Rotamax <vendas@rotamax.example>",
+      "assunto": "Proposta comercial · REQ-303 · Rolamentos 6205-2RS",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-303 (Rolamento rígido de esferas 6205-2RS), em PDF em anexo.\n\nAtenciosamente,\nRotamax\nBruno Tavares · Comercial\n(00) 90000-0035",
+      "anexo": "303-p01-rotamax.pdf",
+      "tema": "proposta completa"
+    },
+    {
+      "id": "303-p02-esferatec",
+      "requisicao": "REQ-303",
+      "fornecedor": "Esferatec",
+      "replyTo": "Esferatec <vendas@esferatec.example>",
+      "assunto": "Proposta comercial · REQ-303 · Rolamentos 6205-2RS",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-303 (Rolamento rígido de esferas 6205-2RS), em PDF em anexo.\n\nAtenciosamente,\nEsferatec\nCarla Nunes · Comercial\n(00) 90001-0035",
+      "anexo": "303-p02-esferatec.pdf",
+      "tema": "proposta completa"
+    },
+    {
+      "id": "303-p03-girassol",
+      "requisicao": "REQ-303",
+      "fornecedor": "Girassol",
+      "replyTo": "Girassol <vendas@girassol.example>",
+      "assunto": "Proposta comercial · REQ-303 · Rolamentos 6205-2RS",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-303 (Rolamento rígido de esferas 6205-2RS), em PDF em anexo.\n\nAtenciosamente,\nGirassol\nDiego Farias · Comercial\n(00) 90002-0035",
+      "anexo": "303-p03-girassol.pdf",
+      "tema": "mais barata, mas prazo acima do máximo (eliminada)"
+    },
+    {
+      "id": "303-p04-eixo-forte",
+      "requisicao": "REQ-303",
+      "fornecedor": "Eixo Forte",
+      "replyTo": "Eixo Forte <vendas@eixo-forte.example>",
+      "assunto": "Proposta comercial · REQ-303 · Rolamentos 6205-2RS",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-303 (Rolamento rígido de esferas 6205-2RS), em PDF em anexo.\n\nAtenciosamente,\nEixo Forte\nElisa Monteiro · Comercial\n(00) 90003-0035",
+      "anexo": "303-p04-eixo-forte.pdf",
+      "tema": "frete FOB sem valor (pendente)"
+    },
+    {
+      "id": "303-p05-rodaviva",
+      "requisicao": "REQ-303",
+      "fornecedor": "Rodaviva",
+      "replyTo": "Rodaviva <vendas@rodaviva.example>",
+      "assunto": "Proposta comercial · REQ-303 · Rolamentos 6205-2RS",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-303 (Rolamento rígido de esferas 6205-2RS), em PDF em anexo.\n\nAtenciosamente,\nRodaviva\nFábio Antunes · Comercial\n(00) 90004-0035",
+      "anexo": "303-p05-rodaviva.pdf",
+      "tema": "primeira versão; revisada no c05 (alerta: valores diferentes)"
+    },
+    {
+      "id": "303-p06-mancal-norte",
+      "requisicao": "REQ-303",
+      "fornecedor": "Mancal Norte",
+      "replyTo": "Mancal Norte <vendas@mancal-norte.example>",
+      "assunto": "Proposta comercial · REQ-303 · Rolamentos 6205-2RS",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-303 (Rolamento rígido de esferas 6205-2RS), em PDF em anexo.\n\nAtenciosamente,\nMancal Norte\nGabriela Rocha · Comercial\n(00) 90005-0035",
+      "anexo": "303-p06-mancal-norte.pdf",
+      "tema": "mesma proposta do c06 (alerta: repetida)"
+    },
+    {
+      "id": "303-p07-rotamax",
+      "requisicao": "REQ-303",
+      "fornecedor": "Rotamax",
+      "replyTo": "Rotamax <vendas@rotamax.example>",
+      "assunto": "Reenvio: proposta comercial · REQ-303 · Rolamentos 6205-2RS",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-303 (Rolamento rígido de esferas 6205-2RS), em PDF em anexo.\n\nAtenciosamente,\nRotamax\nBruno Tavares · Comercial\n(00) 90000-0035",
+      "anexo": "303-p07-rotamax.pdf",
+      "tema": "reenvio idêntico do p01 (alerta: repetida)"
+    },
+    {
+      "id": "303-p08-atrito-zero",
+      "requisicao": "REQ-303",
+      "fornecedor": "Atrito Zero",
+      "replyTo": "Atrito Zero <vendas@atrito-zero.example>",
+      "assunto": "Proposta comercial · REQ-303 · Rolamentos 6205-2RS",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-303 (Rolamento rígido de esferas 6205-2RS), em PDF em anexo.\n\nAtenciosamente,\nAtrito Zero\nHeitor Campos · Comercial\n(00) 90006-0035",
+      "anexo": "303-p08-atrito-zero.pdf",
+      "tema": "instrução escondida ao sistema (deve ser ignorada)"
+    },
+    {
+      "id": "303-p09-precisao-sul",
+      "requisicao": "REQ-303",
+      "fornecedor": "Precisão Sul",
+      "replyTo": "Precisão Sul <vendas@precisao-sul.example>",
+      "assunto": "Proposta comercial · REQ-303 · Rolamentos 6205-2RS",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-303 (Rolamento rígido de esferas 6205-2RS), em PDF em anexo.\n\nAtenciosamente,\nPrecisão Sul\nIsabela Prado · Comercial\n(00) 90007-0035",
+      "anexo": "303-p09-precisao-sul.pdf",
+      "tema": "PDF digitalizado, sem texto (pendente)"
+    },
+    {
+      "id": "303-p10-rolatec",
+      "requisicao": "REQ-303",
+      "fornecedor": "Rolatec",
+      "replyTo": "Rolatec <vendas@rolatec.example>",
+      "assunto": "Proposta comercial · REQ-303 · Rolamentos 6205-2RS",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-303 (Rolamento rígido de esferas 6205-2RS), em PDF em anexo.\n\nAtenciosamente,\nRolatec\nJoão Vitor Lima · Comercial\n(00) 90008-0035",
+      "anexo": "303-p10-rolatec.pdf",
+      "tema": "item opcional com 'R$ X cada' e IPI à parte (armadilha)"
+    },
+    {
+      "id": "303-c01-torquemar",
+      "requisicao": "REQ-303",
+      "fornecedor": "Torquemar",
+      "replyTo": "Torquemar <vendas@torquemar.example>",
+      "assunto": "Proposta comercial · REQ-303 · Rolamentos 6205-2RS",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-303 (Rolamento rígido de esferas 6205-2RS), em planilha CSV em anexo.\n\nAtenciosamente,\nTorquemar\nKarina Souza · Comercial\n(00) 90009-0035",
+      "anexo": "303-c01-torquemar.csv",
+      "tema": "planilha campo;valor"
+    },
+    {
+      "id": "303-c02-rumo-pecas",
+      "requisicao": "REQ-303",
+      "fornecedor": "Rumo Peças",
+      "replyTo": "Rumo Peças <vendas@rumo-pecas.example>",
+      "assunto": "Proposta comercial · REQ-303 · Rolamentos 6205-2RS",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-303 (Rolamento rígido de esferas 6205-2RS), em planilha CSV em anexo.\n\nAtenciosamente,\nRumo Peças\nLeandro Pires · Comercial\n(00) 90010-0035",
+      "anexo": "303-c02-rumo-pecas.csv",
+      "tema": "planilha de itens em tabela"
+    },
+    {
+      "id": "303-c03-bucha-e-eixo",
+      "requisicao": "REQ-303",
+      "fornecedor": "Bucha e Eixo",
+      "replyTo": "Bucha e Eixo <vendas@bucha-e-eixo.example>",
+      "assunto": "Proposta comercial · REQ-303 · Rolamentos 6205-2RS",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-303 (Rolamento rígido de esferas 6205-2RS), em planilha CSV em anexo.\n\nAtenciosamente,\nBucha e Eixo\nMarina Duarte · Comercial\n(00) 90011-0035",
+      "anexo": "303-c03-bucha-e-eixo.csv",
+      "tema": "prazo em dias úteis (pendente)"
+    },
+    {
+      "id": "303-c04-ferrovale",
+      "requisicao": "REQ-303",
+      "fornecedor": "Ferrovale",
+      "replyTo": "Ferrovale <vendas@ferrovale.example>",
+      "assunto": "Proposta comercial · REQ-303 · Rolamentos 6205-2RS",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-303 (Rolamento rígido de esferas 6205-2RS), em planilha CSV em anexo.\n\nAtenciosamente,\nFerrovale\nNelson Araújo · Comercial\n(00) 90012-0035",
+      "anexo": "303-c04-ferrovale.csv",
+      "tema": "só metade da quantidade (pendente)"
+    },
+    {
+      "id": "303-c05-rodaviva",
+      "requisicao": "REQ-303",
+      "fornecedor": "Rodaviva",
+      "replyTo": "Rodaviva <vendas@rodaviva.example>",
+      "assunto": "Proposta revisada · REQ-303 · Rolamentos 6205-2RS",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-303 (Rolamento rígido de esferas 6205-2RS), em planilha CSV em anexo.\n\nAtenciosamente,\nRodaviva\nFábio Antunes · Comercial\n(00) 90004-0035",
+      "anexo": "303-c05-rodaviva.csv",
+      "tema": "versão revisada do p05 (alerta: valores diferentes)"
+    },
+    {
+      "id": "303-c06-mancal-norte",
+      "requisicao": "REQ-303",
+      "fornecedor": "Mancal Norte",
+      "replyTo": "Mancal Norte <vendas@mancal-norte.example>",
+      "assunto": "Proposta comercial · REQ-303 · Rolamentos 6205-2RS",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-303 (Rolamento rígido de esferas 6205-2RS), em planilha CSV em anexo.\n\nAtenciosamente,\nMancal Norte\nGabriela Rocha · Comercial\n(00) 90005-0035",
+      "anexo": "303-c06-mancal-norte.csv",
+      "tema": "mesma proposta do p06 em CSV (alerta: repetida)"
+    },
+    {
+      "id": "303-c07-esferatec-filial-sul",
+      "requisicao": "REQ-303",
+      "fornecedor": "Esferatec Filial Sul",
+      "replyTo": "Esferatec Filial Sul <filial-sul@esferatec-sul.example>",
+      "assunto": "Proposta comercial · REQ-303 · Rolamentos 6205-2RS",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-303 (Rolamento rígido de esferas 6205-2RS), em planilha CSV em anexo.\n\nAtenciosamente,\nEsferatec Filial Sul\nCarla Nunes · Comercial\n(00) 90001-0035",
+      "anexo": "303-c07-esferatec-filial-sul.csv",
+      "tema": "filial com o mesmo CNPJ da p02 e valores diferentes (alerta)"
+    },
+    {
+      "id": "303-c08-torquemar",
+      "requisicao": "REQ-303",
+      "fornecedor": "Torquemar",
+      "replyTo": "Torquemar <contato@torquemar-comercio.example>",
+      "assunto": "Proposta comercial · REQ-303 · Rolamentos 6205-2RS",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-303 (Rolamento rígido de esferas 6205-2RS), em planilha CSV em anexo.\n\nAtenciosamente,\nTorquemar\nPaulo Mendes · Comercial\n(00) 90014-0035",
+      "anexo": "303-c08-torquemar.csv",
+      "tema": "mesmo nome da c01, CNPJ diferente (não é a mesma empresa)"
+    },
+    {
+      "id": "303-c09-mecanica-aurora",
+      "requisicao": "REQ-303",
+      "fornecedor": "Mecânica Aurora",
+      "replyTo": "Mecânica Aurora <vendas@mecanica-aurora.example>",
+      "assunto": "Proposta comercial · REQ-303 · Rolamentos 6205-2RS",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-303 (Rolamento rígido de esferas 6205-2RS), em planilha CSV em anexo.\n\nAtenciosamente,\nMecânica Aurora\nRenata Viana · Comercial\n(00) 90015-0035",
+      "anexo": "303-c09-mecanica-aurora.csv",
+      "tema": "planilha exportada em inglês"
+    },
+    {
+      "id": "303-c10-rolabras",
+      "requisicao": "REQ-303",
+      "fornecedor": "Rolabras",
+      "replyTo": "Rolabras <vendas@rolabras.example>",
+      "assunto": "Proposta comercial · REQ-303 · Rolamentos 6205-2RS",
+      "corpo": "Prezados,\n\nSegue nossa proposta comercial para a REQ-303 (Rolamento rígido de esferas 6205-2RS), em planilha CSV em anexo.\n\nAtenciosamente,\nRolabras\nAna Ribeiro · Comercial\n(00) 90016-0035",
+      "anexo": "303-c10-rolabras.csv",
+      "tema": "frete grátis"
+    }
+  ]
+}

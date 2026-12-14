@@ -19,6 +19,7 @@ from pathlib import Path
 
 from .extractors import Extrator, FalhaExtracao, conferir_evidencias, criar_extrator
 from .pdf import ErroPdf, texto_do_pdf
+from .planilha import texto_de_csv
 from .pricing import parse_dinheiro
 from .schemas import ErroEntrada, ler_json
 from .validation import parse_inteiro
@@ -95,6 +96,8 @@ def avaliar(pasta: Path, extrator: Extrator) -> Relatorio:
                 texto = ""  # PDF digitalizado: nada a extrair; o gabarito deve ser todo null
         else:
             texto = caminho.read_text(encoding="utf-8-sig")
+            if caminho.suffix.lower() == ".csv":
+                texto = texto_de_csv(texto)
         rel.emails += 1
         try:
             res = conferir_evidencias(extrator.extrair(texto, arquivo), texto)

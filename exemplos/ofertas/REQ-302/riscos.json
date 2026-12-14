@@ -1,0 +1,123 @@
+{
+  "$schema": "../../../schemas/riscos.schema.json",
+  "302-p01-protemax": {
+    "p": "0.08",
+    "L": "8000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "302-p02-manusafe": {
+    "p": "0.15",
+    "L": "8000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "302-p03-luvanorte": {
+    "p": "0.05",
+    "L": "8000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "302-p04-escudo-verde": {
+    "p": "0.12",
+    "L": "8000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "302-p05-nitriflex": {
+    "p": "0.25",
+    "L": "8000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "302-p06-seguranca-ativa": {
+    "p": "0.10",
+    "L": "8000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "302-p07-protemax": {
+    "p": "0.20",
+    "L": "8000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "302-p08-polimed": {
+    "p": "0.08",
+    "L": "8000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "302-p09-viramao": {
+    "p": "0.15",
+    "L": "8000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "302-p10-tatui-protecao": {
+    "p": "0.05",
+    "L": "8000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "302-c01-guardia": {
+    "p": "0.12",
+    "L": "8000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "302-c02-proteja-sul": {
+    "p": "0.25",
+    "L": "8000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "302-c03-dermaluv": {
+    "p": "0.10",
+    "L": "8000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "302-c04-cobalto": {
+    "p": "0.20",
+    "L": "8000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "302-c05-nitriflex": {
+    "p": "0.08",
+    "L": "8000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "302-c06-seguranca-ativa": {
+    "p": "0.15",
+    "L": "8000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "302-c07-manusafe-filial-sul": {
+    "p": "0.05",
+    "L": "8000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "302-c08-guardia": {
+    "p": "0.12",
+    "L": "8000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "302-c09-maos-firmes": {
+    "p": "0.25",
+    "L": "8000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "302-c10-ecoprotecao": {
+    "p": "0.10",
+    "L": "8000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  }
+}

@@ -146,6 +146,8 @@ python -m cotacao exemplos/pdf/requisicao.json exemplos/pdf/emails --riscos exem
 
 **Estudo de caso:** 30 ofertas fictícias para 3 requisições, enviadas de uma conta Gmail de teste para outra, com gabarito e resultado esperado. Veja [`docs/estudo-de-caso.md`](docs/estudo-de-caso.md).
 
+**60 propostas completas (30 PDF + 30 CSV):** 51 empresas fictícias, com reenvios, revisões, filial com o mesmo CNPJ e empresas de mesmo nome. Serve de base para funções futuras. Veja [`docs/ofertas.md`](docs/ofertas.md).
+
 PDF com texto é lido e passa pela mesma revisão dos e-mails. PDF digitalizado (só imagem) não tem texto: a proposta fica com aviso para digitar os dados.
 
 A revisão dos dados extraídos é interativa no terminal. `--confirmar-tudo` faz o mesmo que o botão "Confirmar todas" da plataforma. `--json` imprime o relatório em JSON, e `--log INFO` mostra logs operacionais sem conteúdo comercial. Os formatos de entrada estão em [`schemas/`](schemas/).
@@ -153,7 +155,7 @@ A revisão dos dados extraídos é interativa no terminal. `--confirmar-tudo` fa
 ```bash
 python -m pip install -r requirements.txt   # só o pytest
 python -m pip install pypdf                  # para os testes de PDF
-python -m pytest                            # 135 testes: CA01–CA21, CLI, PDF, Gmail, alertas, estudo de caso, injeção, logs, IA com dublês
+python -m pytest                            # 145 testes: CA01–CA21, CLI, PDF, CSV, Gmail, alertas, estudo de caso, 60 ofertas, injeção, logs, IA com dublês
 ```
 
 ### IA e agentes (P1–P7)
@@ -251,7 +253,7 @@ Contexto, alternativas e consequências de cada uma estão na aba **Decisões** 
 ProcureRisk/
 ├── cotacao/                    # CLI em Python: mesmas regras de regras.js (python -m cotacao)
 ├── tests/                      # pytest: CA01–CA21, CLI, extração, logs
-├── exemplos/                   # PRD, pendências, pdf/ (orçamento em PDF), corpus/ (30 e-mails + gabarito do P1) e estudo-de-caso/ (30 ofertas + envio pelo Gmail)
+├── exemplos/                   # PRD, pendências, pdf/ (orçamento em PDF), corpus/ (30 e-mails + gabarito do P1) estudo-de-caso/ (30 ofertas + envio pelo Gmail) e ofertas/ (30 PDF + 30 CSV)
 ├── schemas/                    # JSON Schema da requisição e das premissas de risco
 ├── docs/
 │   ├── prd.md                  # requisitos, regras e critérios de aceite
