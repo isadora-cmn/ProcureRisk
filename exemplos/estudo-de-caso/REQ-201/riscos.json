@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../schemas/riscos.schema.json",
+  "201-01-alfa": {
+    "p": "0.10",
+    "L": "30000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "201-02-beta": {
+    "p": "0.05",
+    "L": "30000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "201-03-gama": {
+    "p": "0.30",
+    "L": "30000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "201-04-delta": {
+    "p": "0.15",
+    "L": "30000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "201-05-epsilon": {
+    "p": "0.08",
+    "L": "30000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "201-06-epsilon-revisada": {
+    "p": "0.08",
+    "L": "30000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "201-07-zeta": {
+    "p": "0.12",
+    "L": "30000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "201-08-zeta-reenvio": {
+    "p": "0.12",
+    "L": "30000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "201-09-eta": {
+    "p": "0.20",
+    "L": "30000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "201-10-teta": {
+    "p": "0.10",
+    "L": "30000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  }
+}

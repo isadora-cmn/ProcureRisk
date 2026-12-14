@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../schemas/requisicao.schema.json",
+  "id": "REQ-201",
+  "item": "Sensor de temperatura PT100 com transmissor 4-20 mA",
+  "quantidade": 100,
+  "prazo_maximo_dias": 10,
+  "requisitos": []
+}

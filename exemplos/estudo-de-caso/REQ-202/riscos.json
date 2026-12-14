@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../schemas/riscos.schema.json",
+  "202-01-kappa": {
+    "p": "0.05",
+    "L": "8000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "202-02-lambda": {
+    "p": "0.10",
+    "L": "8000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "202-03-mi": {
+    "p": "0.25",
+    "L": "8000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "202-04-ni": {
+    "p": "0.10",
+    "L": "8000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "202-05-xi": {
+    "p": "0.15",
+    "L": "8000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "202-06-omicron": {
+    "p": "0.08",
+    "L": "8000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "202-07-pi": {
+    "p": "0.10",
+    "L": "8000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "202-08-ro": {
+    "p": "0.20",
+    "L": "8000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "202-09-sigma": {
+    "p": "0.12",
+    "L": "8000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "202-10-tau": {
+    "p": "0.30",
+    "L": "8000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  }
+}

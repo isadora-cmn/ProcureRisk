@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../schemas/riscos.schema.json",
+  "203-01-ipsilon": {
+    "p": "0.06",
+    "L": "15000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "203-02-fi": {
+    "p": "0.10",
+    "L": "15000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "203-03-chi": {
+    "p": "0.18",
+    "L": "15000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "203-04-psi": {
+    "p": "0.12",
+    "L": "15000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "203-05-omega": {
+    "p": "0.25",
+    "L": "15000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "203-06-alfa": {
+    "p": "0.10",
+    "L": "15000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "203-07-beta": {
+    "p": "0.05",
+    "L": "15000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "203-08-gama": {
+    "p": "0.30",
+    "L": "15000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "203-09-delta": {
+    "p": "0.15",
+    "L": "15000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  },
+  "203-10-epsilon": {
+    "p": "0.08",
+    "L": "15000.00",
+    "fonte": "Hipótese do estudo de caso",
+    "natureza": "Hipótese"
+  }
+}

@@ -144,6 +144,8 @@ python -m cotacao exemplos/pdf/requisicao.json exemplos/pdf/emails --riscos exem
 
 **Gmail:** a plataforma varre a caixa de entrada no período escolhido, lê os orçamentos (texto e PDF) e você escolhe quais importar. Também pode receber sozinha as respostas com o código da requisição no assunto. Avisa quando a mesma empresa manda propostas repetidas ou com valores diferentes. Acesso somente leitura. Configuração em [`docs/gmail.md`](docs/gmail.md).
 
+**Estudo de caso:** 30 ofertas fictícias para 3 requisições, enviadas de uma conta Gmail de teste para outra, com gabarito e resultado esperado. Veja [`docs/estudo-de-caso.md`](docs/estudo-de-caso.md).
+
 PDF com texto é lido e passa pela mesma revisão dos e-mails. PDF digitalizado (só imagem) não tem texto: a proposta fica com aviso para digitar os dados.
 
 A revisão dos dados extraídos é interativa no terminal. `--confirmar-tudo` faz o mesmo que o botão "Confirmar todas" da plataforma. `--json` imprime o relatório em JSON, e `--log INFO` mostra logs operacionais sem conteúdo comercial. Os formatos de entrada estão em [`schemas/`](schemas/).
@@ -151,7 +153,7 @@ A revisão dos dados extraídos é interativa no terminal. `--confirmar-tudo` fa
 ```bash
 python -m pip install -r requirements.txt   # só o pytest
 python -m pip install pypdf                  # para os testes de PDF
-python -m pytest                            # 123 testes: CA01–CA21, CLI, PDF, Gmail, alertas, injeção, logs, IA com dublês
+python -m pytest                            # 135 testes: CA01–CA21, CLI, PDF, Gmail, alertas, estudo de caso, injeção, logs, IA com dublês
 ```
 
 ### IA e agentes (P1–P7)
@@ -249,7 +251,7 @@ Contexto, alternativas e consequências de cada uma estão na aba **Decisões** 
 ProcureRisk/
 ├── cotacao/                    # CLI em Python: mesmas regras de regras.js (python -m cotacao)
 ├── tests/                      # pytest: CA01–CA21, CLI, extração, logs
-├── exemplos/                   # PRD, pendências, pdf/ (orçamento em PDF) e corpus/ (30 e-mails + gabarito do P1)
+├── exemplos/                   # PRD, pendências, pdf/ (orçamento em PDF), corpus/ (30 e-mails + gabarito do P1) e estudo-de-caso/ (30 ofertas + envio pelo Gmail)
 ├── schemas/                    # JSON Schema da requisição e das premissas de risco
 ├── docs/
 │   ├── prd.md                  # requisitos, regras e critérios de aceite

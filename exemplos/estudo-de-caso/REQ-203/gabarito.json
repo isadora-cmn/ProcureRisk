@@ -1,0 +1,75 @@
+{
+  "$descricao": "Valores corretos de cada documento do estudo de caso (fictício). null = o documento não traz o dado.",
+  "emails": {
+    "203-01-ipsilon.pdf": {
+      "preco": "24,90",
+      "frete": "160,00",
+      "prazo": "10",
+      "quantidade": "200",
+      "tema": "PDF anexo"
+    },
+    "203-02-fi.txt": {
+      "preco": "26,00",
+      "frete": "120,00",
+      "prazo": "8",
+      "quantidade": "200",
+      "tema": "valores sem centavos"
+    },
+    "203-03-chi.txt": {
+      "preco": "23,50",
+      "frete": "210,00",
+      "prazo": "12",
+      "quantidade": "200",
+      "tema": "tabela no corpo do e-mail"
+    },
+    "203-04-psi.txt": {
+      "preco": "25,40",
+      "frete": "140,00",
+      "prazo": "14",
+      "quantidade": "200",
+      "tema": "entrega parcelada"
+    },
+    "203-05-omega.pdf": {
+      "preco": "22,80",
+      "frete": "260,00",
+      "prazo": "15",
+      "quantidade": "200",
+      "tema": "PDF; prazo no limite"
+    },
+    "203-06-alfa.txt": {
+      "preco": "27,00",
+      "frete": "100,00",
+      "prazo": "6",
+      "quantidade": "200",
+      "tema": "mesmo fornecedor, outra requisição (sem alerta)"
+    },
+    "203-07-beta.pdf": {
+      "preco": "25,90",
+      "frete": "0,00",
+      "prazo": "9",
+      "quantidade": "200",
+      "tema": "PDF; frete grátis"
+    },
+    "203-08-gama.txt": {
+      "preco": "24,50",
+      "frete": "180,00",
+      "prazo": "20",
+      "quantidade": "200",
+      "tema": "anexo .txt; prazo acima do máximo"
+    },
+    "203-09-delta.txt": {
+      "preco": "21,90",
+      "frete": "300,00",
+      "prazo": "10",
+      "quantidade": "1000",
+      "tema": "pedido mínimo diferente (fica pendente)"
+    },
+    "203-10-epsilon.pdf": {
+      "preco": "25,10",
+      "frete": "150,00",
+      "prazo": "11",
+      "quantidade": "200",
+      "tema": "PDF anexo"
+    }
+  }
+}

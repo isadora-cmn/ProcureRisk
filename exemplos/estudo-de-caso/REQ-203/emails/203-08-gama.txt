@@ -1,0 +1,6 @@
+Empresa: Gama Automação
+Referência: REQ-203
+200 rolamentos 6205-2RS
+Preço unitário: R$ 24,50
+Frete: R$ 180,00
+Prazo de entrega: 20 dias

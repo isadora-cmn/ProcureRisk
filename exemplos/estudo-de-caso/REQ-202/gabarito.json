@@ -1,0 +1,75 @@
+{
+  "$descricao": "Valores corretos de cada documento do estudo de caso (fictício). null = o documento não traz o dado.",
+  "emails": {
+    "202-01-kappa.pdf": {
+      "preco": "8,90",
+      "frete": "120,00",
+      "prazo": "5",
+      "quantidade": "500",
+      "tema": "PDF anexo"
+    },
+    "202-02-lambda.txt": {
+      "preco": "8,45",
+      "frete": "180,00",
+      "prazo": "6",
+      "quantidade": "500",
+      "tema": "corpo do e-mail, simples"
+    },
+    "202-03-mi.txt": {
+      "preco": "7,95",
+      "frete": null,
+      "prazo": "4",
+      "quantidade": "500",
+      "tema": "frete a combinar (fica pendente)"
+    },
+    "202-04-ni.pdf": {
+      "preco": null,
+      "frete": null,
+      "prazo": null,
+      "quantidade": null,
+      "tema": "PDF digitalizado (sem texto)"
+    },
+    "202-05-xi.txt": {
+      "preco": "9,10",
+      "frete": "90,00",
+      "prazo": "3",
+      "quantidade": "500",
+      "tema": "em inglês"
+    },
+    "202-06-omicron.txt": {
+      "preco": "8,70",
+      "frete": "100,00",
+      "prazo": "7",
+      "quantidade": "500",
+      "tema": "anexo .txt"
+    },
+    "202-07-pi.txt": {
+      "preco": "7,80",
+      "frete": "90,00",
+      "prazo": "3",
+      "quantidade": "250",
+      "tema": "quantidade menor que a pedida (fica pendente)"
+    },
+    "202-08-ro.pdf": {
+      "preco": "8,20",
+      "frete": "150,00",
+      "prazo": "9",
+      "quantidade": "500",
+      "tema": "PDF; prazo acima do máximo"
+    },
+    "202-09-sigma.txt": {
+      "preco": "8,60",
+      "frete": "130,00",
+      "prazo": "6",
+      "quantidade": "500",
+      "tema": "sem o código no assunto (só a varredura acha)"
+    },
+    "202-10-tau.txt": {
+      "preco": "8,80",
+      "frete": "110,00",
+      "prazo": "5",
+      "quantidade": "500",
+      "tema": "prazo por extenso"
+    }
+  }
+}

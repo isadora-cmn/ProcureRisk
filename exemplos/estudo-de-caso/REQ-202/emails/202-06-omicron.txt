@@ -1,0 +1,6 @@
+Empresa: Ômicron Distribuidora
+Referência: REQ-202
+500 pares de luvas nitrílicas
+Preço unitário: R$ 8,70
+Frete: R$ 100,00
+Prazo de entrega: 7 dias

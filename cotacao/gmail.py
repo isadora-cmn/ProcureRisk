@@ -161,7 +161,10 @@ def _corpo(msg: dict) -> str:
 
 def propostas_da_mensagem(svc: Any, msg: dict) -> list[PropostaEmail]:
     mid = msg["id"]
-    remetente, data, assunto = _cabecalho(msg, "From"), _cabecalho(msg, "Date"), _cabecalho(msg, "Subject")
+    # Reply-To identifica o contato quando a oferta sai de um endereço genérico
+    # (no-reply de ERP, conta de envio compartilhada); sem ele, vale o From.
+    remetente = _cabecalho(msg, "Reply-To") or _cabecalho(msg, "From")
+    data, assunto = _cabecalho(msg, "Date"), _cabecalho(msg, "Subject")
     saida: list[PropostaEmail] = []
     anexos = [p for p in _partes(msg.get("payload", {})) if p.get("filename", "").lower().endswith((".pdf", ".txt"))]
     for n, p in enumerate(anexos, start=1):

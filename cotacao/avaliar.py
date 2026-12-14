@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .extractors import Extrator, FalhaExtracao, conferir_evidencias, criar_extrator
+from .pdf import ErroPdf, texto_do_pdf
 from .pricing import parse_dinheiro
 from .schemas import ErroEntrada, ler_json
 from .validation import parse_inteiro
@@ -87,7 +88,13 @@ def avaliar(pasta: Path, extrator: Extrator) -> Relatorio:
         caminho = pasta / "emails" / arquivo
         if not caminho.is_file():
             raise ErroEntrada(f"E-mail do gabarito não encontrado: {caminho}")
-        texto = caminho.read_text(encoding="utf-8-sig")
+        if caminho.suffix.lower() == ".pdf":
+            try:
+                texto = texto_do_pdf(caminho)
+            except ErroPdf:
+                texto = ""  # PDF digitalizado: nada a extrair; o gabarito deve ser todo null
+        else:
+            texto = caminho.read_text(encoding="utf-8-sig")
         rel.emails += 1
         try:
             res = conferir_evidencias(extrator.extrair(texto, arquivo), texto)

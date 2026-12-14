@@ -48,7 +48,8 @@
     else if (nomeArquivo) { campos.fornecedor = { valor: nomeArquivo.replace(/\.[^.]+$/, ''), evidencia: 'nome do arquivo' }; }
 
     // Preço unitário
-    var p = achar(t, new RegExp('R\\$\\s*' + DINHEIRO + '\\s*(?:cada|por\\s+unidade|/\\s*un(?:idade|\\.)?|a\\s+unidade|unit[aá]rio)', 'i')) ||
+    // "desconto de R$ 5,00 por unidade" não é o preço
+    var p = achar(t, new RegExp('(?<!desconto de )(?<!abatimento de )(?<!acr[ée]scimo de )R\\$\\s*' + DINHEIRO + '\\s*(?:cada|por\\s+unidade|/\\s*un(?:idade|\\.)?|a\\s+unidade|unit[aá]rio)', 'i')) ||
             achar(t, new RegExp('pre[çc]o\\s+unit[aá]rio[^\\d\\n]{0,25}' + DINHEIRO, 'i')) ||
             achar(t, new RegExp('valor\\s+unit[aá]rio[^\\d\\n]{0,25}' + DINHEIRO, 'i'));
     if (p) campos.preco = { valor: p.m[1], evidencia: p.evidencia };
@@ -76,9 +77,9 @@
     }
 
     // Quantidade
-    // "15 dias", "30 meses" etc. não são quantidade; "000" de "1.000" também não
-    var q = achar(t, /(?<![\d.,])(\d{1,6})\s*(?!(?:dias|horas|meses|anos|semanas|reais|parcelas|vezes)\b)(?:unidades|unid\.?|un\.|pe[çc]as|itens|p[çc]s|[a-zà-ú]{3,}(?:es|s))\b/i);
-    if (q) campos.quantidade = { valor: q.m[1], evidencia: q.evidencia };
+    // "15 dias", "30 meses" etc. não são quantidade; "000" de "1.000" também não, mas "1.000" inteiro sim
+    var q = achar(t, /(?<![\d.,])(?<!acima de )(?<!a partir de )(\d{1,3}(?:\.\d{3})+|\d{1,6})\s*(?!(?:dias|horas|meses|anos|semanas|reais|parcelas|vezes)\b)(?:unidades|unid\.?|un\.|pe[çc]as|itens|p[çc]s|[a-zà-ú]{3,}(?:es|s))\b/i);
+    if (q) campos.quantidade = { valor: q.m[1].replace(/\./g, ''), evidencia: q.evidencia };
 
     // CNPJ
     var c = achar(t, /\b(\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2})\b/);

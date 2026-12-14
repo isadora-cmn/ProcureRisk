@@ -80,7 +80,9 @@ class ExtratorLocal:
         elif nome_arquivo:
             c["fornecedor"] = Campo(re.sub(r"\.[^.]+$", "", nome_arquivo), "nome do arquivo")
 
-        p = (_achar(t, r"R\$\s*" + _DINHEIRO + r"\s*(?:cada|por\s+unidade|/\s*un(?:idade|\.)?|a\s+unidade|unit[aá]rio)")
+        # "desconto de R$ 5,00 por unidade" não é o preço
+        p = (_achar(t, r"(?<!desconto de )(?<!abatimento de )(?<!acr[ée]scimo de )R\$\s*" + _DINHEIRO
+                       + r"\s*(?:cada|por\s+unidade|/\s*un(?:idade|\.)?|a\s+unidade|unit[aá]rio)")
              or _achar(t, r"pre[çc]o\s+unit[aá]rio[^\d\n]{0,25}" + _DINHEIRO)
              or _achar(t, r"valor\s+unit[aá]rio[^\d\n]{0,25}" + _DINHEIRO))
         if p:
@@ -105,11 +107,11 @@ class ExtratorLocal:
             else:
                 c["prazo"] = Campo(pz[0].group(1), pz[1])
 
-        # "15 dias", "30 meses" etc. não são quantidade; "000" de "1.000" também não
-        q = _achar(t, r"(?<![\d.,])(\d{1,6})\s*(?!(?:dias|horas|meses|anos|semanas|reais|parcelas|vezes)\b)"
+        # "15 dias", "30 meses" etc. não são quantidade; "000" de "1.000" também não, mas "1.000" inteiro sim
+        q = _achar(t, r"(?<![\d.,])(?<!acima de )(?<!a partir de )(\d{1,3}(?:\.\d{3})+|\d{1,6})\s*(?!(?:dias|horas|meses|anos|semanas|reais|parcelas|vezes)\b)"
                       r"(?:unidades|unid\.?|un\.|pe[çc]as|itens|p[çc]s|[a-zà-ú]{3,}(?:es|s))\b")
         if q:
-            c["quantidade"] = Campo(q[0].group(1), q[1])
+            c["quantidade"] = Campo(q[0].group(1).replace(".", ""), q[1])
 
         cn = _achar(t, r"\b(\d{2}\.?\d{3}\.?\d{3}/?\d{4}-?\d{2})\b", 0)
         if cn:

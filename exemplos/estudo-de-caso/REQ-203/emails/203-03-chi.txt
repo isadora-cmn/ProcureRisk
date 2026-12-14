@@ -1,0 +1,11 @@
+Segue cotação:
+
+Item | Qtd | Preço unit. | Total
+6205-2RS | 200 | R$ 23,50 | R$ 4.700,00
+
+Frete: R$ 210,00
+Prazo de entrega: 12 dias
+
+Atenciosamente,
+Chi Peças
+Vanessa Cruz · Comercial
