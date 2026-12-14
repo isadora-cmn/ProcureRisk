@@ -4,14 +4,14 @@ Razão social;Celsiq Instrumentação Ltda.
 CNPJ;00.884.669/0001-94
 Cliente;Metalúrgica Horizonte (empresa fictícia)
 Referência;REQ-301
-Emissão;14/12/2026
-Validade (dias);30
+Emissão;12/12/2026
+Validade (dias);10
 
-Item;Código;Descrição;Unidade;Quantidade;Preço unitário (R$);Total (R$)
-1;PT100-420;Sensor de temperatura PT100 com transmissor 4-20 mA;UN;100;175,50;17.550,00
+Item;Código;Descrição;NCM;Unidade;Quantidade;Preço unitário (R$);Total (R$)
+1;PT100-420;Sensor de temperatura PT100 com transmissor 4-20 mA;9025.19.90;UN;100;175,50;17.550,00
 
 Frete (R$);212,50
 Modalidade do frete;CIF
 Prazo de entrega (dias corridos);9
-Pagamento;à vista com 3% de desconto
+Pagamento;30/60 dias
 Contato;Leandro Pires <vendas@celsiq.example>

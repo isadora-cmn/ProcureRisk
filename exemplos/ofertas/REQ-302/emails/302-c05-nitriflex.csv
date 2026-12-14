@@ -5,16 +5,17 @@ CNPJ;14.299.455/0001-65
 Cidade/UF;Caxias do Sul/RS
 Proposta;NITR-302-015
 Revisão;substitui a proposta NITR-302-005
-Emissão;14/12/2026
+Emissão;10/12/2026
 Cliente;Metalúrgica Horizonte (empresa fictícia)
 Referência;REQ-302
 Item;Luva nitrílica de proteção química (par)
 Código;LN-08-G
+NCM;4015.19.00
 Quantidade;500 pares
 Preço unitário;R$ 8,56
 Frete;R$ 96,00 (CIF)
 Prazo de entrega;3 dias corridos
-Pagamento;28 dias
-Validade da proposta;15 dias
+Pagamento;28 DDF (dias da data do faturamento)
+Validade da proposta;60 dias
 Garantia (meses);6
 Contato;Fábio Antunes <vendas@nitriflex.example>

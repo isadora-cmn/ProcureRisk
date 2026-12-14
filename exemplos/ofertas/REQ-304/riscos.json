@@ -1,0 +1,123 @@
+{
+  "$schema": "../../../schemas/riscos.schema.json",
+  "304-d01-cabonorte": {
+    "p": "0.12",
+    "L": "12000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "304-d02-cabonorte": {
+    "p": "0.25",
+    "L": "12000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "304-d03-cabonorte": {
+    "p": "0.10",
+    "L": "12000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "304-d04-fiacao-serrana": {
+    "p": "0.20",
+    "L": "12000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "304-d05-fiacao-serrana": {
+    "p": "0.08",
+    "L": "12000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "304-d06-condutix": {
+    "p": "0.15",
+    "L": "12000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "304-d07-condutix": {
+    "p": "0.05",
+    "L": "12000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "304-d08-eletrovia": {
+    "p": "0.12",
+    "L": "12000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "304-d09-eletrovia": {
+    "p": "0.25",
+    "L": "12000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "304-d10-eletrovia": {
+    "p": "0.10",
+    "L": "12000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "304-d11-cobreluz": {
+    "p": "0.20",
+    "L": "12000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "304-d12-cobreluz-filial-sc": {
+    "p": "0.08",
+    "L": "12000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "304-d13-trancados-minas": {
+    "p": "0.15",
+    "L": "12000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "304-d14-trancados-minas": {
+    "p": "0.05",
+    "L": "12000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "304-d15-voltagem-sul": {
+    "p": "0.12",
+    "L": "12000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "304-d16-voltagem-sul": {
+    "p": "0.25",
+    "L": "12000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "304-d17-rolo-forte": {
+    "p": "0.10",
+    "L": "12000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "304-d18-rolo-forte": {
+    "p": "0.20",
+    "L": "12000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "304-d19-filamenta": {
+    "p": "0.08",
+    "L": "12000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  },
+  "304-d20-linha-viva": {
+    "p": "0.15",
+    "L": "12000.00",
+    "fonte": "Hipótese do conjunto de ofertas",
+    "natureza": "Hipótese"
+  }
+}

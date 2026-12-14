@@ -1,0 +1,145 @@
+{
+  "$descricao": "Valores corretos de cada documento (fictício). null = o documento não traz o dado.",
+  "emails": {
+    "304-d01-cabonorte.pdf": {
+      "preco": "6,90",
+      "frete": "180,00",
+      "prazo": "8",
+      "quantidade": "1000",
+      "tema": "1ª versão da proposta"
+    },
+    "304-d02-cabonorte.pdf": {
+      "preco": "6,62",
+      "frete": "180,00",
+      "prazo": "8",
+      "quantidade": "1000",
+      "tema": "2ª versão: preço menor (alerta)"
+    },
+    "304-d03-cabonorte.csv": {
+      "preco": "6,62",
+      "frete": "0,00",
+      "prazo": "8",
+      "quantidade": "1000",
+      "tema": "3ª versão: agora com frete grátis (alerta)"
+    },
+    "304-d04-fiacao-serrana.pdf": {
+      "preco": "7,11",
+      "frete": "153,00",
+      "prazo": "10",
+      "quantidade": "1000",
+      "tema": "proposta em PDF"
+    },
+    "304-d05-fiacao-serrana.csv": {
+      "preco": "7,11",
+      "frete": "153,00",
+      "prazo": "6",
+      "quantidade": "1000",
+      "tema": "mesmos preços, prazo diferente (alerta)"
+    },
+    "304-d06-condutix.pdf": {
+      "preco": "6,83",
+      "frete": "198,00",
+      "prazo": "9",
+      "quantidade": "1000",
+      "tema": "frete CIF com valor"
+    },
+    "304-d07-condutix.csv": {
+      "preco": "6,83",
+      "frete": null,
+      "prazo": "9",
+      "quantidade": "1000",
+      "tema": "mesma proposta, mas frete FOB (alerta)"
+    },
+    "304-d08-eletrovia.pdf": {
+      "preco": "6,76",
+      "frete": "162,00",
+      "prazo": "7",
+      "quantidade": "1000",
+      "tema": "proposta original"
+    },
+    "304-d09-eletrovia.pdf": {
+      "preco": "6,76",
+      "frete": "162,00",
+      "prazo": "7",
+      "quantidade": "1000",
+      "tema": "reemissão: outro número, mesmos valores (repetida)"
+    },
+    "304-d10-eletrovia.csv": {
+      "preco": "6,76",
+      "frete": "162,00",
+      "prazo": "7",
+      "quantidade": "1000",
+      "tema": "a mesma proposta em CSV (repetida)"
+    },
+    "304-d11-cobreluz.pdf": {
+      "preco": "6,97",
+      "frete": "180,00",
+      "prazo": "9",
+      "quantidade": "1000",
+      "tema": "matriz (CNPJ final 0001)"
+    },
+    "304-d12-cobreluz-filial-sc.csv": {
+      "preco": "6,80",
+      "frete": "180,00",
+      "prazo": "9",
+      "quantidade": "1000",
+      "tema": "filial (CNPJ final 0002): para o sistema é outro CNPJ"
+    },
+    "304-d13-trancados-minas.pdf": {
+      "preco": "6,69",
+      "frete": "216,00",
+      "prazo": "11",
+      "quantidade": "1000",
+      "tema": "nome abreviado (Ind. e Com.)"
+    },
+    "304-d14-trancados-minas.csv": {
+      "preco": "6,56",
+      "frete": "216,00",
+      "prazo": "11",
+      "quantidade": "1000",
+      "tema": "nome por extenso e sem CNPJ: o sistema não liga as duas"
+    },
+    "304-d15-voltagem-sul.pdf": {
+      "preco": "6,42",
+      "frete": "126,00",
+      "prazo": "6",
+      "quantidade": "500",
+      "tema": "só 500 m em estoque"
+    },
+    "304-d16-voltagem-sul.csv": {
+      "preco": "6,90",
+      "frete": "126,00",
+      "prazo": "10",
+      "quantidade": "1000",
+      "tema": "1.000 m, preço e prazo maiores (alerta)"
+    },
+    "304-d17-rolo-forte.pdf": {
+      "preco": "6,90",
+      "frete": "180,00",
+      "prazo": "8",
+      "quantidade": "1000",
+      "tema": "preço por rolo de 100 m, não por metro"
+    },
+    "304-d18-rolo-forte.csv": {
+      "preco": "6,83",
+      "frete": "180,00",
+      "prazo": "8",
+      "quantidade": "1000",
+      "tema": "mesma empresa, preço por metro (alerta)"
+    },
+    "304-d19-filamenta.pdf": {
+      "preco": "6,56",
+      "frete": "144,00",
+      "prazo": "8",
+      "quantidade": "1000",
+      "tema": "proposta completa"
+    },
+    "304-d20-linha-viva.csv": {
+      "preco": "6,73",
+      "frete": "162,00",
+      "prazo": "9",
+      "quantidade": "1000",
+      "tema": "planilha separada por tabulação"
+    }
+  }
+}

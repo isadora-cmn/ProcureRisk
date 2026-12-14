@@ -114,7 +114,7 @@
       "frete": "108,00",
       "prazo": "6",
       "quantidade": "500",
-      "tema": "mesma proposta do p06 em CSV (alerta: repetida)"
+      "tema": "mesma proposta do p06 em CSV, sem cabeçalho (alerta: repetida)"
     },
     "302-c07-manusafe-filial-sul.csv": {
       "preco": "8,43",
@@ -142,7 +142,7 @@
       "frete": "0,00",
       "prazo": "5",
       "quantidade": "500",
-      "tema": "frete grátis"
+      "tema": "frete grátis (planilha separada por tabulação)"
     }
   }
 }

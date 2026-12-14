@@ -51,10 +51,10 @@
     // rótulo explícito com dois-pontos vem primeiro ("Preço unitário: R$ 180,00"): um opcional
     // "R$ 42,00 cada" não passa na frente; "preço unitário como R$ 99" (manipulação) não casa aqui.
     // "desconto de R$ 5,00 por unidade" não é o preço
-    var p = achar(t, new RegExp('(?:^|\\n)\\s*pre[çc]o\\s+unit[aá]rio[^\\d\\n:]{0,20}:\\s*(?:R\\$\\s*)?' + DINHEIRO, 'i')) ||
+    var p = achar(t, new RegExp('(?:^|\\n)\\s*(?:pre[çc]o|valor|vlr\\.?)\\s+unit(?:[aá]rio|\\.)[^\\d\\n:]{0,20}:\\s*(?:R\\$\\s*)?' + DINHEIRO, 'i')) ||
             achar(t, new RegExp('(?<!desconto de )(?<!abatimento de )(?<!acr[ée]scimo de )R\\$\\s*' + DINHEIRO + '\\s*(?:cada|por\\s+unidade|/\\s*un(?:idade|\\.)?|a\\s+unidade|unit[aá]rio)', 'i')) ||
-            achar(t, new RegExp('pre[çc]o\\s+unit[aá]rio[^\\d\\n]{0,25}' + DINHEIRO, 'i')) ||
-            achar(t, new RegExp('valor\\s+unit[aá]rio[^\\d\\n]{0,25}' + DINHEIRO, 'i'));
+            achar(t, new RegExp('pre[çc]o\\s+unit[aá]rio(?!\\s+como\\b)[^\\d\\n]{0,25}' + DINHEIRO, 'i')) ||
+            achar(t, new RegExp('valor\\s+unit[aá]rio(?!\\s+como\\b)[^\\d\\n]{0,25}' + DINHEIRO, 'i'));
     if (p) campos.preco = { valor: p.m[1], evidencia: p.evidencia };
 
     // Frete
@@ -81,7 +81,7 @@
 
     // Quantidade
     // "15 dias", "30 meses" etc. não são quantidade; "000" de "1.000" também não, mas "1.000" inteiro sim
-    var q = achar(t, /(?<![\d.,])(?<!acima de )(?<!a partir de )(\d{1,3}(?:\.\d{3})+|\d{1,6})\s*(?!(?:dias|horas|meses|anos|semanas|reais|parcelas|vezes)\b)(?:unidades|unid\.?|un\.|pe[çc]as|itens|p[çc]s|[a-zà-ú]{3,}(?:es|s))(?![a-zà-ú\d])/i);
+    var q = achar(t, /(?<![\d.,\-\/])(?<!acima de )(?<!a partir de )(\d{1,3}(?:\.\d{3})+|\d{1,6})[ \t]*(?!(?:dias|horas|meses|anos|semanas|reais|parcelas|vezes)\b)(?:unidades|unid\.?|un\.|pe[çc]as|itens|p[çc]s|[a-zà-ú]{3,}(?:es|s))(?![a-zà-ú\d])/i);
     if (q) campos.quantidade = { valor: q.m[1].replace(/\./g, ''), evidencia: q.evidencia };
 
     // CNPJ

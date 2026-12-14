@@ -114,7 +114,7 @@
       "frete": "225,00",
       "prazo": "9",
       "quantidade": "100",
-      "tema": "mesma proposta do p06 em CSV (alerta: repetida)"
+      "tema": "mesma proposta do p06 em CSV, sem cabeçalho (alerta: repetida)"
     },
     "301-c07-calvex-filial-sul.csv": {
       "preco": "176,40",
@@ -142,7 +142,7 @@
       "frete": "0,00",
       "prazo": "8",
       "quantidade": "100",
-      "tema": "frete grátis"
+      "tema": "frete grátis (planilha separada por tabulação)"
     }
   }
 }

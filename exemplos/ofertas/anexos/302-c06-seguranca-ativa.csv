@@ -1,19 +1,19 @@
-Campo;Valor
 Empresa;Segurança Ativa
 Razão social;Segurança Ativa EPI Ltda.
 CNPJ;14.307.374/0001-60
 Cidade/UF;Sorocaba/SP
 Proposta;SEGU-302-016
-Emissão;14/12/2026
+Emissão;11/12/2026
 Cliente;Metalúrgica Horizonte (empresa fictícia)
 Referência;REQ-302
 Item;Luva nitrílica de proteção química (par)
 Código;LN-08-G
+NCM;4015.19.00
 Quantidade;500 pares
 Preço unitário;R$ 8,51
 Frete;R$ 108,00 (CIF)
 Prazo de entrega;6 dias corridos
-Pagamento;30/60 dias
-Validade da proposta;30 dias
+Pagamento;30% no pedido e 70% em 30 dias
+Validade da proposta;10 dias
 Garantia (meses);12
 Contato;Gabriela Rocha <vendas@seguranca-ativa.example>

@@ -4,16 +4,17 @@ Razão social;Torquemar Comércio Eireli
 CNPJ;27.840.945/0001-79
 Cidade/UF;Vitória/ES
 Proposta;TORQ-303-018
-Emissão;14/12/2026
+Emissão;13/12/2026
 Cliente;Metalúrgica Horizonte (empresa fictícia)
 Referência;REQ-303
 Item;Rolamento rígido de esferas 6205-2RS
 Código;6205-2RS
+NCM;8482.10.10
 Quantidade;200 unidades
 Preço unitário;R$ 25,75
 Frete;R$ 208,00 (CIF)
 Prazo de entrega;12 dias corridos
-Pagamento;boleto 28 dias
+Pagamento;à vista com 3% de desconto
 Validade da proposta;30 dias
 Garantia (meses);6
 Contato;Paulo Mendes <contato@torquemar-comercio.example>

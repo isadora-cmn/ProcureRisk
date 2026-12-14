@@ -4,16 +4,17 @@ Razão social;Metrion Instrumentação Ltda.
 CNPJ;00.876.750/0001-22
 Cidade/UF;Recife/PE
 Proposta;METR-301-011
-Emissão;14/12/2026
+Emissão;11/12/2026
 Cliente;Metalúrgica Horizonte (empresa fictícia)
 Referência;REQ-301
 Item;Sensor de temperatura PT100 com transmissor 4-20 mA
 Código;PT100-420
+NCM;9025.19.90
 Quantidade;100 unidades
 Preço unitário;R$ 177,30
 Frete;R$ 250,00 (CIF)
 Prazo de entrega;7 dias corridos
-Pagamento;30/60 dias
-Validade da proposta;15 dias
+Pagamento;30% no pedido e 70% em 30 dias
+Validade da proposta;60 dias
 Garantia (meses);12
 Contato;Karina Souza <vendas@metrion.example>

@@ -1,19 +1,19 @@
-Campo;Valor
 Empresa;Lumetra
 Razão social;Lumetra Instrumentação Ltda.
 CNPJ;00.845.074/0001-20
 Cidade/UF;Sorocaba/SP
 Proposta;LUME-301-016
-Emissão;14/12/2026
+Emissão;11/12/2026
 Cliente;Metalúrgica Horizonte (empresa fictícia)
 Referência;REQ-301
 Item;Sensor de temperatura PT100 com transmissor 4-20 mA
 Código;PT100-420
+NCM;9025.19.90
 Quantidade;100 unidades
 Preço unitário;R$ 178,20
 Frete;R$ 225,00 (CIF)
 Prazo de entrega;9 dias corridos
-Pagamento;30/60 dias
-Validade da proposta;30 dias
+Pagamento;30% no pedido e 70% em 30 dias
+Validade da proposta;10 dias
 Garantia (meses);12
 Contato;Gabriela Rocha <vendas@lumetra.example>

@@ -4,16 +4,17 @@ Razão social;Duratherm Instrumentação Ltda.
 CNPJ;00.892.588/0001-36
 Cidade/UF;Goiânia/GO
 Proposta;DURA-301-013
-Emissão;14/12/2026
+Emissão;13/12/2026
 Cliente;Metalúrgica Horizonte (empresa fictícia)
 Referência;REQ-301
 Item;Sensor de temperatura PT100 com transmissor 4-20 mA
 Código;PT100-420
+NCM;9025.19.90
 Quantidade;100 unidades
 Preço unitário;R$ 172,80
 Frete;R$ 175,00 (CIF)
 Prazo de entrega;10 dias úteis
-Pagamento;boleto 28 dias
+Pagamento;à vista com 3% de desconto
 Validade da proposta;15 dias
 Garantia (meses);12
 Contato;Marina Duarte <vendas@duratherm.example>

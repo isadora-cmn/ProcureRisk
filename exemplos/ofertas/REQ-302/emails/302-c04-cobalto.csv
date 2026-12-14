@@ -9,11 +9,12 @@ Cliente;Metalúrgica Horizonte (empresa fictícia)
 Referência;REQ-302
 Item;Luva nitrílica de proteção química (par)
 Código;LN-08-G
+NCM;4015.19.00
 Quantidade;250 pares (estoque disponível)
 Preço unitário;R$ 7,74
 Frete;R$ 60,00 (CIF)
 Prazo de entrega;1 dias corridos
-Pagamento;30 dias
+Pagamento;boleto em 28 dias
 Validade da proposta;30 dias
 Garantia (meses);12
 Contato;Nelson Araújo <vendas@cobalto.example>

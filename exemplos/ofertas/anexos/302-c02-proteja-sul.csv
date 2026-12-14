@@ -4,14 +4,14 @@ Razão social;Proteja Sul EPI Ltda.
 CNPJ;14.346.969/0001-24
 Cliente;Metalúrgica Horizonte (empresa fictícia)
 Referência;REQ-302
-Emissão;14/12/2026
-Validade (dias);30
+Emissão;12/12/2026
+Validade (dias);10
 
-Item;Código;Descrição;Unidade;Quantidade;Preço unitário (R$);Total (R$)
-1;LN-08-G;Luva nitrílica de proteção química (par);PAR;500;8,39;4.195,00
+Item;Código;Descrição;NCM;Unidade;Quantidade;Preço unitário (R$);Total (R$)
+1;LN-08-G;Luva nitrílica de proteção química (par);4015.19.00;PAR;500;8,39;4.195,00
 
 Frete (R$);102,00
 Modalidade do frete;CIF
 Prazo de entrega (dias corridos);6
-Pagamento;à vista com 3% de desconto
+Pagamento;30/60 dias
 Contato;Leandro Pires <vendas@proteja-sul.example>

@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../schemas/requisicao.schema.json",
+  "id": "REQ-304",
+  "item": "Cabo flexível PP 3 x 2,5 mm² 750 V (metro)",
+  "quantidade": 1000,
+  "prazo_maximo_dias": 12,
+  "requisitos": []
+}

@@ -4,14 +4,14 @@ Razão social;Rumo Peças Rolamentos Ltda.
 CNPJ;27.809.269/0001-71
 Cliente;Metalúrgica Horizonte (empresa fictícia)
 Referência;REQ-303
-Emissão;14/12/2026
-Validade (dias);30
+Emissão;12/12/2026
+Validade (dias);10
 
-Item;Código;Descrição;Unidade;Quantidade;Preço unitário (R$);Total (R$)
-1;6205-2RS;Rolamento rígido de esferas 6205-2RS;UN;200;24,38;4.876,00
+Item;Código;Descrição;NCM;Unidade;Quantidade;Preço unitário (R$);Total (R$)
+1;6205-2RS;Rolamento rígido de esferas 6205-2RS;8482.10.10;UN;200;24,38;4.876,00
 
 Frete (R$);136,00
 Modalidade do frete;CIF
 Prazo de entrega (dias corridos);14
-Pagamento;à vista com 3% de desconto
+Pagamento;30/60 dias
 Contato;Leandro Pires <vendas@rumo-pecas.example>

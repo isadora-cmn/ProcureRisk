@@ -1,19 +1,20 @@
-Campo;Valor
-Empresa;Rolabras
-Razão social;Rolabras Rolamentos Ltda.
-CNPJ;27.856.783/0001-67
-Cidade/UF;São Paulo/SP
-Proposta;ROLA-303-020
-Emissão;14/12/2026
-Cliente;Metalúrgica Horizonte (empresa fictícia)
-Referência;REQ-303
-Item;Rolamento rígido de esferas 6205-2RS
-Código;6205-2RS
-Quantidade;200 unidades
-Preço unitário;R$ 24,13
-Frete;R$ 0,00 (frete grátis, CIF)
-Prazo de entrega;13 dias corridos
-Pagamento;28 dias
-Validade da proposta;30 dias
-Garantia (meses);12
-Contato;Ana Ribeiro <vendas@rolabras.example>
+Campo	Valor
+Empresa	Rolabras
+Razão social	Rolabras Rolamentos Ltda.
+CNPJ	27.856.783/0001-67
+Cidade/UF	São Paulo/SP
+Proposta	ROLA-303-020
+Emissão	10/12/2026
+Cliente	Metalúrgica Horizonte (empresa fictícia)
+Referência	REQ-303
+Item	Rolamento rígido de esferas 6205-2RS
+Código	6205-2RS
+NCM	8482.10.10
+Quantidade	200 unidades
+Preço unitário	R$ 24,13
+Frete	R$ 0,00 (frete grátis, CIF)
+Prazo de entrega	13 dias corridos
+Pagamento	28 DDF (dias da data do faturamento)
+Validade da proposta	10 dias
+Garantia (meses)	12
+Contato	Ana Ribeiro <vendas@rolabras.example>

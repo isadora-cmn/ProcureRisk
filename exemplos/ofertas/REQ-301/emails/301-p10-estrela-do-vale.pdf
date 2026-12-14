@@ -7,61 +7,120 @@ endobj
 << /Type /Pages /Kids [3 0 R] /Count 1 >>
 endobj
 3 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /H 5 0 R /HB 6 0 R /T 7 0 R /TB 8 0 R /C 9 0 R /CB 10 0 R >> >> >>
 endobj
 4 0 obj
-<< /Length 3895 >>
+<< /Length 9983 >>
 stream
-0.20 0.20 0.25 rg 0 762 595 80 re f
-BT 1.00 1.00 1.00 rg /F2 20 Tf 1 0 0 1 50 808 Tm (Estrela do Vale) Tj ET
-BT 1.00 1.00 1.00 rg /F1 9 Tf 1 0 0 1 50 788 Tm (Estrela do Vale Instrumentação Ltda. · Rua das Indústrias, 396 · Londrina/PR) Tj ET
-BT 1.00 1.00 1.00 rg /F1 9 Tf 1 0 0 1 50 774 Tm (João Vitor Lima · vendas@estrela-do-vale.example · \(00\) 90008-0001) Tj ET
-BT 0.20 0.20 0.25 rg /F2 15 Tf 1 0 0 1 50 730 Tm (PROPOSTA COMERCIAL Nº ESTR-301-010) Tj ET
-BT 0.10 0.10 0.10 rg /F1 10 Tf 1 0 0 1 50 708 Tm (Empresa: Estrela do Vale) Tj ET
-BT 0.10 0.10 0.10 rg /F1 10 Tf 1 0 0 1 50 693 Tm (Razão social: Estrela do Vale Instrumentação Ltda.) Tj ET
-BT 0.10 0.10 0.10 rg /F1 10 Tf 1 0 0 1 50 678 Tm (CNPJ: 00.868.831/0001-81) Tj ET
-BT 0.10 0.10 0.10 rg /F1 10 Tf 1 0 0 1 50 663 Tm (Cliente: Metalúrgica Horizonte \(empresa fictícia\)) Tj ET
-BT 0.10 0.10 0.10 rg /F1 10 Tf 1 0 0 1 50 648 Tm (Referência: REQ-301 · Sensor PT100) Tj ET
-BT 0.10 0.10 0.10 rg /F1 10 Tf 1 0 0 1 50 633 Tm (Emissão: 14/12/2026 · Validade da proposta: 30 dias) Tj ET
-0.92 0.93 0.95 rg 45 603 505 18 re f
-BT 0.10 0.10 0.10 rg /F2 9 Tf 1 0 0 1 50 608 Tm (Item) Tj ET
-BT 0.10 0.10 0.10 rg /F2 9 Tf 1 0 0 1 80 608 Tm (Código) Tj ET
-BT 0.10 0.10 0.10 rg /F2 9 Tf 1 0 0 1 145 608 Tm (Descrição) Tj ET
-BT 0.10 0.10 0.10 rg /F2 9 Tf 1 0 0 1 345 608 Tm (Un.) Tj ET
-BT 0.10 0.10 0.10 rg /F2 9 Tf 1 0 0 1 375 608 Tm (Qtd.) Tj ET
-BT 0.10 0.10 0.10 rg /F2 9 Tf 1 0 0 1 415 608 Tm (Preço unit.) Tj ET
-BT 0.10 0.10 0.10 rg /F2 9 Tf 1 0 0 1 488 608 Tm (Total) Tj ET
-BT 0.10 0.10 0.10 rg /F1 9 Tf 1 0 0 1 50 588 Tm (1) Tj ET
-BT 0.10 0.10 0.10 rg /F1 9 Tf 1 0 0 1 80 588 Tm (PT100-420) Tj ET
-BT 0.10 0.10 0.10 rg /F1 9 Tf 1 0 0 1 145 588 Tm (Sensor PT100 c/ transmissor 4-20 mA) Tj ET
-BT 0.10 0.10 0.10 rg /F1 9 Tf 1 0 0 1 345 588 Tm (UN) Tj ET
-BT 0.10 0.10 0.10 rg /F1 9 Tf 1 0 0 1 375 588 Tm (100) Tj ET
-BT 0.10 0.10 0.10 rg /F1 9 Tf 1 0 0 1 415 588 Tm (R$ 181,80) Tj ET
-BT 0.10 0.10 0.10 rg /F1 9 Tf 1 0 0 1 488 588 Tm (R$ 18.180,00) Tj ET
-0.75 0.75 0.75 RG 0.8 w 45 582 m 550 582 l S
-BT 0.10 0.10 0.10 rg /F1 9 Tf 1 0 0 1 50 568 Tm (2) Tj ET
-BT 0.10 0.10 0.10 rg /F1 9 Tf 1 0 0 1 80 568 Tm (OPC-01) Tj ET
-BT 0.10 0.10 0.10 rg /F1 9 Tf 1 0 0 1 145 568 Tm (Poço termométrico inox \(opcional\)) Tj ET
-BT 0.10 0.10 0.10 rg /F1 9 Tf 1 0 0 1 345 568 Tm (UN) Tj ET
-BT 0.10 0.10 0.10 rg /F1 9 Tf 1 0 0 1 375 568 Tm (1) Tj ET
-BT 0.10 0.10 0.10 rg /F1 9 Tf 1 0 0 1 415 568 Tm (R$ 42,00) Tj ET
-BT 0.10 0.10 0.10 rg /F1 9 Tf 1 0 0 1 488 568 Tm (R$ 42,00) Tj ET
-0.75 0.75 0.75 RG 0.8 w 45 562 m 550 562 l S
-BT 0.20 0.20 0.25 rg /F2 12 Tf 1 0 0 1 50 536 Tm (Resumo) Tj ET
-BT 0.10 0.10 0.10 rg /F1 10 Tf 1 0 0 1 50 519 Tm (Quantidade: 100 unidades) Tj ET
-BT 0.10 0.10 0.10 rg /F1 10 Tf 1 0 0 1 50 504 Tm (Preço unitário: R$ 181,80) Tj ET
-BT 0.10 0.10 0.10 rg /F1 10 Tf 1 0 0 1 50 489 Tm (Frete: R$ 275,00 \(CIF\)) Tj ET
-BT 0.10 0.10 0.10 rg /F1 10 Tf 1 0 0 1 50 474 Tm (Total da proposta: R$ 18.455,00) Tj ET
-BT 0.10 0.10 0.10 rg /F1 10 Tf 1 0 0 1 50 459 Tm (Prazo de entrega: 8 dias corridos após o pedido) Tj ET
-BT 0.10 0.10 0.10 rg /F1 10 Tf 1 0 0 1 50 444 Tm (Condição de pagamento: 28 dias) Tj ET
-BT 0.10 0.10 0.10 rg /F1 10 Tf 1 0 0 1 50 429 Tm (Garantia: 12 meses contra defeito de fabricação) Tj ET
-BT 0.10 0.10 0.10 rg /F1 10 Tf 1 0 0 1 50 414 Tm (Marca/fabricante: Termolab) Tj ET
-BT 0.20 0.20 0.25 rg /F2 12 Tf 1 0 0 1 50 389 Tm (Observações) Tj ET
-BT 0.10 0.10 0.10 rg /F1 9 Tf 1 0 0 1 50 372 Tm (IPI de 5% não incluso no preço.) Tj ET
-BT 0.10 0.10 0.10 rg /F1 9 Tf 1 0 0 1 50 358 Tm (Opcional: poço termométrico inox, R$ 42,00 cada.) Tj ET
-BT 0.10 0.10 0.10 rg /F1 9 Tf 1 0 0 1 50 344 Tm (Proposta sujeita à confirmação de estoque na data do pedido.) Tj ET
-0.75 0.75 0.75 RG 0.8 w 45 60 m 550 60 l S
-BT 0.45 0.45 0.45 rg /F1 8 Tf 1 0 0 1 50 45 Tm (Documento fictício gerado para testes do ProcureRisk. CNPJ inválido de propósito.) Tj ET
+0.700 0.350 0.050 rg 40.0 790.0 515.0 34.0 re f
+BT 1.000 1.000 1.000 rg /HB 14.0 Tf 1 0 0 1 52.0 802.0 Tm (Estrela do Vale · Tabela de preços e cotação) Tj ET
+BT 1.000 1.000 1.000 rg /H 9.0 Tf 1 0 0 1 498.0 802.0 Tm (10/12/2026) Tj ET
+BT 0.100 0.100 0.100 rg /H 9.0 Tf 1 0 0 1 40.0 772.0 Tm (Empresa: Estrela do Vale) Tj ET
+BT 0.100 0.100 0.100 rg /H 9.0 Tf 1 0 0 1 40.0 759.0 Tm (CNPJ 00.868.831/0001-81 · \(00\) 90008-0001 · vendas@estrela-do-vale.example) Tj ET
+BT 0.100 0.100 0.100 rg /H 9.0 Tf 1 0 0 1 40.0 746.0 Tm (Cotação ESTR-301-010 para Metalúrgica Horizonte \(empresa fictícia\) · REQ-301) Tj ET
+BT 0.700 0.350 0.050 rg /HB 11.0 Tf 1 0 0 1 40.0 727.0 Tm (Item cotado) Tj ET
+BT 0.100 0.100 0.100 rg /H 9.5 Tf 1 0 0 1 40.0 712.0 Tm (Sensor de temperatura PT100 com transmissor 4-20 mA \(PT100-420\)) Tj ET
+BT 0.100 0.100 0.100 rg /H 9.5 Tf 1 0 0 1 40.0 698.2 Tm (Quantidade: 100 unidades) Tj ET
+BT 0.100 0.100 0.100 rg /H 9.5 Tf 1 0 0 1 40.0 684.3 Tm (Preço unitário: R$ 181,80) Tj ET
+BT 0.100 0.100 0.100 rg /H 9.5 Tf 1 0 0 1 40.0 670.5 Tm (Frete: R$ 275,00 \(CIF\)) Tj ET
+BT 0.100 0.100 0.100 rg /H 9.5 Tf 1 0 0 1 40.0 656.7 Tm (Total da proposta: R$ 18.455,00) Tj ET
+BT 0.100 0.100 0.100 rg /H 9.5 Tf 1 0 0 1 40.0 642.9 Tm (Prazo de entrega: 8 dias corridos após o pedido) Tj ET
+BT 0.100 0.100 0.100 rg /H 9.5 Tf 1 0 0 1 40.0 629.0 Tm (Pagamento: 28 DDF \(dias da data do faturamento\) · Validade: 30 dias) Tj ET
+BT 0.100 0.100 0.100 rg /H 9.5 Tf 1 0 0 1 40.0 615.2 Tm (IPI de 5% não incluso no preço.) Tj ET
+BT 0.100 0.100 0.100 rg /H 9.5 Tf 1 0 0 1 40.0 601.4 Tm (Opcional: poço termométrico inox, R$ 42,00 cada.) Tj ET
+BT 0.700 0.350 0.050 rg /HB 10.0 Tf 1 0 0 1 40.0 577.6 Tm (Linha de produtos \(referência, sem compromisso de estoque\)) Tj ET
+0.990 0.950 0.890 rg 40.0 556.6 515.0 17.0 re f
+BT 0.100 0.100 0.100 rg /HB 8.0 Tf 1 0 0 1 46.0 561.6 Tm (Código) Tj ET
+BT 0.100 0.100 0.100 rg /HB 8.0 Tf 1 0 0 1 130.0 561.6 Tm (Produto) Tj ET
+BT 0.100 0.100 0.100 rg /HB 8.0 Tf 1 0 0 1 400.0 561.6 Tm (Un.) Tj ET
+BT 0.100 0.100 0.100 rg /HB 8.0 Tf 1 0 0 1 440.0 561.6 Tm (Tabela \(R$\)) Tj ET
+BT 0.100 0.100 0.100 rg /HB 8.0 Tf 1 0 0 1 505.0 561.6 Tm (Estoque) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 46.0 544.6 Tm (PT10-10) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 130.0 544.6 Tm (Sensor PT100 c/ transmissor 4-20 mA · variação A) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 400.0 544.6 Tm (CX) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 440.0 544.6 Tm (109,08) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 505.0 544.6 Tm (sob consulta) Tj ET
+0.970 0.970 0.970 rg 40.0 522.6 515.0 17.0 re f
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 46.0 527.6 Tm (PT10-11) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 130.0 527.6 Tm (Sensor PT100 c/ transmissor 4-20 mA · variação B) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 400.0 527.6 Tm (UN) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 440.0 527.6 Tm (132,71) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 505.0 527.6 Tm (sim) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 46.0 510.6 Tm (PT10-12) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 130.0 510.6 Tm (Sensor PT100 c/ transmissor 4-20 mA · variação C) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 400.0 510.6 Tm (UN) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 440.0 510.6 Tm (156,35) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 505.0 510.6 Tm (sim) Tj ET
+0.970 0.970 0.970 rg 40.0 488.6 515.0 17.0 re f
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 46.0 493.6 Tm (PT10-13) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 130.0 493.6 Tm (Sensor PT100 c/ transmissor 4-20 mA · variação D) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 400.0 493.6 Tm (CX) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 440.0 493.6 Tm (179,98) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 505.0 493.6 Tm (sim) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 46.0 476.6 Tm (PT10-14) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 130.0 476.6 Tm (Sensor PT100 c/ transmissor 4-20 mA · variação E) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 400.0 476.6 Tm (UN) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 440.0 476.6 Tm (203,62) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 505.0 476.6 Tm (sob consulta) Tj ET
+0.970 0.970 0.970 rg 40.0 454.6 515.0 17.0 re f
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 46.0 459.6 Tm (PT10-15) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 130.0 459.6 Tm (Sensor PT100 c/ transmissor 4-20 mA · variação F) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 400.0 459.6 Tm (UN) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 440.0 459.6 Tm (227,25) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 505.0 459.6 Tm (sim) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 46.0 442.6 Tm (PT10-16) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 130.0 442.6 Tm (Sensor PT100 c/ transmissor 4-20 mA · variação G) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 400.0 442.6 Tm (CX) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 440.0 442.6 Tm (250,88) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 505.0 442.6 Tm (sim) Tj ET
+0.970 0.970 0.970 rg 40.0 420.6 515.0 17.0 re f
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 46.0 425.6 Tm (PT10-17) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 130.0 425.6 Tm (Sensor PT100 c/ transmissor 4-20 mA · variação H) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 400.0 425.6 Tm (UN) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 440.0 425.6 Tm (274,52) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 505.0 425.6 Tm (sim) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 46.0 408.6 Tm (PT10-18) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 130.0 408.6 Tm (Sensor PT100 c/ transmissor 4-20 mA · variação I) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 400.0 408.6 Tm (UN) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 440.0 408.6 Tm (298,15) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 505.0 408.6 Tm (sob consulta) Tj ET
+0.970 0.970 0.970 rg 40.0 386.6 515.0 17.0 re f
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 46.0 391.6 Tm (PT10-19) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 130.0 391.6 Tm (Sensor PT100 c/ transmissor 4-20 mA · variação J) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 400.0 391.6 Tm (CX) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 440.0 391.6 Tm (321,79) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 505.0 391.6 Tm (sim) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 46.0 374.6 Tm (PT10-20) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 130.0 374.6 Tm (Sensor PT100 c/ transmissor 4-20 mA · variação K) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 400.0 374.6 Tm (UN) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 440.0 374.6 Tm (345,42) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 505.0 374.6 Tm (sim) Tj ET
+0.970 0.970 0.970 rg 40.0 352.6 515.0 17.0 re f
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 46.0 357.6 Tm (PT10-21) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 130.0 357.6 Tm (Sensor PT100 c/ transmissor 4-20 mA · variação L) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 400.0 357.6 Tm (UN) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 440.0 357.6 Tm (369,05) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.0 Tf 1 0 0 1 505.0 357.6 Tm (sim) Tj ET
+BT 0.700 0.350 0.050 rg /HB 10.5 Tf 1 0 0 1 40.0 334.6 Tm (Condições gerais de fornecimento) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.5 Tf 1 0 0 1 40.0 317.6 Tm (1. Quantidades e especificações diferentes das cotadas exigem nova proposta.) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.5 Tf 1 0 0 1 40.0 303.1 Tm (2. Informações técnicas e catálogos estão disponíveis mediante solicitação ao departamento comercial.) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.5 Tf 1 0 0 1 40.0 288.7 Tm (3. A empresa declara não empregar menores em trabalho noturno, perigoso ou insalubre.) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.5 Tf 1 0 0 1 40.0 274.2 Tm (4. Eventuais divergências entre esta proposta e o pedido de compra devem ser comunicadas antes do faturamento.) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.5 Tf 1 0 0 1 40.0 259.8 Tm (5. Os preços estão em reais e incluem ICMS. A substituição tributária \(ICMS-ST\), quando aplicável, não está inclusa.) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.5 Tf 1 0 0 1 40.0 245.3 Tm (6. Pagamentos em atraso sofrem multa de 2% e juros de 1% ao mês, calculados sobre o valor em aberto.) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.5 Tf 1 0 0 1 40.0 230.9 Tm (7. O pedido de compra deve citar o número desta proposta e o CNPJ de faturamento.) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.5 Tf 1 0 0 1 40.0 216.4 Tm (8. Devoluções somente com autorização prévia, na embalagem original e acompanhadas da nota fiscal.) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.5 Tf 1 0 0 1 40.0 202.0 Tm (9. Avarias de transporte devem ser registradas no canhoto da nota fiscal no ato do recebimento.) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.5 Tf 1 0 0 1 40.0 187.5 Tm (10. Os produtos atendem às normas técnicas aplicáveis e seguem com certificado de qualidade do fabricante.) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.5 Tf 1 0 0 1 40.0 173.1 Tm (11. A garantia não cobre mau uso, instalação inadequada, ambiente agressivo não informado ou desgaste natural.) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.5 Tf 1 0 0 1 40.0 158.6 Tm (12. Cancelamentos após o faturamento estão sujeitos à cobrança dos custos logísticos já incorridos.) Tj ET
+BT 0.100 0.100 0.100 rg /H 8.5 Tf 1 0 0 1 40.0 144.2 Tm (13. Após o vencimento desta proposta, preços e disponibilidade devem ser confirmados antes do pedido.) Tj ET
+0.300 0.300 0.300 RG 0.80 w 40.0 80.0 m 240.0 80.0 l S
+BT 0.100 0.100 0.100 rg /H 9.0 Tf 1 0 0 1 40.0 68.0 Tm (João Vitor Lima) Tj ET
+BT 0.450 0.450 0.450 rg /H 8.0 Tf 1 0 0 1 40.0 57.0 Tm (Departamento comercial · Estrela do Vale) Tj ET
+0.800 0.800 0.800 RG 0.80 w 40.0 42.0 m 555.0 42.0 l S
+BT 0.450 0.450 0.450 rg /H 7.0 Tf 1 0 0 1 40.0 30.0 Tm (Documento fictício para testes do ProcureRisk · CNPJ inválido de propósito · ESTR-301-010) Tj ET
+BT 0.450 0.450 0.450 rg /H 7.0 Tf 1 0 0 1 509.5 30.0 Tm (Página 1 de 1) Tj ET
 
 endstream
 endobj
@@ -71,17 +130,33 @@ endobj
 6 0 obj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
 endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>
+endobj
+8 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>
+endobj
+9 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+10 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>
+endobj
 xref
-0 7
+0 11
 0000000000 65535 f 
 0000000015 00000 n 
 0000000064 00000 n 
 0000000121 00000 n 
-0000000257 00000 n 
-0000004204 00000 n 
-0000004301 00000 n 
+0000000295 00000 n 
+0000010330 00000 n 
+0000010427 00000 n 
+0000010529 00000 n 
+0000010628 00000 n 
+0000010726 00000 n 
+0000010821 00000 n 
 trailer
-<< /Size 7 /Root 1 0 R >>
+<< /Size 11 /Root 1 0 R >>
 startxref
-4403
+10922
 %%EOF

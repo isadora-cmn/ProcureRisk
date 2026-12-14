@@ -4,16 +4,17 @@ Razão social;Metrion Comércio Eireli
 CNPJ;00.916.345/0001-91
 Cidade/UF;Vitória/ES
 Proposta;METR-301-018
-Emissão;14/12/2026
+Emissão;13/12/2026
 Cliente;Metalúrgica Horizonte (empresa fictícia)
 Referência;REQ-301
 Item;Sensor de temperatura PT100 com transmissor 4-20 mA
 Código;PT100-420
+NCM;9025.19.90
 Quantidade;100 unidades
 Preço unitário;R$ 185,40
 Frete;R$ 325,00 (CIF)
 Prazo de entrega;7 dias corridos
-Pagamento;boleto 28 dias
+Pagamento;à vista com 3% de desconto
 Validade da proposta;30 dias
 Garantia (meses);6
 Contato;Paulo Mendes <contato@metrion-comercio.example>

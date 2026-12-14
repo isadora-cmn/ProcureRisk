@@ -5,16 +5,17 @@ CNPJ;00.837.155/0001-88
 Cidade/UF;Caxias do Sul/RS
 Proposta;VECT-301-015
 Revisão;substitui a proposta VECT-301-005
-Emissão;14/12/2026
+Emissão;10/12/2026
 Cliente;Metalúrgica Horizonte (empresa fictícia)
 Referência;REQ-301
 Item;Sensor de temperatura PT100 com transmissor 4-20 mA
 Código;PT100-420
+NCM;9025.19.90
 Quantidade;100 unidades
 Preço unitário;R$ 179,10
 Frete;R$ 200,00 (CIF)
 Prazo de entrega;6 dias corridos
-Pagamento;28 dias
-Validade da proposta;15 dias
+Pagamento;28 DDF (dias da data do faturamento)
+Validade da proposta;60 dias
 Garantia (meses);6
 Contato;Fábio Antunes <vendas@vectran.example>

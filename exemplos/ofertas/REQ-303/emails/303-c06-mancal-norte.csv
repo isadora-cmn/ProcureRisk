@@ -1,19 +1,19 @@
-Campo;Valor
 Empresa;Mancal Norte
 Razão social;Mancal Norte Rolamentos Ltda.
 CNPJ;27.769.674/0001-02
 Cidade/UF;Sorocaba/SP
 Proposta;MANC-303-016
-Emissão;14/12/2026
+Emissão;11/12/2026
 Cliente;Metalúrgica Horizonte (empresa fictícia)
 Referência;REQ-303
 Item;Rolamento rígido de esferas 6205-2RS
 Código;6205-2RS
+NCM;8482.10.10
 Quantidade;200 unidades
 Preço unitário;R$ 24,75
 Frete;R$ 144,00 (CIF)
 Prazo de entrega;14 dias corridos
-Pagamento;30/60 dias
-Validade da proposta;30 dias
+Pagamento;30% no pedido e 70% em 30 dias
+Validade da proposta;10 dias
 Garantia (meses);12
 Contato;Gabriela Rocha <vendas@mancal-norte.example>

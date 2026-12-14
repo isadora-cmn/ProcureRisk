@@ -114,7 +114,7 @@
       "frete": "144,00",
       "prazo": "14",
       "quantidade": "200",
-      "tema": "mesma proposta do p06 em CSV (alerta: repetida)"
+      "tema": "mesma proposta do p06 em CSV, sem cabeçalho (alerta: repetida)"
     },
     "303-c07-esferatec-filial-sul.csv": {
       "preco": "24,50",
@@ -142,7 +142,7 @@
       "frete": "0,00",
       "prazo": "13",
       "quantidade": "200",
-      "tema": "frete grátis"
+      "tema": "frete grátis (planilha separada por tabulação)"
     }
   }
 }

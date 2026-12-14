@@ -4,16 +4,17 @@ Razão social;Calvex Instrumentação Ltda.
 CNPJ;00.813.398/0001-86
 Cidade/UF;Porto Alegre/RS
 Proposta;CALV-301-017
-Emissão;14/12/2026
+Emissão;12/12/2026
 Cliente;Metalúrgica Horizonte (empresa fictícia)
 Referência;REQ-301
 Item;Sensor de temperatura PT100 com transmissor 4-20 mA
 Código;PT100-420
+NCM;9025.19.90
 Quantidade;100 unidades
 Preço unitário;R$ 176,40
 Frete;R$ 300,00 (CIF)
 Prazo de entrega;8 dias corridos
-Pagamento;à vista com 3% de desconto
+Pagamento;30/60 dias
 Validade da proposta;15 dias
 Garantia (meses);12
 Contato;Carla Nunes <filial-sul@calvex-sul.example>
