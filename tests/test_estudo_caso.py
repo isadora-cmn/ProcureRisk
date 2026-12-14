@@ -88,3 +88,28 @@ def test_mensagem_montada_tem_reply_to_e_anexo():
     assert "beta-instrumentacao.example" in msg["Reply-To"]
     anexos = [p.get_filename() for p in msg.iter_attachments()]
     assert anexos == ["orcamento-beta-0412.pdf"]
+
+
+def test_enviar_via_google_usa_api_sem_imprimir_conteudo(capsys):
+    import base64
+    from email import message_from_bytes
+
+    env = _modulo("enviar")
+    enviados = []
+
+    class Fake:
+        def users(self): return self
+        def messages(self): return self
+        def send(self, userId, body):
+            enviados.append(body["raw"])
+            return self
+        def execute(self): return {}
+
+    msgs = env.carregar({"201-02-beta", "201-09-eta"})
+    assert env.enviar_via_google(msgs, "comprador@exemplo.com", 0, svc=Fake()) == 0
+    assert len(enviados) == 2
+    m = message_from_bytes(base64.urlsafe_b64decode(enviados[0]))
+    assert m["To"] == "comprador@exemplo.com" and m["From"] is None and m["Reply-To"]
+    saida = capsys.readouterr().out
+    assert "R$" not in saida and "INSTRUÇÃO" not in saida
+    assert env.enviar_via_google(msgs, "", 0, svc=Fake()) == 2
