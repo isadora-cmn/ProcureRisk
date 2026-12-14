@@ -44,8 +44,8 @@
 
   /* ---------- Rotas ---------- */
   function rota() {
-    var h = (location.hash || '#/painel').slice(2).split('/');
-    return { nome: h[0] || 'painel', id: h[1], passo: Number(h[2]) || 1 };
+    var h = (location.hash || '#/inicio').slice(2).split('/');
+    return { nome: h[0] || 'inicio', id: h[1], passo: Number(h[2]) || 1 };
   }
   function ir(hash) { if (location.hash === hash) render(); else location.hash = hash; }
 
@@ -55,7 +55,7 @@
     var y = window.scrollY;
     document.querySelectorAll('.tab').forEach(function (t) {
       var alvo = t.getAttribute('data-tab');
-      var on = alvo === r.nome || (alvo === 'analises' && r.nome === 'analise');
+      var on = alvo === r.nome || (alvo === 'requisicoes' && (r.nome === 'analise' || r.nome === 'analises')) || (alvo === 'inicio' && r.nome === 'painel');
       if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
     });
     acoesEl.innerHTML = '';
@@ -63,7 +63,8 @@
       var a = DB.novaAnalise(); DB.salvarAnalise(a);
       location.replace('#/analise/' + a.id + '/1'); return;
     }
-    var fn = { painel: telaPainel, analises: telaPainel, analise: telaAnalise, fornecedores: telaFornecedores, precos: telaPrecos, decisoes: telaDecisoes, ajuda: telaAjuda }[r.nome] || telaPainel;
+    var extra = window.PRApp.telas;
+    var fn = { painel: extra.inicio || telaPainel, inicio: extra.inicio || telaPainel, requisicoes: telaPainel, analises: telaPainel, analise: telaAnalise, fornecedores: telaFornecedores, precos: telaPrecos, decisoes: telaDecisoes, ajuda: telaAjuda }[r.nome] || extra[r.nome] || extra.inicio || telaPainel;
     fn(r);
     atualizarContadores();
     if (ativo) { var el = document.getElementById(ativo); if (el) { el.focus({ preventScroll: true }); } }
@@ -93,17 +94,14 @@
   }
 
   function telaPainel() {
-    topo('Painel', 'ProcureRisk · Cotação Certa', '<a class="btn btn-grad btn-sm" href="#/nova">Nova análise</a>');
+    topo('Requisições', 'ProcureRisk › Principal', '<a class="btn btn-grad btn-sm" href="#/nova">Nova requisição</a>');
     var lista = DB.listarAnalises();
     var resumos = lista.map(function (a) { return Object.assign({ a: a }, resumoAnalise(a)); });
     var concl = resumos.filter(function (x) { return x.status === 'Concluída'; }).length;
     var pend = resumos.filter(function (x) { return x.res.pendentes.length; }).length;
     var decs = DB.listarDecisoes().length;
 
-    var html = '<section class="welcome"><div><p class="eyebrow" style="color:#7EEFE3">Bem-vindo à plataforma</p><h2>Compare propostas, custos e riscos com regras claras.</h2>' +
-      '<p>Envie os e-mails dos fornecedores, confirme os dados extraídos, veja o ranking por custo direto e por custo esperado e saiba quem deve aprovar.</p>' +
-      '<div class="row"><a class="btn btn-grad" href="#/nova">Nova análise</a><button class="btn btn-line" type="button" data-act="exemplo" data-ex="prd">Abrir exemplo do PRD</button><button class="btn btn-line" type="button" data-act="exemplo" data-ex="pendencia">Exemplo com pendências</button></div></div>' +
-      '<img src="assets/img/cubo-vidro.webp" alt="" width="260" height="284"></section>';
+    var html = '';
 
     html += '<div class="grid-4"><div class="kpi accent"><p>Análises</p><strong>' + lista.length + '</strong></div><div class="kpi"><p>Concluídas</p><strong>' + concl + '</strong></div>' +
       '<div class="kpi"><p>Com pendências</p><strong>' + pend + '</strong></div><div class="kpi"><p>Decisões registradas</p><strong>' + decs + '</strong></div></div>';
@@ -153,11 +151,11 @@
 
   function telaAnalise(r) {
     var a = DB.obterAnalise(r.id);
-    if (!a) { topo('Análise não encontrada'); view.innerHTML = '<section class="panel"><div class="empty"><h3>Esta análise não existe mais</h3><p>Ela pode ter sido excluída ou criada em outro navegador.</p><a class="btn btn-grad btn-sm" href="#/painel">Voltar ao painel</a></div></section>'; return; }
+    if (!a) { topo('Análise não encontrada'); view.innerHTML = '<section class="panel"><div class="empty"><h3>Esta análise não existe mais</h3><p>Ela pode ter sido excluída ou criada em outro navegador.</p><a class="btn btn-grad btn-sm" href="#/requisicoes">Voltar às requisições</a></div></section>'; return; }
     estado.analise = a;
     var passo = Math.min(Math.max(r.passo, 1), 5);
     if (a.passo !== passo) { a.passo = passo; DB.salvarAnalise(a); }
-    topo((a.requisicao.codigo || 'Análise') + (a.requisicao.item ? ' · ' + a.requisicao.item : ''), 'Análises › ' + PASSOS[passo - 1],
+    topo((a.requisicao.codigo || 'Análise') + (a.requisicao.item ? ' · ' + a.requisicao.item : ''), 'Requisições › ' + PASSOS[passo - 1],
       '<span class="chip chip-info">Regras v' + R.VERSAO_REGRAS + '</span>');
 
     var res = R.analisar(a);
@@ -173,7 +171,7 @@
 
   function navPassos(a, passo, prontoProximo, textoProximo, motivo) {
     var h = '<div class="row no-print" style="justify-content:space-between">';
-    h += passo > 1 ? '<a class="btn btn-line" href="#/analise/' + esc(a.id) + '/' + (passo - 1) + '">Voltar</a>' : '<a class="btn btn-line" href="#/painel">Painel</a>';
+    h += passo > 1 ? '<a class="btn btn-line" href="#/analise/' + esc(a.id) + '/' + (passo - 1) + '">Voltar</a>' : '<a class="btn btn-line" href="#/requisicoes">Requisições</a>';
     if (passo < 5) {
       h += prontoProximo ? '<a class="btn btn-grad" href="#/analise/' + esc(a.id) + '/' + (passo + 1) + '">' + textoProximo + '</a>'
         : '<span class="btn btn-line" aria-disabled="true" title="' + esc(motivo || '') + '">' + esc(motivo || textoProximo) + '</span>';
@@ -236,7 +234,7 @@
   }
 
   function previa(it) {
-    if (!it.texto) return '<span style="color:#B3261E">' + esc(it.erro || 'sem texto') + '</span>';
+    if (!it.texto) return '<span style="color:#FCA5A5">' + esc(it.erro || 'sem texto') + '</span>';
     var c = X.extrair(it.texto, it.arquivo).campos || {};
     var v = function (k) { return c[k] && c[k].valor !== null ? String(c[k].valor) : null; };
     var partes = [v('fornecedor') ? '<strong>' + esc(v('fornecedor')) + '</strong>' : null,
@@ -356,10 +354,10 @@
     var g = a.gmail || {};
     var cod = a.requisicao.codigo || '';
     var estadoTxt = g.ativo
-      ? (g.erro ? '<span style="color:#B3261E">' + esc(g.erro) + '</span>'
+      ? (g.erro ? '<span style="color:#FCA5A5">' + esc(g.erro) + '</span>'
         : 'Ligado. Verifica a cada minuto' + (g.ultimo ? '; última verificação às ' + esc(new Date(g.ultimo).toLocaleTimeString('pt-BR')) : '') + '.')
       : 'Desligado.';
-    return '<div class="field" style="margin-top:16px;border-top:1px solid rgba(0,0,0,.08);padding-top:12px">' +
+    return '<div class="field" style="margin-top:16px;border-top:1px solid rgba(255,255,255,.1);padding-top:12px">' +
       '<label>Receber automaticamente</label>' +
       '<p class="muted small">Peça a cotação aos fornecedores com <strong>' + esc(cod || 'o código da requisição') + '</strong> no assunto. ' +
       'As respostas que chegarem na caixa de entrada entram aqui sozinhas: anexo PDF, .txt ou .csv vira proposta; sem anexo, vale o texto do e-mail. ' +
@@ -488,7 +486,7 @@
       h += '</div>';
 
       if (av.motivos && av.motivos.length && av.situacao !== 'valida') {
-        h += '<ul class="small" style="margin:0;padding-left:18px;color:' + (av.situacao === 'eliminada' ? '#9B1C12' : '#6B3A06') + '">' + av.motivos.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>';
+        h += '<ul class="small" style="margin:0;padding-left:18px;color:' + (av.situacao === 'eliminada' ? '#FCA5A5' : '#FCD34D') + '">' + av.motivos.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>';
       }
       if (p.texto) h += '<details class="orig"><summary>Ver texto original</summary><pre>' + esc(p.texto) + '</pre></details>';
       h += '<div class="row no-print">' +
@@ -538,8 +536,8 @@
   function passo3(a, res) {
     var h = '';
     if (!R.validarRequisicao(a.requisicao).ok) h += banner('err', 'Requisição incompleta', 'Volte ao passo 1 e corrija os campos destacados.');
-    h += '<div class="grid-4"><div class="kpi"><p>Válidas</p><strong style="color:#116B3C">' + res.validas.length + '</strong></div><div class="kpi"><p>Eliminadas</p><strong style="color:#B42318">' + res.eliminadas.length + '</strong></div>' +
-      '<div class="kpi"><p>Pendentes</p><strong style="color:#8A4B08">' + res.pendentes.length + '</strong></div><div class="kpi"><p>Excluídas</p><strong>' + res.excluidas.length + '</strong></div></div>';
+    h += '<div class="grid-4"><div class="kpi"><p>Válidas</p><strong style="color:#6EE7B7">' + res.validas.length + '</strong></div><div class="kpi"><p>Eliminadas</p><strong style="color:#FCA5A5">' + res.eliminadas.length + '</strong></div>' +
+      '<div class="kpi"><p>Pendentes</p><strong style="color:#FCD34D">' + res.pendentes.length + '</strong></div><div class="kpi"><p>Excluídas</p><strong>' + res.excluidas.length + '</strong></div></div>';
     if (res.provisoria) h += banner('warn', 'Resultado provisório: ' + res.pendentes.length + ' proposta(s) pendente(s)', ' Resolva os dados no passo 2 ou exclua a proposta explicitamente antes de encaminhar para aprovação.');
     h += blocoAlertas(a);
 
@@ -564,7 +562,7 @@
         vs = '<td class="num">' + (pr ? ((pr / mediana - 1) * 100 >= 0 ? '+' : '') + ((pr / mediana - 1) * 100).toFixed(0) + '%' : '—') + '</td>';
       }
       h += '<tr class="' + cls + '"><td><strong>' + (pos >= 0 ? pos + 1 : '—') + '</strong></td><td><strong>' + esc(p.fornecedor) + '</strong></td><td class="num">' + R.formatarBRL(p.preco) + '</td><td class="num">' + R.formatarBRL(p.frete) + '</td><td class="num">' + (p.prazo !== null ? p.prazo + ' dias' : '—') + '</td><td class="num"><strong>' + R.formatarBRL(p.D) + '</strong></td>' + vs +
-        '<td>' + chipSituacao(p.situacao) + (p.motivos.length ? '<div class="small" style="margin-top:6px;max-width:320px;color:' + (p.situacao === 'eliminada' ? '#9B1C12' : '#59607E') + '">' + esc(p.motivos.join(' ')) + '</div>' : '') + '</td><td class="num no-print">' +
+        '<td>' + chipSituacao(p.situacao) + (p.motivos.length ? '<div class="small" style="margin-top:6px;max-width:320px;color:' + (p.situacao === 'eliminada' ? '#FCA5A5' : '#A2AAD0') + '">' + esc(p.motivos.join(' ')) + '</div>' : '') + '</td><td class="num no-print">' +
         (p.situacao === 'pendente' ? '<a class="btn btn-line btn-sm" href="#/analise/' + esc(a.id) + '/2">Resolver</a> <button class="btn btn-danger btn-sm" type="button" data-act="excluir-prop" data-id="' + esc(p.id) + '">Excluir</button>' : '') + '</td></tr>';
     });
     h += '</tbody></table></div></section>';
@@ -610,10 +608,10 @@
     h += '</tbody></table></div></section>';
 
     // Alternativa A (decisão D06): rankings lado a lado
-    h += '<div class="grid-2"><section class="panel"><p class="eyebrow" style="color:#59607E">Ranking-base · custo direto (D)</p>' + listaRanking(res.rankingBase, 'D') + '</section>';
-    h += '<section class="panel" style="border:2px solid ' + (res.rankingEconomico ? '#6D4AE8' : '#F2C98A') + '"><div class="row" style="justify-content:space-between"><p class="eyebrow" style="color:#4B2FC9;margin:0">Ranking econômico · custo esperado (E)</p>' + (res.hipotetico ? '<span class="chip chip-hip">Cenário hipotético</span>' : '') + '</div>';
+    h += '<div class="grid-2"><section class="panel"><p class="eyebrow" style="color:#A2AAD0">Ranking-base · custo direto (D)</p>' + listaRanking(res.rankingBase, 'D') + '</section>';
+    h += '<section class="panel" style="border:2px solid ' + (res.rankingEconomico ? '#6D4AE8' : '#F2C98A') + '"><div class="row" style="justify-content:space-between"><p class="eyebrow" style="color:#C4B5FD;margin:0">Ranking econômico · custo esperado (E)</p>' + (res.hipotetico ? '<span class="chip chip-hip">Cenário hipotético</span>' : '') + '</div>';
     h += res.rankingEconomico ? listaRanking(res.rankingEconomico, 'E', res.rankingBase)
-      : '<p style="margin-top:12px;color:#6B3A06">Indisponível: todas as propostas válidas precisam de p, L e fonte válidos (' + res.riscoIncompleto.map(function (x) { return esc(x.fornecedor); }).join(', ') + '). O ranking-base continua valendo, mas não é uma conclusão sobre risco.</p>';
+      : '<p style="margin-top:12px;color:#FCD34D">Indisponível: todas as propostas válidas precisam de p, L e fonte válidos (' + res.riscoIncompleto.map(function (x) { return esc(x.fornecedor); }).join(', ') + '). O ranking-base continua valendo, mas não é uma conclusão sobre risco.</p>';
     h += '</section></div>';
     h += blocoRecomendacao(a, res, 'risco');
     h += navPassos(a, 4, true, 'Gerar relatório');
@@ -673,9 +671,9 @@
     }
 
     h += '<section class="panel"><div class="panel-head"><div><h2>Relatório da análise</h2><p class="muted small">Execução ' + esc(a.id) + ' · ' + dataBR(new Date().toISOString()) + ' · regras v' + res.versaoRegras + '</p></div>' + (res.hipotetico ? '<span class="chip chip-hip">Premissas hipotéticas</span>' : '') + '</div>';
-    h += '<div class="grid-2"><div><p class="eyebrow" style="color:#59607E">Requisição</p><p><strong>' + esc(a.requisicao.codigo) + '</strong> · ' + esc(a.requisicao.item) + ' · ' + esc(a.requisicao.quantidade) + ' un. · prazo máximo ' + esc(a.requisicao.prazoMaximo) + ' dias</p>' +
+    h += '<div class="grid-2"><div><p class="eyebrow" style="color:#A2AAD0">Requisição</p><p><strong>' + esc(a.requisicao.codigo) + '</strong> · ' + esc(a.requisicao.item) + ' · ' + esc(a.requisicao.quantidade) + ' un. · prazo máximo ' + esc(a.requisicao.prazoMaximo) + ' dias</p>' +
       (a.requisicao.requisitos.length ? '<p class="small muted">Requisitos: ' + a.requisicao.requisitos.map(function (r) { return esc(r.nome); }).join('; ') + '</p>' : '') + '</div>' +
-      '<div><p class="eyebrow" style="color:#59607E">Resultado</p><p>' + (res.recomendacao ? '<strong>' + esc(res.recomendacao.fornecedor) + '</strong> · alçada <strong>' + esc(res.alcada.papel) + '</strong>' + (res.provisoria ? ' (provisória)' : '') : 'Sem recomendação') + '</p></div></div></section>';
+      '<div><p class="eyebrow" style="color:#A2AAD0">Resultado</p><p>' + (res.recomendacao ? '<strong>' + esc(res.recomendacao.fornecedor) + '</strong> · alçada <strong>' + esc(res.alcada.papel) + '</strong>' + (res.provisoria ? ' (provisória)' : '') : 'Sem recomendação') + '</p></div></div></section>';
     h += blocoRecomendacao(a, res, 'risco');
 
     h += '<section class="panel"><h2>Entradas confirmadas e fontes</h2><div class="table-wrap" style="margin-top:12px"><table class="table"><thead><tr><th>Fornecedor</th><th>Preço un.</th><th>Frete</th><th>Prazo</th><th>Origem</th><th>Situação</th></tr></thead><tbody>';
@@ -710,7 +708,7 @@
     if (c && c.erro) h += banner('err', 'Não foi possível consultar', esc(c.erro));
     if (c && c.dados) {
       var d = c.dados, ativa = /ATIVA/i.test(d.situacao);
-      h += '<section class="panel"><div class="panel-head"><div><p class="eyebrow" style="color:#59607E">' + esc(d.cnpj) + '</p><h2>' + esc(d.razaoSocial) + '</h2>' + (d.nomeFantasia ? '<p class="muted">' + esc(d.nomeFantasia) + '</p>' : '') + '</div><span class="chip ' + (ativa ? 'chip-ok' : 'chip-elim') + '">' + esc(d.situacao) + '</span></div>' +
+      h += '<section class="panel"><div class="panel-head"><div><p class="eyebrow" style="color:#A2AAD0">' + esc(d.cnpj) + '</p><h2>' + esc(d.razaoSocial) + '</h2>' + (d.nomeFantasia ? '<p class="muted">' + esc(d.nomeFantasia) + '</p>' : '') + '</div><span class="chip ' + (ativa ? 'chip-ok' : 'chip-elim') + '">' + esc(d.situacao) + '</span></div>' +
         (ativa ? '' : banner('warn', 'Situação cadastral não ativa', ' Verifique antes de contratar.')) +
         '<div class="grid-3" style="margin-top:12px">' +
         [['Atividade principal (CNAE)', d.cnae], ['Natureza jurídica', d.naturezaJuridica], ['Porte', d.porte], ['Município / UF', d.municipio], ['Início das atividades', dataBR(d.abertura)], ['Capital social', d.capitalSocial !== null ? brlNum(d.capitalSocial) : '—']]
@@ -765,7 +763,7 @@
     if (c && c.erro) h += banner(c.semServidor ? 'info' : 'err', c.semServidor ? 'Servidor local necessário' : 'Não foi possível consultar', esc(c.erro));
     if (c && c.dados) {
       var d = c.dados, s = d.estatisticas;
-      h += '<section class="panel"><div class="panel-head"><div><p class="eyebrow" style="color:#59607E">CATMAT ' + esc(d.codigo) + '</p><h2>' + esc(d.descricao || 'Item do catálogo') + '</h2><p class="muted small">' + d.amostra + ' compras com preço na amostra (' + d.total + ' registros na base).</p></div></div>';
+      h += '<section class="panel"><div class="panel-head"><div><p class="eyebrow" style="color:#A2AAD0">CATMAT ' + esc(d.codigo) + '</p><h2>' + esc(d.descricao || 'Item do catálogo') + '</h2><p class="muted small">' + d.amostra + ' compras com preço na amostra (' + d.total + ' registros na base).</p></div></div>';
       if (!s) h += '<p class="muted">Nenhuma compra com preço registrada para este código.</p>';
       else {
         h += '<div class="grid-4"><div class="kpi accent"><p>Mediana</p><strong>' + brlNum(s.mediana) + '</strong></div><div class="kpi"><p>Mínimo</p><strong>' + brlNum(s.minimo) + '</strong></div><div class="kpi"><p>Média</p><strong>' + brlNum(s.media) + '</strong></div><div class="kpi"><p>Máximo</p><strong>' + brlNum(s.maximo) + '</strong></div></div>';
@@ -1071,8 +1069,11 @@
         var blob = new Blob([md], { type: 'text/markdown' }); var u = URL.createObjectURL(blob);
         var l = document.createElement('a'); l.href = u; l.download = 'decisoes-procurerisk.md'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
         toast('Decisões exportadas em Markdown.'); break;
+      default:
+        if (window.PRApp.acoes[act]) window.PRApp.acoes[act](b, e);
+        break;
       case 'limpar':
-        if (confirm('Apagar todas as análises e decisões registradas neste navegador?')) { localStorage.removeItem('procurerisk.analises.v1'); localStorage.removeItem('procurerisk.decisoes.v1'); toast('Dados locais apagados.'); ir('#/painel'); }
+        if (confirm('Apagar todas as análises e decisões registradas neste navegador?')) { localStorage.removeItem('procurerisk.analises.v1'); localStorage.removeItem('procurerisk.decisoes.v1'); toast('Dados locais apagados.'); ir('#/inicio'); }
         break;
     }
   });
@@ -1097,6 +1098,10 @@
     if (el) el.innerHTML = '<span><span class="dot-status on"></span>CNPJ: BrasilAPI</span><span><span class="dot-status' + (ok ? ' on' : '') + '"></span>Preços públicos: ' + (ok ? 'conectado' : 'requer servidor local') + '</span>';
   });
 
+  /* ---------- Ponte para as telas em inicio.js ---------- */
+  window.PRApp = { telas: {}, acoes: {}, esc: esc, topo: topo, toast: toast, banner: banner, ir: ir, rerender: rerender, brl: brlNum, dataBR: dataBR,
+    view: view, estado: estado, resumoAnalise: resumoAnalise, abrirExemplo: abrirExemplo, importarDoGmail: importarDoGmail, extrair: function (t, f) { return X.extrair(t, f); } };
+
   window.addEventListener('hashchange', render);
-  render();
+  document.addEventListener('DOMContentLoaded', render);
 })();

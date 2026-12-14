@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/tema.css">
 </head>
 <body class="app">
   <a class="skip" href="#view">Pular para o conteúdo</a>
@@ -20,22 +21,34 @@
         <img class="brand-mark" src="assets/img/logo-simbolo.png" alt="" width="42" height="48">
         <span class="brand-name">ProcureRisk</span>
       </a>
-      <span class="side-sub">Cotação Certa · plataforma</span>
 
       <nav aria-label="Abas">
+        <p class="grupo">Principal</p>
         <ul class="tabs">
-          <li><a class="tab" data-tab="painel" href="#/painel">
+          <li><a class="tab" data-tab="inicio" href="#/inicio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5h4v5"/></svg>
+            Início</a></li>
+          <li><a class="tab" data-tab="caixa" href="#/caixa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6Z"/></svg>
+            Caixa de propostas</a></li>
+          <li><a class="tab" data-tab="requisicoes" href="#/requisicoes">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
-            Painel <span class="badge" data-badge="analises">0</span></a></li>
-          <li><a class="tab" data-tab="nova" href="#/nova">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 7H6"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg>
-            Nova análise</a></li>
+            Requisições <span class="badge" data-badge="analises">0</span></a></li>
+        </ul>
+        <p class="grupo">Inteligência</p>
+        <ul class="tabs">
+          <li><a class="tab" data-tab="assistente" href="#/assistente">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M8 21h8"/><rect x="4" y="6" width="16" height="12" rx="3"/><path d="M9 11h.01M15 11h.01M9.5 14.5c1.5 1 3.5 1 5 0"/></svg>
+            Assistente IA <span class="novo">novo</span></a></li>
           <li><a class="tab" data-tab="fornecedores" href="#/fornecedores">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6"/><path d="M17.5 14.2A6 6 0 0 1 21 20"/></svg>
             Fornecedores</a></li>
           <li><a class="tab" data-tab="precos" href="#/precos">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
             Preços de referência</a></li>
+        </ul>
+        <p class="grupo">Governança</p>
+        <ul class="tabs">
           <li><a class="tab" data-tab="decisoes" href="#/decisoes">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m8.8 12 2.2 2.2 4.4-4.4"/></svg>
             Decisões <span class="badge" data-badge="decisoes">0</span></a></li>
@@ -45,7 +58,9 @@
         </ul>
       </nav>
 
-      <div class="side-cta"><a class="btn btn-grad" href="#/nova">Nova análise</a></div>
+      <div class="side-cta"><a class="btn btn-grad" href="#/nova">Nova requisição</a></div>
+
+      <a class="side-mascote" href="#/assistente"><img src="assets/img/mascote.svg" alt=""><div><strong>Fale com a Cota</strong><span>Pergunte sobre propostas, riscos e regras.</span></div></a>
 
       <div class="side-foot">
         <div id="status-fontes" class="stack" style="gap:6px"><span><span class="dot-status"></span>Verificando fontes…</span></div>
@@ -55,22 +70,34 @@
 
     <div class="main">
       <header class="topbar">
-        <div><p class="crumb" id="crumb">ProcureRisk</p><h1 id="titulo">Painel</h1></div>
-        <div class="top-actions" id="acoes"></div>
+        <div><p class="crumb" id="crumb">ProcureRisk</p><h1 id="titulo">Início</h1></div>
+        <div class="top-dir">
+          <button class="busca-btn" type="button" data-act="paleta" aria-label="Buscar ou executar um comando (Ctrl+K)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            Buscar ou ir para… <kbd>Ctrl K</kbd></button>
+          <a class="pill" id="pill-gmail" href="#/caixa"><span class="dot-status"></span>Gmail</a>
+          <div class="top-actions" id="acoes"></div>
+          <span class="avatar" title="Comprador(a)" aria-hidden="true">PR</span>
+        </div>
       </header>
       <main class="view" id="view" tabindex="-1" aria-live="polite"></main>
     </div>
   </div>
 
   <dialog class="modal" id="modal" aria-label="Formulário"></dialog>
+  <dialog class="paleta" id="paleta" aria-label="Buscar ou ir para">
+    <input id="paleta-q" type="search" placeholder="Digite: requisição, fornecedor, uma tela ou uma ação…" autocomplete="off" aria-label="Buscar">
+    <ul id="paleta-lista" role="listbox"></ul>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="assets/js/app/regras.js"></script>
   <script src="assets/js/app/extrator.js"></script>
   <script src="assets/js/app/dados.js"></script>
   <script src="assets/js/app/fontes.js"></script>
-<script src="assets/js/app/pdf.js"></script>
-<script src="assets/js/app/alertas.js"></script>
+  <script src="assets/js/app/pdf.js"></script>
+  <script src="assets/js/app/alertas.js"></script>
   <script src="assets/js/app/app.js"></script>
+  <script src="assets/js/app/inicio.js"></script>
 </body>
 </html>
