@@ -81,7 +81,7 @@ Sugestão: manter o caminho da saída estruturada, que tem contrato mais simples
 
 **Pergunta do PRD que isso fecha.** "Provedor/modelo de IA" (§11), com evidência vinda do P1.
 
-**Privacidade.** Só dados fictícios ou autorizados (RNF04). O log continua sem texto de e-mail; `observability.py` já filtra isso, e há teste cobrindo.
+**Privacidade.** Só dados fictícios, autorizados ou públicos com dados pessoais mascarados (RNF04). O log continua sem texto de e-mail; `observability.py` já filtra isso, e há teste cobrindo.
 
 ## P3 · Rascunho de e-mail para resolver pendências
 

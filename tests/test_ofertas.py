@@ -95,3 +95,26 @@ def test_alertas_req304_divergencias():
     # matriz x filial (CNPJs diferentes) e nome abreviado sem CNPJ não são agrupados
     casos = {c for _, ids in grupos for c in ids}
     assert not casos & {"d11", "d12", "d13", "d14", "d19", "d20"}
+
+
+def test_publicas_tem_fonte_e_nao_tem_dado_pessoal():
+    import re
+    from pypdf import PdfReader
+    pub = RAIZ / "exemplos" / "publicas"
+    fontes = json.loads((pub / "fontes.json").read_text(encoding="utf-8"))["propostas"]
+    gab = json.loads((pub / "gabarito.json").read_text(encoding="utf-8"))["emails"]
+    assert len(fontes) == len(gab) == 15
+    for f in fontes:
+        assert f["url"].startswith("https://") and f"{f['id']}.pdf" in gab
+        texto = " ".join(p.extract_text() or "" for p in PdfReader(pub / "emails" / f"{f['id']}.pdf").pages)
+        assert not re.search(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b", texto), f"{f['id']}: CPF no texto"
+        pessoais = {e for e in re.findall(r"[\w.\-]+@(?:hotmail|gmail|terra|yahoo)\.com(?:\.br)?", texto)}
+        assert pessoais <= {"vendasvillamadeiras@hotmail.com", "ufes@gmail.com"}, (f["id"], pessoais)
+
+
+def test_publicas_sem_preco_inventado():
+    r = avaliar(RAIZ / "exemplos" / "publicas", ExtratorLocal())
+    assert r.emails == 15
+    # documentos reais: a maioria vira pendente; preço, frete e prazo nunca são inventados
+    for campo in ("preco", "frete", "prazo"):
+        assert r.campos[campo].inventados == 0, campo

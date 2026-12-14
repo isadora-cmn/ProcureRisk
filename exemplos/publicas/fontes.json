@@ -1,0 +1,125 @@
+{
+  "$descricao": "Origem de cada proposta pública real. Páginas = páginas do documento de origem.",
+  "propostas": [
+    {
+      "id": "r01-weg",
+      "fornecedor": "WEG",
+      "item": "Transformador a seco 500 kVA",
+      "fonte": "UFES – Anexo V-D-01, cotações de mercado",
+      "url": "https://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf",
+      "paginas": "1-6"
+    },
+    {
+      "id": "r02-gradilcolor",
+      "fornecedor": "Gradilcolor",
+      "item": "Poste e gradil",
+      "fonte": "UFES – Anexo V-D-01, cotações de mercado",
+      "url": "https://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf",
+      "paginas": "8-9"
+    },
+    {
+      "id": "r03-telas-vitoria",
+      "fornecedor": "Telas Vitória",
+      "item": "Estrutura metálica de gradil",
+      "fonte": "UFES – Anexo V-D-01, cotações de mercado",
+      "url": "https://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf",
+      "paginas": "10-11"
+    },
+    {
+      "id": "r04-usinox",
+      "fornecedor": "Usinox",
+      "item": "Guarda-corpo em aço inox (metro)",
+      "fonte": "UFES – Anexo V-D-01, cotações de mercado",
+      "url": "https://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf",
+      "paginas": "12"
+    },
+    {
+      "id": "r05-serra-mar",
+      "fornecedor": "Serra Mar Madeiras",
+      "item": "Assoalho de madeira (metro linear)",
+      "fonte": "UFES – Anexo V-D-01, cotações de mercado",
+      "url": "https://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf",
+      "paginas": "13"
+    },
+    {
+      "id": "r06-villa-madeiras",
+      "fornecedor": "Villa Madeiras",
+      "item": "Assoalho de ipê (m²)",
+      "fonte": "UFES – Anexo V-D-01, cotações de mercado",
+      "url": "https://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf",
+      "paginas": "14"
+    },
+    {
+      "id": "r07-oliverbrise",
+      "fornecedor": "Oliverbrise",
+      "item": "Brise de alumínio (m²)",
+      "fonte": "UFES – Anexo V-D-01, cotações de mercado",
+      "url": "https://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf",
+      "paginas": "15"
+    },
+    {
+      "id": "r08-sulmetais",
+      "fornecedor": "Sulmetais",
+      "item": "Revestimento metálico de fachada (m²)",
+      "fonte": "UFES – Anexo V-D-01, cotações de mercado",
+      "url": "https://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf",
+      "paginas": "16"
+    },
+    {
+      "id": "r09-white-martins",
+      "fornecedor": "White Martins",
+      "item": "Gases especiais (oxigênio, por m³)",
+      "fonte": "UFES – Anexo V-D-01, cotações de mercado",
+      "url": "https://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf",
+      "paginas": "56-61"
+    },
+    {
+      "id": "r10-aeg-engenharia",
+      "fornecedor": "A&G Engenharia",
+      "item": "Usina solar fotovoltaica (kit)",
+      "fonte": "UFES – Anexo V-D-01, cotações de mercado",
+      "url": "https://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf",
+      "paginas": "106-116"
+    },
+    {
+      "id": "r11-bissolar",
+      "fornecedor": "Bissolar",
+      "item": "Gerador solar fotovoltaico (kWp)",
+      "fonte": "UFES – Anexo V-D-01, cotações de mercado",
+      "url": "https://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf",
+      "paginas": "117"
+    },
+    {
+      "id": "r12-comtrafo",
+      "fornecedor": "Comtrafo",
+      "item": "Transformador a seco 350 kVA",
+      "fonte": "UFES – Anexo V-D-01, cotações de mercado",
+      "url": "https://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf",
+      "paginas": "120-127"
+    },
+    {
+      "id": "r13-romagnole",
+      "fornecedor": "Romagnole",
+      "item": "Transformador a seco 500 kVA",
+      "fonte": "UFES – Anexo V-D-01, cotações de mercado",
+      "url": "https://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf",
+      "paginas": "128-129"
+    },
+    {
+      "id": "r14-didatech",
+      "fornecedor": "Didatech",
+      "item": "Chassi CompactDAQ cDAQ-9174",
+      "fonte": "UFSCar – processo SEI 23112.018480/2021-36 (pauta da CoAd)",
+      "url": "https://www.soc.ufscar.br/coad/2021/arquivos/coad-pauta-da-60a-reuniao-ordinaria-12-11-2021/23112-018480_2021_36demec.pdf",
+      "paginas": "14-15"
+    },
+    {
+      "id": "r15-proline",
+      "fornecedor": "Proline Material Hospitalar",
+      "item": "Luva cirúrgica estéril nº 6,0 (par)",
+      "fonte": "Governo de Rondônia – Pregão Eletrônico 409/2022, proposta",
+      "url": "https://rondonia.ro.gov.br/wp-content/uploads/2022/10/proposta_merged__2_.pdf",
+      "paginas": "1-6"
+    }
+  ]
+}

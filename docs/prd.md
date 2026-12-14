@@ -66,7 +66,7 @@ Jornada: informar requisição → ler e-mails → extrair dados → confirmar/c
 | RNF01 | Reprodutibilidade: mesma entrada confirmada e mesma versão de regras geram mesmos rankings e valores. |
 | RNF02 | Valores monetários em Decimal, arredondamento HALF_UP para centavos. |
 | RNF03 | Segurança: chave de IA em variável de ambiente; texto de e-mail tratado como dado não confiável; sem execução de instruções externas. |
-| RNF04 | Privacidade: usar dados fictícios ou autorizados; não registrar e-mails, preços, chaves ou dados pessoais nos logs operacionais. |
+| RNF04 | Privacidade: usar dados fictícios, autorizados ou públicos (publicados por órgão público, com a fonte indicada e os dados pessoais mascarados); não registrar e-mails, preços, chaves ou dados pessoais nos logs operacionais. |
 | RNF05 | Observabilidade: identificador da execução, etapa, duração, contagem de pendências e categoria de erro, sem conteúdo sensível. |
 | RNF06 | Meta: cálculo determinístico em até 2 segundos para 20 propostas após confirmação, excluída a latência da IA. |
 | RNF07 | Testabilidade: regras independentes do provedor de IA e testes com extrator simulado. |

@@ -90,12 +90,11 @@ A base completa, com todos os campos e os valores corretos de cada proposta, est
 - Os telefones começam com (00).
 - Os e-mails usam o domínio reservado `.example`.
 
-### Por que não há propostas reais
+### E as propostas reais?
 
-Propostas reais têm preços e dados de empresas que não autorizaram o uso. O PRD (RNF04) permite só dados
-fictícios ou autorizados, e o repositório não pode guardar dados comerciais reais. Por isso, os formatos
-reais serviram só de **inspiração**. Se um fornecedor autorizar por escrito, uma proposta real pode ser
-usada numa demonstração ao vivo, sem ser salva no repositório.
+Este conjunto é todo fictício; os formatos reais serviram só de inspiração. As propostas **reais** ficam
+separadas, em [publicas.md](publicas.md): são propostas que órgãos públicos já publicaram, com a fonte
+indicada e os dados pessoais mascarados (RNF04).
 
 ## Resultado com o extrator local (sem IA)
 

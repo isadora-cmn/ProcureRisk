@@ -1,0 +1,110 @@
+{
+  "$descricao": "Propostas REAIS publicadas por órgãos públicos, com dados pessoais mascarados. Valores do 1º item com preço. null = o documento não traz o dado ou ele é ambíguo.",
+  "emails": {
+    "r01-weg.pdf": {
+      "preco": "43.305,00",
+      "frete": "0,00",
+      "prazo": "50",
+      "quantidade": "1",
+      "tema": "2 itens; frete CIF incluso; tabela quebrada em células"
+    },
+    "r02-gradilcolor.pdf": {
+      "preco": "112,80",
+      "frete": null,
+      "prazo": null,
+      "quantidade": "3",
+      "tema": "3 itens; prazo em dias úteis; campo de frete vazio"
+    },
+    "r03-telas-vitoria.pdf": {
+      "preco": "600,00",
+      "frete": "0,00",
+      "prazo": null,
+      "quantidade": "1",
+      "tema": "6 itens; preço de tabela e preço líquido; totais que não batem"
+    },
+    "r04-usinox.pdf": {
+      "preco": "1.940,00",
+      "frete": "0,00",
+      "prazo": "60",
+      "quantidade": "131",
+      "tema": "2 itens; rótulos e valores desalinhados"
+    },
+    "r05-serra-mar.pdf": {
+      "preco": "16,90",
+      "frete": null,
+      "prazo": null,
+      "quantidade": "456",
+      "tema": "nome da empresa só no logotipo; sem CNPJ"
+    },
+    "r06-villa-madeiras.pdf": {
+      "preco": "275,00",
+      "frete": null,
+      "prazo": null,
+      "quantidade": "46",
+      "tema": "3 itens; o único CNPJ impresso é o do cliente (UFES)"
+    },
+    "r07-oliverbrise.pdf": {
+      "preco": "180,00",
+      "frete": "5.000,00",
+      "prazo": "60",
+      "quantidade": "673",
+      "tema": "frete cobrado como item; prazo em faixa (60 a 70 dias)"
+    },
+    "r08-sulmetais.pdf": {
+      "preco": "595,00",
+      "frete": null,
+      "prazo": "60",
+      "quantidade": "672,75",
+      "tema": "frete por conta do cliente (FOB), sem valor; quantidade com decimais"
+    },
+    "r09-white-martins.pdf": {
+      "preco": "93,50",
+      "frete": null,
+      "prazo": "40",
+      "quantidade": null,
+      "tema": "5 preços por m³ e por carga; sem quantidade; sem total"
+    },
+    "r10-aeg-engenharia.pdf": {
+      "preco": "19.832.559,04",
+      "frete": "0,00",
+      "prazo": null,
+      "quantidade": "1",
+      "tema": "proposta longa; cronograma em meses; gráfico com muitos valores"
+    },
+    "r11-bissolar.pdf": {
+      "preco": "5.300,00",
+      "frete": null,
+      "prazo": null,
+      "quantidade": "1",
+      "tema": "1 item; sem CNPJ"
+    },
+    "r12-comtrafo.pdf": {
+      "preco": "33.227,00",
+      "frete": "0,00",
+      "prazo": "45",
+      "quantidade": "1",
+      "tema": "3 itens; descrição cortada pelos valores; CIF"
+    },
+    "r13-romagnole.pdf": {
+      "preco": "38.496,7373",
+      "frete": "0,00",
+      "prazo": null,
+      "quantidade": "1",
+      "tema": "preço com 4 casas; colunas de peso e ICMS; 60 dias é faturamento, não entrega"
+    },
+    "r14-didatech.pdf": {
+      "preco": "16.994,56",
+      "frete": "0,00",
+      "prazo": "120",
+      "quantidade": "1",
+      "tema": "5 itens; preço posto cliente"
+    },
+    "r15-proline.pdf": {
+      "preco": "2,68",
+      "frete": null,
+      "prazo": null,
+      "quantidade": "200310",
+      "tema": "16 itens; descrição quebrada palavra a palavra; unidade x par"
+    }
+  }
+}

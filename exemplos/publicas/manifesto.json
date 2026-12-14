@@ -1,0 +1,156 @@
+{
+  "$descricao": "Um e-mail por proposta pública real (dados pessoais mascarados), para enviar.py --pasta exemplos/publicas.",
+  "comprador": "Conta de teste do comprador",
+  "mensagens": [
+    {
+      "id": "r01-weg",
+      "requisicao": "REQ-PUB",
+      "fornecedor": "WEG",
+      "replyTo": "WEG (proposta pública) <r01-weg@publicas.procurerisk.example>",
+      "assunto": "Proposta pública real – REQ-PUB – WEG – Transformador a seco 500 kVA",
+      "corpo": "Proposta real publicada por órgão público, usada como teste da plataforma ProcureRisk.\n\nFornecedor: WEG\nItem: Transformador a seco 500 kVA\nFonte: UFES – Anexo V-D-01, cotações de mercado, páginas 1-6\nhttps://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf\n\nDados pessoais mascarados. O PDF está em anexo.",
+      "anexo": "r01-weg.pdf",
+      "tema": "2 itens; frete CIF incluso; tabela quebrada em células"
+    },
+    {
+      "id": "r02-gradilcolor",
+      "requisicao": "REQ-PUB",
+      "fornecedor": "Gradilcolor",
+      "replyTo": "Gradilcolor (proposta pública) <r02-gradilcolor@publicas.procurerisk.example>",
+      "assunto": "Proposta pública real – REQ-PUB – Gradilcolor – Poste e gradil",
+      "corpo": "Proposta real publicada por órgão público, usada como teste da plataforma ProcureRisk.\n\nFornecedor: Gradilcolor\nItem: Poste e gradil\nFonte: UFES – Anexo V-D-01, cotações de mercado, páginas 8-9\nhttps://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf\n\nDados pessoais mascarados. O PDF está em anexo.",
+      "anexo": "r02-gradilcolor.pdf",
+      "tema": "3 itens; prazo em dias úteis; campo de frete vazio"
+    },
+    {
+      "id": "r03-telas-vitoria",
+      "requisicao": "REQ-PUB",
+      "fornecedor": "Telas Vitória",
+      "replyTo": "Telas Vitória (proposta pública) <r03-telas-vitoria@publicas.procurerisk.example>",
+      "assunto": "Proposta pública real – REQ-PUB – Telas Vitória – Estrutura metálica de gradil",
+      "corpo": "Proposta real publicada por órgão público, usada como teste da plataforma ProcureRisk.\n\nFornecedor: Telas Vitória\nItem: Estrutura metálica de gradil\nFonte: UFES – Anexo V-D-01, cotações de mercado, páginas 10-11\nhttps://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf\n\nDados pessoais mascarados. O PDF está em anexo.",
+      "anexo": "r03-telas-vitoria.pdf",
+      "tema": "6 itens; preço de tabela e preço líquido; totais que não batem"
+    },
+    {
+      "id": "r04-usinox",
+      "requisicao": "REQ-PUB",
+      "fornecedor": "Usinox",
+      "replyTo": "Usinox (proposta pública) <r04-usinox@publicas.procurerisk.example>",
+      "assunto": "Proposta pública real – REQ-PUB – Usinox – Guarda-corpo em aço inox (metro)",
+      "corpo": "Proposta real publicada por órgão público, usada como teste da plataforma ProcureRisk.\n\nFornecedor: Usinox\nItem: Guarda-corpo em aço inox (metro)\nFonte: UFES – Anexo V-D-01, cotações de mercado, páginas 12\nhttps://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf\n\nDados pessoais mascarados. O PDF está em anexo.",
+      "anexo": "r04-usinox.pdf",
+      "tema": "2 itens; rótulos e valores desalinhados"
+    },
+    {
+      "id": "r05-serra-mar",
+      "requisicao": "REQ-PUB",
+      "fornecedor": "Serra Mar Madeiras",
+      "replyTo": "Serra Mar Madeiras (proposta pública) <r05-serra-mar@publicas.procurerisk.example>",
+      "assunto": "Proposta pública real – REQ-PUB – Serra Mar Madeiras – Assoalho de madeira (metro linear)",
+      "corpo": "Proposta real publicada por órgão público, usada como teste da plataforma ProcureRisk.\n\nFornecedor: Serra Mar Madeiras\nItem: Assoalho de madeira (metro linear)\nFonte: UFES – Anexo V-D-01, cotações de mercado, páginas 13\nhttps://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf\n\nDados pessoais mascarados. O PDF está em anexo.",
+      "anexo": "r05-serra-mar.pdf",
+      "tema": "nome da empresa só no logotipo; sem CNPJ"
+    },
+    {
+      "id": "r06-villa-madeiras",
+      "requisicao": "REQ-PUB",
+      "fornecedor": "Villa Madeiras",
+      "replyTo": "Villa Madeiras (proposta pública) <r06-villa-madeiras@publicas.procurerisk.example>",
+      "assunto": "Proposta pública real – REQ-PUB – Villa Madeiras – Assoalho de ipê (m²)",
+      "corpo": "Proposta real publicada por órgão público, usada como teste da plataforma ProcureRisk.\n\nFornecedor: Villa Madeiras\nItem: Assoalho de ipê (m²)\nFonte: UFES – Anexo V-D-01, cotações de mercado, páginas 14\nhttps://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf\n\nDados pessoais mascarados. O PDF está em anexo.",
+      "anexo": "r06-villa-madeiras.pdf",
+      "tema": "3 itens; o único CNPJ impresso é o do cliente (UFES)"
+    },
+    {
+      "id": "r07-oliverbrise",
+      "requisicao": "REQ-PUB",
+      "fornecedor": "Oliverbrise",
+      "replyTo": "Oliverbrise (proposta pública) <r07-oliverbrise@publicas.procurerisk.example>",
+      "assunto": "Proposta pública real – REQ-PUB – Oliverbrise – Brise de alumínio (m²)",
+      "corpo": "Proposta real publicada por órgão público, usada como teste da plataforma ProcureRisk.\n\nFornecedor: Oliverbrise\nItem: Brise de alumínio (m²)\nFonte: UFES – Anexo V-D-01, cotações de mercado, páginas 15\nhttps://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf\n\nDados pessoais mascarados. O PDF está em anexo.",
+      "anexo": "r07-oliverbrise.pdf",
+      "tema": "frete cobrado como item; prazo em faixa (60 a 70 dias)"
+    },
+    {
+      "id": "r08-sulmetais",
+      "requisicao": "REQ-PUB",
+      "fornecedor": "Sulmetais",
+      "replyTo": "Sulmetais (proposta pública) <r08-sulmetais@publicas.procurerisk.example>",
+      "assunto": "Proposta pública real – REQ-PUB – Sulmetais – Revestimento metálico de fachada (m²)",
+      "corpo": "Proposta real publicada por órgão público, usada como teste da plataforma ProcureRisk.\n\nFornecedor: Sulmetais\nItem: Revestimento metálico de fachada (m²)\nFonte: UFES – Anexo V-D-01, cotações de mercado, páginas 16\nhttps://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf\n\nDados pessoais mascarados. O PDF está em anexo.",
+      "anexo": "r08-sulmetais.pdf",
+      "tema": "frete por conta do cliente (FOB), sem valor; quantidade com decimais"
+    },
+    {
+      "id": "r09-white-martins",
+      "requisicao": "REQ-PUB",
+      "fornecedor": "White Martins",
+      "replyTo": "White Martins (proposta pública) <r09-white-martins@publicas.procurerisk.example>",
+      "assunto": "Proposta pública real – REQ-PUB – White Martins – Gases especiais (oxigênio, por m³)",
+      "corpo": "Proposta real publicada por órgão público, usada como teste da plataforma ProcureRisk.\n\nFornecedor: White Martins\nItem: Gases especiais (oxigênio, por m³)\nFonte: UFES – Anexo V-D-01, cotações de mercado, páginas 56-61\nhttps://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf\n\nDados pessoais mascarados. O PDF está em anexo.",
+      "anexo": "r09-white-martins.pdf",
+      "tema": "5 preços por m³ e por carga; sem quantidade; sem total"
+    },
+    {
+      "id": "r10-aeg-engenharia",
+      "requisicao": "REQ-PUB",
+      "fornecedor": "A&G Engenharia",
+      "replyTo": "A&G Engenharia (proposta pública) <r10-aeg-engenharia@publicas.procurerisk.example>",
+      "assunto": "Proposta pública real – REQ-PUB – A&G Engenharia – Usina solar fotovoltaica (kit)",
+      "corpo": "Proposta real publicada por órgão público, usada como teste da plataforma ProcureRisk.\n\nFornecedor: A&G Engenharia\nItem: Usina solar fotovoltaica (kit)\nFonte: UFES – Anexo V-D-01, cotações de mercado, páginas 106-116\nhttps://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf\n\nDados pessoais mascarados. O PDF está em anexo.",
+      "anexo": "r10-aeg-engenharia.pdf",
+      "tema": "proposta longa; cronograma em meses; gráfico com muitos valores"
+    },
+    {
+      "id": "r11-bissolar",
+      "requisicao": "REQ-PUB",
+      "fornecedor": "Bissolar",
+      "replyTo": "Bissolar (proposta pública) <r11-bissolar@publicas.procurerisk.example>",
+      "assunto": "Proposta pública real – REQ-PUB – Bissolar – Gerador solar fotovoltaico (kWp)",
+      "corpo": "Proposta real publicada por órgão público, usada como teste da plataforma ProcureRisk.\n\nFornecedor: Bissolar\nItem: Gerador solar fotovoltaico (kWp)\nFonte: UFES – Anexo V-D-01, cotações de mercado, páginas 117\nhttps://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf\n\nDados pessoais mascarados. O PDF está em anexo.",
+      "anexo": "r11-bissolar.pdf",
+      "tema": "1 item; sem CNPJ"
+    },
+    {
+      "id": "r12-comtrafo",
+      "requisicao": "REQ-PUB",
+      "fornecedor": "Comtrafo",
+      "replyTo": "Comtrafo (proposta pública) <r12-comtrafo@publicas.procurerisk.example>",
+      "assunto": "Proposta pública real – REQ-PUB – Comtrafo – Transformador a seco 350 kVA",
+      "corpo": "Proposta real publicada por órgão público, usada como teste da plataforma ProcureRisk.\n\nFornecedor: Comtrafo\nItem: Transformador a seco 350 kVA\nFonte: UFES – Anexo V-D-01, cotações de mercado, páginas 120-127\nhttps://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf\n\nDados pessoais mascarados. O PDF está em anexo.",
+      "anexo": "r12-comtrafo.pdf",
+      "tema": "3 itens; descrição cortada pelos valores; CIF"
+    },
+    {
+      "id": "r13-romagnole",
+      "requisicao": "REQ-PUB",
+      "fornecedor": "Romagnole",
+      "replyTo": "Romagnole (proposta pública) <r13-romagnole@publicas.procurerisk.example>",
+      "assunto": "Proposta pública real – REQ-PUB – Romagnole – Transformador a seco 500 kVA",
+      "corpo": "Proposta real publicada por órgão público, usada como teste da plataforma ProcureRisk.\n\nFornecedor: Romagnole\nItem: Transformador a seco 500 kVA\nFonte: UFES – Anexo V-D-01, cotações de mercado, páginas 128-129\nhttps://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf\n\nDados pessoais mascarados. O PDF está em anexo.",
+      "anexo": "r13-romagnole.pdf",
+      "tema": "preço com 4 casas; colunas de peso e ICMS; 60 dias é faturamento, não entrega"
+    },
+    {
+      "id": "r14-didatech",
+      "requisicao": "REQ-PUB",
+      "fornecedor": "Didatech",
+      "replyTo": "Didatech (proposta pública) <r14-didatech@publicas.procurerisk.example>",
+      "assunto": "Proposta pública real – REQ-PUB – Didatech – Chassi CompactDAQ cDAQ-9174",
+      "corpo": "Proposta real publicada por órgão público, usada como teste da plataforma ProcureRisk.\n\nFornecedor: Didatech\nItem: Chassi CompactDAQ cDAQ-9174\nFonte: UFSCar – processo SEI 23112.018480/2021-36 (pauta da CoAd), páginas 14-15\nhttps://www.soc.ufscar.br/coad/2021/arquivos/coad-pauta-da-60a-reuniao-ordinaria-12-11-2021/23112-018480_2021_36demec.pdf\n\nDados pessoais mascarados. O PDF está em anexo.",
+      "anexo": "r14-didatech.pdf",
+      "tema": "5 itens; preço posto cliente"
+    },
+    {
+      "id": "r15-proline",
+      "requisicao": "REQ-PUB",
+      "fornecedor": "Proline Material Hospitalar",
+      "replyTo": "Proline Material Hospitalar (proposta pública) <r15-proline@publicas.procurerisk.example>",
+      "assunto": "Proposta pública real – REQ-PUB – Proline Material Hospitalar – Luva cirúrgica estéril nº 6,0 (par)",
+      "corpo": "Proposta real publicada por órgão público, usada como teste da plataforma ProcureRisk.\n\nFornecedor: Proline Material Hospitalar\nItem: Luva cirúrgica estéril nº 6,0 (par)\nFonte: Governo de Rondônia – Pregão Eletrônico 409/2022, proposta, páginas 1-6\nhttps://rondonia.ro.gov.br/wp-content/uploads/2022/10/proposta_merged__2_.pdf\n\nDados pessoais mascarados. O PDF está em anexo.",
+      "anexo": "r15-proline.pdf",
+      "tema": "16 itens; descrição quebrada palavra a palavra; unidade x par"
+    }
+  ]
+}

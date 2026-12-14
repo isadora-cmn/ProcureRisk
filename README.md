@@ -148,6 +148,8 @@ python -m cotacao exemplos/pdf/requisicao.json exemplos/pdf/emails --riscos exem
 
 **80 propostas completas (41 PDF + 39 CSV):** 59 empresas fictícias, PDFs de página inteira em 10 modelos inspirados em propostas reais, e uma requisição (REQ-304) só com propostas que divergem entre si: revisões de preço, reemissões, matriz e filial, nome abreviado, entrega parcial e preço por rolo. Serve de base para funções futuras. Veja [`docs/ofertas.md`](docs/ofertas.md).
 
+**15 propostas reais e públicas:** propostas que UFES, UFSCar e o Governo de Rondônia publicaram, com a fonte indicada e os dados pessoais mascarados. Mostram o limite do leitor sem IA em documentos do mundo real (40% de acerto, quase tudo vira pendente, sem chute). Veja [`docs/publicas.md`](docs/publicas.md).
+
 PDF com texto é lido e passa pela mesma revisão dos e-mails. PDF digitalizado (só imagem) não tem texto: a proposta fica com aviso para digitar os dados.
 
 A revisão dos dados extraídos é interativa no terminal. `--confirmar-tudo` faz o mesmo que o botão "Confirmar todas" da plataforma. `--json` imprime o relatório em JSON, e `--log INFO` mostra logs operacionais sem conteúdo comercial. Os formatos de entrada estão em [`schemas/`](schemas/).
@@ -253,7 +255,7 @@ Contexto, alternativas e consequências de cada uma estão na aba **Decisões** 
 ProcureRisk/
 ├── cotacao/                    # CLI em Python: mesmas regras de regras.js (python -m cotacao)
 ├── tests/                      # pytest: CA01–CA21, CLI, extração, logs
-├── exemplos/                   # PRD, pendências, pdf/ (orçamento em PDF), corpus/ (30 e-mails + gabarito do P1) estudo-de-caso/ (30 ofertas + envio pelo Gmail) e ofertas/ (41 PDF + 39 CSV)
+├── exemplos/                   # PRD, pendências, pdf/ (orçamento em PDF), corpus/ (30 e-mails + gabarito do P1) estudo-de-caso/ (30 ofertas + envio pelo Gmail) ofertas/ (41 PDF + 39 CSV) e publicas/ (15 propostas reais)
 ├── schemas/                    # JSON Schema da requisição e das premissas de risco
 ├── docs/
 │   ├── prd.md                  # requisitos, regras e critérios de aceite
