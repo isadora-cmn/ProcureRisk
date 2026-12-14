@@ -845,7 +845,7 @@
       '<div class="field"><label for="d-decisao">Decisão</label><textarea class="textarea" id="d-decisao" name="decisao" style="min-height:70px" required></textarea></div>' +
       '<div class="field"><label for="d-alt">Alternativas consideradas</label><input class="input" id="d-alt" name="alternativas"></div>' +
       '<div class="field"><label for="d-cons">Consequências</label><input class="input" id="d-cons" name="consequencias"></div>' +
-      '<div class="grid-2"><div class="field"><label for="d-resp">Responsável</label><input class="input" id="d-resp" name="responsavel"></div><div class="field"><label for="d-st">Status</label><select class="select" id="d-st" name="status"><option>Proposta</option><option>Adotada</option><option>Substituída</option></select></div></div>' +
+      '<div class="grid-2"><div class="field"><label for="d-resp">Responsável</label><input class="input" id="d-resp" name="responsavel" value="' + esc((window.PRApp.usuario || {}).nome || '') + '"></div><div class="field"><label for="d-st">Status</label><select class="select" id="d-st" name="status"><option>Proposta</option><option>Adotada</option><option>Substituída</option></select></div></div>' +
       '<p class="err" data-erro></p><div class="row" style="justify-content:flex-end"><button class="btn btn-line btn-sm" value="cancelar" formnovalidate>Cancelar</button><button class="btn btn-grad btn-sm" type="submit">Salvar decisão</button></div>',
       function (form) {
         var v = function (n) { return form.elements[n].value.trim(); };
@@ -1100,7 +1100,7 @@
 
   /* ---------- Ponte para as telas em inicio.js ---------- */
   window.PRApp = { telas: {}, acoes: {}, esc: esc, topo: topo, toast: toast, banner: banner, ir: ir, rerender: rerender, brl: brlNum, dataBR: dataBR,
-    view: view, estado: estado, resumoAnalise: resumoAnalise, abrirExemplo: abrirExemplo, importarDoGmail: importarDoGmail, extrair: function (t, f) { return X.extrair(t, f); } };
+    view: view, estado: estado, resumoAnalise: resumoAnalise, abrirExemplo: abrirExemplo, importarDoGmail: importarDoGmail, abrirModal: abrirModal, usuario: null, extrair: function (t, f) { return X.extrair(t, f); } };
 
   window.addEventListener('hashchange', render);
   document.addEventListener('DOMContentLoaded', render);

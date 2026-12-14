@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar – ProcureRisk</title>
+  <meta name="description" content="Entrar na plataforma ProcureRisk.">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/tema.css">
+  <style>
+    [hidden] { display: none !important; }
+    .entrar { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(380px, 1fr); }
+    .entrar-arte { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: 44px 56px;
+      background: radial-gradient(60% 70% at 80% 20%, rgba(139, 92, 246, .45), transparent 60%), radial-gradient(50% 60% at 10% 90%, rgba(46, 230, 214, .22), transparent 60%), linear-gradient(140deg, #070B2A, #121A55); border-right: 1px solid rgba(255,255,255,.08); }
+    .entrar-arte::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, transparent 0 26px, rgba(46, 230, 214, .045) 26px 27px); pointer-events: none; }
+    .entrar-arte > * { position: relative; z-index: 1; }
+    .entrar-arte .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .entrar-arte h1 { font: 700 clamp(30px, 3.4vw, 46px)/1.1 var(--font-head); color: #fff; max-width: 560px; }
+    .entrar-arte h1 em { font-style: normal; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .entrar-arte p.lead { color: #C9D0EA; font-size: 17px; max-width: 520px; margin-top: 14px; }
+    .entrar-mascote { display: flex; align-items: center; gap: 22px; }
+    .entrar-mascote img { width: 150px; animation: float 6s ease-in-out infinite; filter: drop-shadow(0 26px 40px rgba(46, 230, 214, .3)); }
+    .beneficios { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+    .beneficios li { display: flex; gap: 10px; align-items: flex-start; color: #DDE2F7; font-size: 15px; }
+    .beneficios li::before { content: "✓"; flex: none; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; background: var(--grad-btn); color: #0B1033; font: 800 13px var(--font-body); }
+    .entrar-rodape { font-size: 13px; color: #8E97C2; }
+    .entrar-form { display: grid; place-items: center; padding: 40px 28px; }
+    .cartao { width: min(420px, 100%); }
+    .cartao h2 { font: 700 30px var(--font-head); color: #fff; }
+    .cartao .sub { color: #A2AAD0; margin: 6px 0 26px; }
+    .cartao .field { margin-bottom: 16px; }
+    .senha-box { position: relative; }
+    .senha-box .input { padding-right: 84px; width: 100%; }
+    .ver-senha { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); min-height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: rgba(255,255,255,.06); color: #CFD5F2; font: 600 12.5px var(--font-body); cursor: pointer; }
+    .ver-senha:hover { background: rgba(255,255,255,.12); }
+    .caps { display: none; margin-top: 6px; font-size: 12.5px; color: #FCD34D; }
+    .caps.on { display: block; }
+    .forca { height: 5px; border-radius: 5px; background: rgba(255,255,255,.08); margin-top: 8px; overflow: hidden; }
+    .forca i { display: block; height: 100%; width: 0; transition: width .2s, background .2s; }
+    .cartao .btn-grad { width: 100%; justify-content: center; min-height: 50px; font-size: 16px; margin-top: 6px; }
+    .cartao .msg-erro { display: none; margin-bottom: 16px; }
+    .cartao .msg-erro.on { display: flex; }
+    .dica { margin-top: 22px; padding: 14px 16px; border-radius: 12px; border: 1px dashed rgba(255,255,255,.16); color: #A2AAD0; font-size: 13.5px; line-height: 1.5; }
+    .dica code { color: #7EEFE3; font-size: 12.5px; }
+    .voltar { display: inline-block; margin-top: 22px; font-size: 14px; }
+    .etiqueta { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; padding: 6px 12px; border-radius: 999px; background: rgba(46,230,214,.1); border: 1px solid rgba(46,230,214,.3); color: #7EEFE3; font: 600 12.5px var(--font-body); }
+    @media (max-width: 900px) { .entrar { grid-template-columns: 1fr; } .entrar-arte { padding: 28px; } .entrar-mascote img { width: 96px; } .beneficios { display: none; } }
+  </style>
+</head>
+<body class="app">
+  <div class="entrar">
+    <section class="entrar-arte" aria-label="Sobre o ProcureRisk">
+      <a class="brand" href="index.html"><img class="brand-mark" src="assets/img/logo-simbolo.png" alt="" width="42" height="48"><span class="brand-name">ProcureRisk</span></a>
+      <div>
+        <h1>Cotações comparadas com <em>regras claras</em> e uma IA que mostra as fontes.</h1>
+        <p class="lead">Do e-mail do fornecedor até a aprovação, num só lugar, com cada número explicado.</p>
+      </div>
+      <div class="entrar-mascote">
+        <img src="assets/img/mascote.svg" alt="">
+        <ul class="beneficios">
+          <li>Propostas lidas direto do Gmail, só leitura</li>
+          <li>Custo direto e custo esperado pelo motor de regras</li>
+          <li>Alertas de propostas repetidas ou divergentes</li>
+          <li>Alçada de aprovação e registro auditável</li>
+        </ul>
+      </div>
+      <p class="entrar-rodape">Projeto acadêmico · dados fictícios ou públicos com fonte indicada.</p>
+    </section>
+
+    <section class="entrar-form">
+      <div class="cartao">
+        <div id="modo-entrar" hidden>
+          <h2>Entrar</h2>
+          <p class="sub">Use a conta que o administrador criou para você.</p>
+          <div class="banner banner-err msg-erro" role="alert" id="erro-entrar"></div>
+          <form id="form-entrar" novalidate>
+            <div class="field"><label for="login">Login</label><input class="input" id="login" name="login" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+            <div class="field"><label for="senha">Senha</label>
+              <div class="senha-box"><input class="input" id="senha" name="senha" type="password" autocomplete="current-password" required><button class="ver-senha" type="button" data-alvo="senha">Mostrar</button></div>
+              <span class="caps" id="caps-senha">Caps Lock ligado</span></div>
+            <button class="btn btn-grad" type="submit">Entrar na plataforma</button>
+          </form>
+          <p class="dica">Esqueceu a senha? Peça ao administrador para criar uma nova conta, ou rode no terminal: <code>python -m cotacao.acesso listar</code></p>
+        </div>
+
+        <div id="modo-primeiro" hidden>
+          <span class="etiqueta">Primeiro acesso</span>
+          <h2>Criar a conta de administrador</h2>
+          <p class="sub">Ainda não existe nenhuma conta. Esta será a primeira e poderá criar as outras.</p>
+          <div class="banner banner-err msg-erro" role="alert" id="erro-primeiro"></div>
+          <form id="form-primeiro" novalidate>
+            <div class="field"><label for="p-nome">Seu nome</label><input class="input" id="p-nome" autocomplete="name" required></div>
+            <div class="field"><label for="p-login">Login</label><input class="input" id="p-login" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex.: alessandra" required><span class="hint">Letras minúsculas, números, ponto ou hífen.</span></div>
+            <div class="field"><label for="p-senha">Senha</label>
+              <div class="senha-box"><input class="input" id="p-senha" type="password" autocomplete="new-password" required><button class="ver-senha" type="button" data-alvo="p-senha">Mostrar</button></div>
+              <div class="forca" aria-hidden="true"><i id="forca"></i></div><span class="hint" id="forca-txt">Pelo menos 8 caracteres, com letras e números.</span></div>
+            <div class="field"><label for="p-senha2">Repita a senha</label><input class="input" id="p-senha2" type="password" autocomplete="new-password" required></div>
+            <button class="btn btn-grad" type="submit">Criar conta e entrar</button>
+          </form>
+          <p class="dica">A senha não é guardada: só um código (hash) dela, numa pasta deste computador fora do projeto.</p>
+        </div>
+
+        <p id="sem-servidor" class="banner banner-warn" hidden>Abra a plataforma pelo servidor local: na pasta <code>site</code>, rode <code>python servidor.py</code> e acesse http://localhost:8000/entrar.html</p>
+        <a class="voltar" href="index.html">← Voltar ao site</a>
+      </div>
+    </section>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+  var params = new URLSearchParams(location.search);
+  function destino() {
+    var v = params.get('volta') || 'app.html';
+    if (!/^[a-z0-9_-]+\.html(\?[^#]*)?$/i.test(v)) v = 'app.html';  // só páginas daqui
+    return v + (location.hash || '');
+  }
+  function erro(id, msg) { var e = document.getElementById(id); e.textContent = msg || ''; e.classList.toggle('on', !!msg); }
+  function enviar(url, dados) {
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados), credentials: 'same-origin' })
+      .then(function (r) { return r.json().then(function (d) { d._ok = r.ok; return d; }); });
+  }
+  function ocupado(form, sim) { var b = form.querySelector('[type=submit]'); b.disabled = sim; b.dataset.txt = b.dataset.txt || b.textContent; b.textContent = sim ? 'Aguarde…' : b.dataset.txt; }
+
+  document.querySelectorAll('.ver-senha').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = document.getElementById(b.getAttribute('data-alvo')), ver = i.type === 'password';
+      i.type = ver ? 'text' : 'password'; b.textContent = ver ? 'Ocultar' : 'Mostrar';
+    });
+  });
+  document.getElementById('senha').addEventListener('keyup', function (e) {
+    document.getElementById('caps-senha').classList.toggle('on', !!(e.getModifierState && e.getModifierState('CapsLock')));
+  });
+  document.getElementById('p-senha').addEventListener('input', function (e) {
+    var s = e.target.value, n = 0;
+    if (s.length >= 8) n++; if (s.length >= 12) n++; if (/\d/.test(s) && /[a-z]/i.test(s)) n++; if (/[^a-z0-9]/i.test(s)) n++;
+    var cores = ['#F87171', '#FBBF24', '#FBBF24', '#34D399', '#34D399'], nomes = ['fraca', 'fraca', 'razoável', 'boa', 'forte'];
+    var f = document.getElementById('forca'); f.style.width = (s ? (n + 1) * 20 : 0) + '%'; f.style.background = cores[n];
+    document.getElementById('forca-txt').textContent = s ? 'Senha ' + nomes[n] + '.' : 'Pelo menos 8 caracteres, com letras e números.';
+  });
+
+  document.getElementById('form-entrar').addEventListener('submit', function (e) {
+    e.preventDefault(); var f = e.target;
+    var login = document.getElementById('login').value.trim(), senha = document.getElementById('senha').value;
+    if (!login || !senha) return erro('erro-entrar', 'Preencha login e senha.');
+    erro('erro-entrar'); ocupado(f, true);
+    enviar('/api/auth/entrar', { login: login, senha: senha }).then(function (d) {
+      if (d._ok) return location.replace(destino());
+      ocupado(f, false); erro('erro-entrar', d.erro || 'Não foi possível entrar.'); document.getElementById('senha').select();
+    }).catch(function () { ocupado(f, false); erro('erro-entrar', 'Sem resposta do servidor local.'); });
+  });
+
+  document.getElementById('form-primeiro').addEventListener('submit', function (e) {
+    e.preventDefault(); var f = e.target;
+    var d = { nome: document.getElementById('p-nome').value.trim(), login: document.getElementById('p-login').value.trim().toLowerCase(), senha: document.getElementById('p-senha').value };
+    if (!d.nome || !d.login || !d.senha) return erro('erro-primeiro', 'Preencha todos os campos.');
+    if (d.senha !== document.getElementById('p-senha2').value) return erro('erro-primeiro', 'As senhas não conferem.');
+    erro('erro-primeiro'); ocupado(f, true);
+    enviar('/api/auth/primeiro-acesso', d).then(function (r) {
+      if (r._ok) return location.replace(destino());
+      ocupado(f, false); erro('erro-primeiro', r.erro || 'Não foi possível criar a conta.');
+    }).catch(function () { ocupado(f, false); erro('erro-primeiro', 'Sem resposta do servidor local.'); });
+  });
+
+  fetch('/api/auth/eu', { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+    if (d.usuario) return location.replace(destino());
+    var primeiro = !!d.primeiro_acesso;
+    document.getElementById(primeiro ? 'modo-primeiro' : 'modo-entrar').hidden = false;
+    document.getElementById(primeiro ? 'p-nome' : 'login').focus();
+  }).catch(function () {
+    document.getElementById('sem-servidor').hidden = false;
+  });
+})();
+</script>
+</body>
+</html>

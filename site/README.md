@@ -6,6 +6,7 @@ Tudo em HTML, CSS e JavaScript puros. Não há dependências nem etapa de build.
 |---|---|
 | `index.html` | Página inicial (tema escuro): hero com o cubo 3D, soluções, como funciona, simulador e chamada final |
 | `empresa.html` | "Conheça nossa empresa" (tema claro) |
+| `entrar.html` | **Login** da plataforma; no primeiro uso, cria a conta de administrador |
 | `app.html` | **Plataforma** com menu em três grupos: Principal (Início, Caixa de propostas, Requisições), Inteligência (Assistente IA, Fornecedores, Preços de referência) e Governança (Decisões, Ajuda); busca rápida com Ctrl+K |
 | `testes.html` | Testes de aceite CA01–CA21 rodando no navegador, com as regras reais da plataforma |
 | `servidor.py` | Servidor local que entrega o site e faz a ponte com a API pública do Compras.gov.br |

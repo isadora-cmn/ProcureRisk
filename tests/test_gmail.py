@@ -129,8 +129,12 @@ def test_sem_login_pede_login(tmp_path, monkeypatch):
 
 # ---------- rota do servidor local ----------
 
+_COOKIE = {}
+
+
 @pytest.fixture
-def servidor(monkeypatch):
+def servidor(monkeypatch, tmp_path):
+    monkeypatch.setenv("PROCURERISK_DIR", str(tmp_path / "contas"))
     spec = importlib.util.spec_from_file_location("servidor_site", RAIZ / "site" / "servidor.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -140,13 +144,16 @@ def servidor(monkeypatch):
     monkeypatch.setattr(mod, "gmail", lambda: falso)
     srv = ThreadingHTTPServer(("127.0.0.1", 0), partial(mod.Manipulador, directory=str(RAIZ / "site")))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
+    conta = mod.acesso.criar("compradora", "Compradora Teste", "senha1234", "comprador")
+    _COOKIE["Cookie"] = f"{mod.COOKIE}={mod.SESSOES.criar(conta)}"
     yield f"http://127.0.0.1:{srv.server_address[1]}"
+    _COOKIE.clear()
     srv.shutdown()
 
 
 def pedir(url, **cab):
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=cab), timeout=10) as r:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={**_COOKIE, **cab}), timeout=10) as r:
             return r.status, json.loads(r.read())
     except urllib.error.HTTPError as e:
         return e.code, json.loads(e.read())

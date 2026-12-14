@@ -65,7 +65,7 @@
         ? 'Encontrei <b>' + sug.length + ' coisa(s)</b> pedindo atenção. A mais urgente: ' + esc(sug[0].t) + '.'
         : 'Tudo em ordem: nenhuma pendência nas <b>' + v.lista.length + '</b> requisição(ões).';
 
-    var h = '<section class="inicio-hero"><div><p class="ola">' + saudacao() + ' · Cotação Certa</p>' +
+    var h = '<section class="inicio-hero"><div><p class="ola">' + saudacao() + (A.usuario ? ', ' + esc(A.usuario.nome.split(' ')[0]) : '') + ' · Cotação Certa</p>' +
       '<h2>Compre melhor com regras claras e uma IA que mostra as fontes.</h2>' +
       '<p>Receba as propostas pelo Gmail, deixe o sistema ler e comparar, veja o risco de cada fornecedor e saiba quem precisa aprovar. A IA explica; quem calcula é o motor de regras.</p>' +
       '<div class="row"><a class="btn btn-grad" href="#/nova">Nova requisição</a><a class="btn btn-line" href="#/caixa">Abrir caixa de propostas</a><a class="btn btn-ghost" href="#/assistente">Perguntar à Cota →</a></div></div>' +
@@ -267,7 +267,7 @@
   }
 
   function htmlMsg(m) {
-    if (m.eu) return '<div class="msg eu"><span class="quem avatar" style="border-radius:12px">PR</span><div class="corpo"><p>' + esc(m.texto) + '</p></div></div>';
+    if (m.eu) return '<div class="msg eu"><span class="quem avatar" style="border-radius:12px">' + esc(document.getElementById('avatar').textContent) + '</span><div class="corpo"><p>' + esc(m.texto) + '</p></div></div>';
     return '<div class="msg"><span class="quem"><img src="assets/img/mascote.svg" alt=""></span><div class="corpo">' +
       (m.digitando ? '<span class="digitando" aria-label="Pensando"><span></span><span></span><span></span></span>' : m.corpo) +
       (m.pensamento ? '<details class="pensando"' + (m.digitando ? ' open' : '') + '><summary>Como pensei</summary><pre>' + esc(m.pensamento) + '</pre></details>' : '') +

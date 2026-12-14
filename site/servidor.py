@@ -9,6 +9,9 @@ Uso:
 
 Escuta apenas em 127.0.0.1. Só repassa códigos numéricos do catálogo para dois
 endpoints fixos; nenhum outro endereço pode ser consultado por aqui.
+
+A plataforma (app.html) e as rotas /api/ exigem login (cotacao/acesso.py). Na
+primeira vez, a tela de entrada pede para criar a conta de administrador.
 """
 from __future__ import annotations
 
@@ -23,9 +26,19 @@ import urllib.parse
 import urllib.request
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from http.cookies import SimpleCookie
 from pathlib import Path
 
 PASTA = Path(__file__).resolve().parent
+if str(PASTA.parent) not in sys.path:
+    sys.path.insert(0, str(PASTA.parent))
+from cotacao import acesso  # noqa: E402
+
+SESSOES = acesso.Sessoes()
+COOKIE = "pr_sessao"
+PROTEGIDAS = ("/app.html",)                       # páginas que só abrem com login
+API_PROTEGIDA = ("/api/gmail/", "/api/ia/", "/api/precos", "/api/catalogo")
+LOCAIS = ("localhost", "127.0.0.1")
 API = "https://dadosabertos.compras.gov.br"
 ROTAS = {
     "/api/precos": ("/modulo-pesquisa-preco/1_consultarMaterial",
@@ -40,8 +53,6 @@ _ID_GMAIL = re.compile(r"^[0-9a-f]{6,32}$")
 
 def gmail():
     """Integração opcional (cotacao/gmail.py). Importada só quando a plataforma pede."""
-    if str(PASTA.parent) not in sys.path:
-        sys.path.insert(0, str(PASTA.parent))
     from cotacao import gmail as g
     return g
 
@@ -63,18 +74,70 @@ class Manipulador(SimpleHTTPRequestHandler):
     def log_message(self, formato, *args):  # log sem conteúdo de consultas
         print(f"[{self.log_date_time_string()}] {self.command} {self.path.split('?')[0]} -> {args[1] if len(args) > 1 else ''}")
 
-    def responder_json(self, status: int, corpo: bytes) -> None:
+    def end_headers(self):
+        # proteções básicas em todas as respostas
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "same-origin")
+        if (self.path.split("?")[0] or "/").endswith((".html", "/")):
+            self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
+    def responder_json(self, status: int, corpo: bytes, cookie: str | None = None) -> None:
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(corpo)))
+        if cookie is not None:
+            self.send_header("Set-Cookie", cookie)
         self.end_headers()
         self.wfile.write(corpo)
+
+    def json(self, status: int, dados: dict, cookie: str | None = None) -> None:
+        self.responder_json(status, json.dumps(dados, ensure_ascii=False).encode(), cookie)
+
+    # ---------- sessão ----------
+    def token(self) -> str | None:
+        c = SimpleCookie()
+        try:
+            c.load(self.headers.get("Cookie") or "")
+        except Exception:  # noqa: BLE001 - cookie malformado = sem sessão
+            return None
+        return c[COOKIE].value if COOKIE in c else None
+
+    def usuario(self) -> dict | None:
+        return SESSOES.obter(self.token())
+
+    def origem_local(self) -> bool:
+        """Bloqueia DNS rebinding e pedidos vindos de páginas de outros sites."""
+        host = (self.headers.get("Host") or "").split(":")[0]
+        origem = self.headers.get("Origin") or self.headers.get("Referer") or ""
+        return host in LOCAIS and (not origem or urllib.parse.urlsplit(origem).hostname in LOCAIS)
 
     def do_GET(self):
         partes = urllib.parse.urlsplit(self.path)
         if partes.path == "/api/status":
             return self.responder_json(200, b'{"ok": true}')
+        if partes.path == "/api/auth/eu":
+            u = self.usuario()
+            return self.json(200, {"usuario": u, "primeiro_acesso": not acesso.existe_conta()})
+        if partes.path in PROTEGIDAS and not self.usuario():
+            volta = urllib.parse.quote(partes.path.lstrip("/") + (("?" + partes.query) if partes.query else ""))
+            self.send_response(302)
+            self.send_header("Location", "/entrar.html?volta=" + volta)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return None
+        if partes.path.startswith(API_PROTEGIDA) or partes.path.startswith("/api/auth/"):
+            if not self.origem_local():
+                return self.responder_json(403, '{"erro": "Acesso permitido só a partir deste computador."}'.encode())
+            u = self.usuario()
+            if not u:
+                return self.json(401, {"erro": "Sua sessão terminou. Entre de novo.", "login": True})
+            if partes.path == "/api/auth/usuarios":
+                if u["papel"] != "admin":
+                    return self.json(403, {"erro": "Só administradores gerenciam contas."})
+                return self.json(200, {"usuarios": acesso.listar()})
         if partes.path.startswith("/api/gmail/"):
             return self.rota_gmail(partes)
         if partes.path in ROTAS:
@@ -90,14 +153,68 @@ class Manipulador(SimpleHTTPRequestHandler):
                 return self.responder_json(502, '{"erro": "Não foi possível consultar a API pública agora."}'.encode())
         return super().do_GET()
 
+    # ---------- contas ----------
+    def do_POST(self):
+        partes = urllib.parse.urlsplit(self.path)
+        try:
+            tam = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            tam = -1
+        if not 0 <= tam <= 10_000:
+            self.close_connection = True
+            return self.json(413, {"erro": "Pedido grande demais."})
+        bruto = self.rfile.read(tam)  # lê antes de responder (no Windows, responder antes derruba a conexão)
+        if not partes.path.startswith("/api/auth/"):
+            return self.json(404, {"erro": "Rota desconhecida."})
+        if not self.origem_local():
+            return self.json(403, {"erro": "Acesso permitido só a partir deste computador."})
+        if "application/json" not in (self.headers.get("Content-Type") or ""):
+            return self.json(415, {"erro": "Envie JSON."})
+        try:
+            dados = json.loads(bruto or b"{}")
+            if not isinstance(dados, dict):
+                raise ValueError
+        except ValueError:
+            return self.json(400, {"erro": "JSON inválido."})
+        txt = lambda k: str(dados.get(k) or "")  # noqa: E731
+        cookie_base = f"{COOKIE}={{}}; HttpOnly; SameSite=Strict; Path=/"
+        try:
+            if partes.path == "/api/auth/entrar":
+                u = acesso.verificar(txt("login"), txt("senha"))
+                if not u:
+                    return self.json(401, {"erro": "Login ou senha incorretos."})
+                SESSOES.encerrar(self.token())  # nova sessão a cada entrada
+                return self.json(200, {"usuario": u}, cookie_base.format(SESSOES.criar(u)) + f"; Max-Age={acesso.SESSAO_MAX_S}")
+            if partes.path == "/api/auth/sair":
+                SESSOES.encerrar(self.token())
+                return self.json(200, {"ok": True}, cookie_base.format("") + "; Max-Age=0")
+            if partes.path == "/api/auth/primeiro-acesso":
+                if acesso.existe_conta():
+                    return self.json(409, {"erro": "A conta de administrador já foi criada. Entre com ela."})
+                u = acesso.criar(txt("login"), txt("nome"), txt("senha"), "admin")
+                return self.json(200, {"usuario": u}, cookie_base.format(SESSOES.criar(u)) + f"; Max-Age={acesso.SESSAO_MAX_S}")
+            u = self.usuario()
+            if not u:
+                return self.json(401, {"erro": "Sua sessão terminou. Entre de novo.", "login": True})
+            if partes.path == "/api/auth/senha":
+                acesso.trocar_senha(u["login"], txt("atual"), txt("nova"))
+                return self.json(200, {"ok": True})
+            if u["papel"] != "admin":
+                return self.json(403, {"erro": "Só administradores gerenciam contas."})
+            if partes.path == "/api/auth/usuarios":
+                return self.json(200, {"usuario": acesso.criar(txt("login"), txt("nome"), txt("senha"), txt("papel") or "comprador")})
+            if partes.path == "/api/auth/usuarios/ativo":
+                if txt("login") == u["login"]:
+                    return self.json(400, {"erro": "Você não pode desativar a própria conta."})
+                conta = acesso.definir_ativo(txt("login"), bool(dados.get("ativo")))
+                if not conta["ativo"]:
+                    SESSOES.encerrar_de(conta["login"])
+                return self.json(200, {"usuario": conta})
+        except acesso.ErroAcesso as e:
+            return self.json(400, {"erro": str(e)})
+        return self.json(404, {"erro": "Rota desconhecida."})
+
     def rota_gmail(self, partes) -> None:
-        # Só a própria plataforma, aberta neste computador, pode ler e-mails por aqui
-        # (bloqueia DNS rebinding e páginas de outros sites).
-        host = (self.headers.get("Host") or "").split(":")[0]
-        origem = self.headers.get("Origin") or self.headers.get("Referer") or ""
-        locais = ("localhost", "127.0.0.1")
-        if host not in locais or (origem and urllib.parse.urlsplit(origem).hostname not in locais):
-            return self.responder_json(403, '{"erro": "Acesso permitido só a partir deste computador."}'.encode())
         try:
             g = gmail()
         except ImportError:
@@ -130,6 +247,8 @@ def main() -> None:
     args = ap.parse_args()
     servidor = ThreadingHTTPServer(("127.0.0.1", args.porta), partial(Manipulador, directory=str(PASTA)))
     print(f"ProcureRisk rodando em http://localhost:{args.porta}/  (plataforma: /app.html)  Ctrl+C para sair")
+    if not acesso.existe_conta():
+        print(f"Primeiro uso: abra http://localhost:{args.porta}/entrar.html para criar a conta de administrador.")
     try:
         servidor.serve_forever()
     except KeyboardInterrupt:

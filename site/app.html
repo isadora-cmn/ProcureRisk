@@ -77,7 +77,15 @@
             Buscar ou ir para… <kbd>Ctrl K</kbd></button>
           <a class="pill" id="pill-gmail" href="#/caixa"><span class="dot-status"></span>Gmail</a>
           <div class="top-actions" id="acoes"></div>
-          <span class="avatar" title="Comprador(a)" aria-hidden="true">PR</span>
+          <div class="conta">
+            <button class="avatar" id="avatar" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-conta" aria-label="Minha conta">··</button>
+            <div class="menu-conta" id="menu-conta" role="menu" hidden>
+              <div class="menu-conta-quem"><strong id="conta-nome">—</strong><span id="conta-papel"></span></div>
+              <button type="button" role="menuitem" data-act="conta-senha">Trocar senha</button>
+              <a href="#/usuarios" role="menuitem" id="conta-usuarios" hidden>Usuários</a>
+              <button type="button" role="menuitem" data-act="conta-sair">Sair</button>
+            </div>
+          </div>
         </div>
       </header>
       <main class="view" id="view" tabindex="-1" aria-live="polite"></main>
@@ -99,5 +107,6 @@
   <script src="assets/js/app/alertas.js"></script>
   <script src="assets/js/app/app.js"></script>
   <script src="assets/js/app/inicio.js"></script>
+  <script src="assets/js/app/conta.js"></script>
 </body>
 </html>

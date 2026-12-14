@@ -118,14 +118,17 @@ python servidor.py
 
 | Endereço | O que é |
 |---|---|
-| `/` | Site institucional (cubo 3D, soluções, simulador) |
-| `/app.html` | **Plataforma** |
+| `/` | Site institucional (produto, como funciona, IA, segurança, perguntas) |
+| `/entrar.html` | **Login** |
+| `/app.html` | **Plataforma** (exige login) |
 | `/testes.html` | Testes de aceite |
 | `/empresa.html` | Conheça nossa empresa |
 
-Sem Python, basta abrir `site/index.html` no navegador. Tudo funciona, exceto a busca de preços públicos, porque a API do governo não aceita chamadas feitas direto do navegador.
+**Login.** No primeiro uso, `/entrar.html` pede para criar a conta de administrador; ela cria as outras na tela **Usuários** (papéis: comprador, aprovador, administrador). As contas ficam em `~/.procurerisk/usuarios.json`, fora do repositório, com a senha guardada só como hash scrypt. A sessão usa cookie `HttpOnly`/`SameSite=Strict`, cai após 2 h sem uso (máximo 8 h) e o login bloqueia por 5 min após 5 senhas erradas. Pelo terminal: `python -m cotacao.acesso criar LOGIN --nome "Nome" --papel admin`.
 
-**Dica:** no Painel, clique em **"Abrir exemplo do PRD"** para ver o fluxo inteiro com o cenário dos sensores A, B e C.
+Sem Python dá para abrir `site/index.html` no navegador, mas a plataforma, o Gmail, a IA e a busca de preços públicos precisam do `servidor.py`.
+
+**Dica:** no Início, clique em **"Exemplo do PRD"** para ver o fluxo inteiro com o cenário dos sensores A, B e C.
 
 ### CLI em Python (Tech Design)
 
