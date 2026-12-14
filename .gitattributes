@@ -1,0 +1,5 @@
+# PDFs e imagens nunca passam por conversão de fim de linha (corromperia o arquivo)
+*.pdf binary
+*.png binary
+*.webp binary
+*.jpg binary
