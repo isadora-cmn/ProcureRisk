@@ -5,7 +5,10 @@
     python -m cotacao.gmail baixar REQ-001 pasta  # grava as propostas em .txt para a CLI
 
 Como funciona: o comprador envia o pedido de cotação com o código da requisição no
-assunto. As respostas chegam na caixa de entrada com "Re: ... REQ-001". Cada anexo
+assunto. As respostas chegam na caixa de entrada com "Re: ... REQ-001". Quando a
+resposta vem sem o código, a varredura procura o código na mesma conversa (o pedido
+enviado antes) e marca a atribuição para o comprador confirmar; se não achar, a
+proposta entra como "sem código". Cada anexo
 PDF ou .txt vira uma proposta; sem anexo, o corpo do e-mail vira a proposta (sem o
 trecho citado do pedido original).
 
@@ -50,6 +53,9 @@ class PropostaEmail:
     texto: str | None = None
     erro: str | None = None
     assunto: str = ""
+    conversa: str = ""        # threadId do Gmail
+    codigo: str | None = None  # código da requisição ligado a esta proposta
+    codigo_origem: str = ""    # "assunto", "texto", "conversa" (precisa de confirmação) ou "" (sem código)
 
 
 def pasta_credenciais() -> Path:
@@ -160,17 +166,73 @@ def _corpo(msg: dict) -> str:
     return sem_citacao(texto or _html_para_texto(html_))
 
 
+_MSGID = re.compile(r"<([\w.!#$%&'*+/=?^`{|}~@-]{3,200})>")
+
+
+def _tem_codigo(texto: str, codigo: str) -> bool:
+    return bool(re.search(r"(?<![\w-])" + re.escape(codigo) + r"(?![\w-])", texto or "", re.I))
+
+
+def codigo_na_conversa(svc: Any, msg: dict, codigo: str) -> bool:
+    """O código aparece numa mensagem anterior da conversa (o pedido de cotação enviado)?
+
+    Olha as outras mensagens da mesma conversa (threadId) e as que o e-mail responde
+    (In-Reply-To/References), mesmo quando o fornecedor trocou o assunto. Só lê o assunto.
+    """
+    vistos = {msg.get("id")}
+    tid = msg.get("threadId")
+    if tid:
+        try:
+            t = svc.users().threads().get(userId="me", id=tid, format="metadata", metadataHeaders=["Subject"]).execute()
+            for m in t.get("messages", []) or []:
+                if m.get("id") not in vistos and _tem_codigo(_cabecalho(m, "Subject"), codigo):
+                    return True
+                vistos.add(m.get("id"))
+        except Exception:  # noqa: BLE001 - sem a conversa, segue para as referências
+            pass
+    refs = _MSGID.findall(_cabecalho(msg, "In-Reply-To") + " " + _cabecalho(msg, "References"))
+    for ref in list(dict.fromkeys(refs))[-5:]:
+        try:
+            r = svc.users().messages().list(userId="me", q=f"rfc822msgid:{ref}", maxResults=1).execute()
+            for m in r.get("messages", []) or []:
+                if m["id"] in vistos:
+                    continue
+                orig = svc.users().messages().get(userId="me", id=m["id"], format="metadata", metadataHeaders=["Subject"]).execute()
+                if _tem_codigo(_cabecalho(orig, "Subject"), codigo):
+                    return True
+        except Exception:  # noqa: BLE001
+            continue
+    return False
+
+
+def atribuir_codigo(svc: Any, msg: dict, itens: list[PropostaEmail], codigo: str) -> None:
+    """Liga as propostas de uma mensagem ao código da requisição, dizendo de onde ele veio."""
+    if not codigo:
+        return
+    if _tem_codigo(_cabecalho(msg, "Subject"), codigo):
+        origem = "assunto"
+    elif any(_tem_codigo(i.texto or "", codigo) for i in itens):
+        origem = "texto"
+    elif codigo_na_conversa(svc, msg, codigo):
+        origem = "conversa"
+    else:
+        origem = ""
+    for i in itens:
+        i.codigo, i.codigo_origem = (codigo if origem else None), origem
+
+
 def propostas_da_mensagem(svc: Any, msg: dict) -> list[PropostaEmail]:
     mid = msg["id"]
     # Reply-To identifica o contato quando a oferta sai de um endereço genérico
     # (no-reply de ERP, conta de envio compartilhada); sem ele, vale o From.
     remetente = _cabecalho(msg, "Reply-To") or _cabecalho(msg, "From")
     data, assunto = _cabecalho(msg, "Date"), _cabecalho(msg, "Subject")
+    conversa = msg.get("threadId", "")
     saida: list[PropostaEmail] = []
     anexos = [p for p in _partes(msg.get("payload", {})) if p.get("filename", "").lower().endswith((".pdf", ".txt", ".csv"))]
     for n, p in enumerate(anexos, start=1):
         nome = p["filename"]
-        item = PropostaEmail(f"{mid}:{n}", nome, remetente, data, assunto=assunto)
+        item = PropostaEmail(f"{mid}:{n}", nome, remetente, data, assunto=assunto, conversa=conversa)
         try:
             corpo = p.get("body") or {}
             if corpo.get("attachmentId"):
@@ -191,7 +253,7 @@ def propostas_da_mensagem(svc: Any, msg: dict) -> list[PropostaEmail]:
         saida.append(item)
     if not anexos:
         corpo = _corpo(msg)
-        item = PropostaEmail(mid, f"e-mail: {assunto[:80]}", remetente, data, assunto=assunto)
+        item = PropostaEmail(mid, f"e-mail: {assunto[:80]}", remetente, data, assunto=assunto, conversa=conversa)
         if not corpo:
             item.erro = "E-mail sem texto e sem anexo PDF, .txt ou .csv."
         elif len(corpo.encode("utf-8")) > LIMITE_TEXTO:
@@ -223,17 +285,25 @@ def consulta_periodo(inicio: date, fim: date, termo: str = "") -> str:
     return base + " ({" + " ".join(TERMOS_PADRAO) + "} OR filename:pdf)"
 
 
-def varrer(inicio: date, fim: date, termo: str = "", svc: Any = None, ja_vistas: set[str] | None = None) -> list[PropostaEmail]:
-    """Varredura por período: devolve candidatas para o comprador escolher quais importar."""
-    return _executar(consulta_periodo(inicio, fim, termo), svc, ja_vistas, LIMITE_VARREDURA)
+def varrer(inicio: date, fim: date, termo: str = "", svc: Any = None, ja_vistas: set[str] | None = None,
+           codigo: str = "") -> list[PropostaEmail]:
+    """Varredura por período: devolve candidatas para o comprador escolher quais importar.
+
+    Com o código da requisição, cada candidata diz se o código está no assunto, no texto,
+    só na conversa (pedido enviado antes: o comprador confirma) ou em lugar nenhum.
+    """
+    codigo = (codigo or "").strip()
+    if codigo and not _CODIGO.match(codigo):
+        raise ErroGmail("Código da requisição inválido: use letras, números, ponto, hífen ou sublinhado.")
+    return _executar(consulta_periodo(inicio, fim, termo), svc, ja_vistas, LIMITE_VARREDURA, codigo)
 
 
 def buscar(codigo: str, svc: Any = None, ja_vistas: set[str] | None = None, dias: int = 30) -> list[PropostaEmail]:
     """Propostas que chegaram para a requisição, ignorando mensagens já processadas."""
-    return _executar(consulta(codigo, dias), svc, ja_vistas, LIMITE_MENSAGENS)
+    return _executar(consulta(codigo, dias), svc, ja_vistas, LIMITE_MENSAGENS, codigo)
 
 
-def _executar(q: str, svc: Any, ja_vistas: set[str] | None, maximo: int) -> list[PropostaEmail]:
+def _executar(q: str, svc: Any, ja_vistas: set[str] | None, maximo: int, codigo: str = "") -> list[PropostaEmail]:
     svc = svc or servico()
     ja_vistas = ja_vistas or set()
     try:
@@ -243,7 +313,9 @@ def _executar(q: str, svc: Any, ja_vistas: set[str] | None, maximo: int) -> list
             if ref["id"] in ja_vistas:
                 continue
             msg = svc.users().messages().get(userId="me", id=ref["id"], format="full").execute()
-            saida.extend(propostas_da_mensagem(svc, msg))
+            itens = propostas_da_mensagem(svc, msg)
+            atribuir_codigo(svc, msg, itens, codigo)
+            saida.extend(itens)
         return saida
     except ErroGmail:
         raise
@@ -267,6 +339,7 @@ def main(argv: list[str] | None = None) -> int:
     p_v.add_argument("inicio", type=date.fromisoformat)
     p_v.add_argument("fim", type=date.fromisoformat)
     p_v.add_argument("--termo", default="", help="palavra-chave em vez de orçamento/cotação/proposta/PDF")
+    p_v.add_argument("--codigo", default="", help="código da requisição: diz se cada e-mail tem o código (ou só a conversa)")
     args = ap.parse_args(argv)
     try:
         if args.cmd == "login":
@@ -274,9 +347,13 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Gmail conectado. Token salvo em {pasta_credenciais() / 'token.json'} (fora do repositório).")
             return 0
         if args.cmd == "varrer":
-            itens = varrer(args.inicio, args.fim, args.termo)
+            itens = varrer(args.inicio, args.fim, args.termo, codigo=args.codigo)
             for it in itens:
-                print(f"- {it.data} · {it.assunto[:60]} · {it.arquivo} · " + ("ok" if it.texto else f"erro: {it.erro}"))
+                cod = ""
+                if args.codigo:
+                    cod = {"assunto": " · código no assunto", "texto": " · código no texto",
+                           "conversa": " · código só na conversa (confirme)"}.get(it.codigo_origem, " · sem código válido")
+                print(f"- {it.data} · {it.assunto[:60]} · {it.arquivo} · " + ("ok" if it.texto else f"erro: {it.erro}") + cod)
             print(f"{len(itens)} candidata(s) no período.")
             return 0
         itens = buscar(args.codigo)

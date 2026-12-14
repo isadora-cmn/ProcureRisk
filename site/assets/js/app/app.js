@@ -244,6 +244,13 @@
     return partes.filter(Boolean).join(' · ');
   }
 
+  function chipCodigo(it, codigo) {
+    if (!codigo) return '';
+    if (it.codigo_origem === 'assunto' || it.codigo_origem === 'texto') return '<div><span class="chip chip-ok">' + esc(codigo) + '</span></div>';
+    if (it.codigo_origem === 'conversa') return '<div><span class="chip chip-pend" title="O e-mail não traz o código, mas responde ao pedido de cotação com ' + esc(codigo) + '">' + esc(codigo) + ' pela conversa: confirmar</span></div>';
+    return '<div><span class="chip chip-info">Sem código válido</span></div>';
+  }
+
   function blocoVarredura(a) {
     var v = varredura(), g = gm(a);
     if (v.analise !== a.id) { v.analise = a.id; v.itens = null; v.sel = {}; v.erro = null; }  // resultado é de uma análise só
@@ -262,7 +269,7 @@
           (ja || !it.texto ? ' disabled' : (v.sel[i] ? ' checked' : '')) + '></td>' +
           '<td class="small">' + esc(new Date(it.data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) || it.data) + '</td>' +
           '<td class="small">' + esc(it.remetente) + '<div class="muted">' + esc(it.assunto) + '</div></td>' +
-          '<td class="small">' + esc(it.arquivo) + (ja ? '<div><span class="chip chip-info">já importada</span></div>' : '') + '</td>' +
+          '<td class="small">' + esc(it.arquivo) + chipCodigo(it, v.codigoBusca) + (ja ? '<div><span class="chip chip-info">já importada</span></div>' : '') + '</td>' +
           '<td class="small">' + previa(it) + '</td></tr>';
       });
       var n = Object.keys(v.sel).filter(function (k) { return v.sel[k]; }).length;
@@ -277,7 +284,8 @@
     v.inicio = document.getElementById('gm-inicio').value; v.fim = document.getElementById('gm-fim').value; v.termo = document.getElementById('gm-termo').value.trim();
     if (!v.inicio || !v.fim) { toast('Escolha as datas de início e fim.'); return; }
     v.carregando = true; v.erro = null; rerender();
-    var url = '/api/gmail/varrer?inicio=' + v.inicio + '&fim=' + v.fim + '&termo=' + encodeURIComponent(v.termo);
+    v.codigoBusca = (a.requisicao.codigo || '').trim();
+    var url = '/api/gmail/varrer?inicio=' + v.inicio + '&fim=' + v.fim + '&termo=' + encodeURIComponent(v.termo) + '&codigo=' + encodeURIComponent(v.codigoBusca);
     fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
       v.carregando = false;
       if (d.erro) { v.erro = d.erro; v.itens = null; return rerender(); }
@@ -301,6 +309,12 @@
     if (a.propostas.length >= 20) return false;
     var p = adicionarProposta(a, it.texto, it.arquivo);
     p.origemEmail = { remetente: it.remetente, data: it.data, assunto: it.assunto || '' };
+    if (it.codigo_origem !== undefined && (a.requisicao.codigo || '').trim()) {
+      // de onde veio a ligação com a requisição; "conversa" só vale depois que o comprador confirma
+      p.origemEmail.codigo = it.codigo || null;
+      p.origemEmail.codigoOrigem = it.codigo_origem || 'sem';
+      p.origemEmail.atribuicaoConfirmada = it.codigo_origem !== 'conversa';
+    }
     g.itens = g.itens.concat(it.id).slice(-200);
     var msg = it.id.split(':')[0];
     if (g.vistas.indexOf(msg) < 0) g.vistas = g.vistas.concat(msg).slice(-50);
@@ -396,11 +410,36 @@
     if (a && a.gmail && a.gmail.ativo && rota().nome === 'analise') sincronizarGmail(a, false);
   }, GMAIL_INTERVALO_MS);
 
+  function quandoChegou(p) {
+    var d = new Date(p.origemEmail.data);
+    return isNaN(d) ? (p.origemEmail.data || 'data desconhecida') : d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+  }
+
+  function avisoCodigo(a, p) {
+    var o = p.origemEmail;
+    if (!o || !o.codigoOrigem) return '';
+    var quem = esc(p.fornecedor || o.remetente) + (o.remetente && p.fornecedor !== o.remetente ? ' (' + esc(o.remetente) + ')' : '');
+    if (o.codigoOrigem === 'conversa' && !o.atribuicaoConfirmada) {
+      return banner('warn', 'Confirme a requisição',
+        'O e-mail não traz o código, mas responde ao pedido de cotação ' + esc(o.codigo) + ' na mesma conversa. ' +
+        'Recebida em ' + esc(quandoChegou(p)) + ' de ' + quem + '. Esta proposta é mesmo da ' + esc(o.codigo) + '? ' +
+        '<span class="row" style="margin-top:6px"><button class="btn btn-grad btn-sm" type="button" data-act="confirmar-atribuicao" data-id="' + esc(p.id) + '">Sim, é da ' + esc(o.codigo) + '</button>' +
+        '<button class="btn btn-line btn-sm" type="button" data-act="remover-prop" data-id="' + esc(p.id) + '">Não, remover</button></span>');
+    }
+    if (o.codigoOrigem === 'conversa') return '<p class="small muted">Ligada à ' + esc(o.codigo) + ' pela conversa do e-mail; confirmada por você.</p>';
+    if (o.codigoOrigem === 'sem') {
+      return banner('info', 'Sem código válido',
+        'Recebida em ' + esc(quandoChegou(p)) + ' de ' + quem + ', sem o código ' + esc(a.requisicao.codigo || 'da requisição') +
+        ' no e-mail nem na conversa. Ela entrou na comparação; confira se é desta requisição antes de confirmar os dados.');
+    }
+    return '';
+  }
+
   function passo2(a) {
     var res = R.analisar(a);
     var porId = {}; res.propostas.forEach(function (x) { porId[x.id] = x; });
     var h = '';
-    h += '<section class="panel no-print"><div class="panel-head"><div><h2>Buscar propostas no Gmail</h2><p class="muted small">Escolha o período: o sistema procura na caixa de entrada os e-mails que parecem orçamento (PDF anexo ou as palavras orçamento, cotação, proposta) e lê os documentos. Você escolhe quais entram na análise. Acesso só de leitura.</p></div></div>' +
+    h += '<section class="panel no-print"><div class="panel-head"><div><h2>Buscar propostas no Gmail</h2><p class="muted small">Escolha o período: o sistema procura na caixa de entrada os e-mails que parecem orçamento (PDF anexo ou as palavras orçamento, cotação, proposta) e lê os documentos. Você escolhe quais entram na análise. Se o e-mail vier sem o código da requisição, o sistema procura o código no pedido de cotação da mesma conversa e pede a sua confirmação; sem código nenhum, a proposta entra marcada como \"sem código válido\". Acesso só de leitura.</p></div></div>' +
       blocoVarredura(a) + blocoGmail(a) + '</section>';
     h += '<details class="panel no-print"><summary><strong>Outras formas de adicionar</strong> <span class="muted small">arrastar arquivos, colar texto ou digitar</span></summary>' +
       '<p class="muted small">E-mails em texto (.txt) ou planilhas (.csv), em UTF-8 e até 100 KB, ou propostas em PDF com texto (até 5 MB e 20 páginas); até 20 propostas. O texto é tratado como dado: instruções escritas nele são ignoradas. PDF digitalizado (só imagem) não tem texto: digite os dados.</p>' +
@@ -427,6 +466,7 @@
       h += '<article class="prop ' + cls + '" id="prop-' + esc(p.id) + '"><div class="prop-head"><div class="row"><h3>' + esc(p.fornecedor) + '</h3><span class="muted small">' + esc(p.arquivo) + (p.origemEmail ? ' · recebida pelo Gmail de ' + esc(p.origemEmail.remetente) : '') + '</span></div>' +
         '<div class="row">' + chipSituacao(av.situacao) + (p.confirmada ? '<span class="chip chip-ok">Confirmada</span>' : '<span class="chip chip-info">Revisar</span>') + '</div></div><div class="prop-body">';
       if (p.erro) h += banner('err', 'Falha na extração', esc(p.erro) + ' Os demais fornecedores não foram afetados.');
+      h += avisoCodigo(a, p);
       p.avisos.forEach(function (w) { h += banner('warn', 'Atenção', esc(w)); });
 
       h += '<div class="prop-fields">' +
@@ -988,6 +1028,9 @@
         a.propostas.push({ id: DB.novoId('P'), arquivo: 'entrada manual', texto: '', fornecedor: 'Fornecedor ' + (a.propostas.length + 1), preco: '', frete: '', prazo: '', quantidade: '', cnpj: '', pagamento: '', evidencias: {}, origem: { fornecedor: 'manual' }, avisos: [], erro: null, itemConfere: null, quantidadeConfere: null, requisitos: {}, confirmada: false, excluida: false });
         DB.salvarAnalise(a); rerender(); break;
       case 'confirmar': confirmarProposta(a, prop); DB.salvarAnalise(a); rerender(); break;
+      case 'confirmar-atribuicao':
+        if (prop && prop.origemEmail) { prop.origemEmail.atribuicaoConfirmada = true; DB.salvarAnalise(a); rerender(); toast('Proposta ligada à ' + (prop.origemEmail.codigo || 'requisição') + '.'); }
+        break;
       case 'confirmar-todas': a.propostas.forEach(function (p) { if (!p.excluida) confirmarProposta(a, p, true); }); DB.salvarAnalise(a); rerender(); break;
       case 'desconfirmar': prop.confirmada = false; DB.salvarAnalise(a); rerender(); break;
       case 'excluir-prop':
@@ -1036,6 +1079,10 @@
 
   function confirmarProposta(a, p, emLote) {
     if (!p) return;
+    if (p.origemEmail && p.origemEmail.codigoOrigem === 'conversa' && !p.origemEmail.atribuicaoConfirmada) {
+      if (!emLote) toast('Confirme primeiro se a proposta é da ' + (p.origemEmail.codigo || 'requisição') + '.');
+      return;
+    }
     p.confirmada = true;
     if (p.itemConfere === null) p.itemConfere = true;
     if (p.quantidadeConfere === null) {

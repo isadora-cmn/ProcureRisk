@@ -117,7 +117,7 @@ class Manipulador(SimpleHTTPRequestHandler):
                     fim = date.fromisoformat(q.get("fim", [""])[0])
                 except ValueError:
                     return self.responder_json(400, '{"erro": "Datas inválidas: use AAAA-MM-DD."}'.encode())
-                itens = g.varrer(inicio, fim, q.get("termo", [""])[0])
+                itens = g.varrer(inicio, fim, q.get("termo", [""])[0], codigo=q.get("codigo", [""])[0])
                 return self.responder_json(200, json.dumps({"propostas": g.como_dicts(itens)}, ensure_ascii=False).encode())
         except g.ErroGmail as e:
             return self.responder_json(200, json.dumps({"conectado": False, "erro": str(e)}, ensure_ascii=False).encode())

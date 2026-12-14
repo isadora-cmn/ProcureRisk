@@ -5,6 +5,16 @@ A plataforma lê o Gmail **só para leitura**, de dois jeitos, no passo **Propos
 1. **Varredura por período** (principal). Você escolhe as datas, e opcionalmente uma palavra-chave, e clica em **Varrer Gmail**. O sistema procura na caixa de entrada os e-mails que parecem orçamento: PDF anexo, ou as palavras orçamento, cotação, proposta, proforma. Ele lê os documentos e mostra uma lista com o que extraiu (fornecedor, preço, frete, prazo). Os que têm preço já vêm marcados; você confere e clica em **Importar selecionadas**. O que já foi importado aparece como "já importada".
 2. **Recebimento automático.** As respostas com o código da requisição no assunto, por exemplo `Re: Cotação REQ-001`, entram sozinhas: a cada minuto a plataforma confere se chegou algo novo.
 
+**E-mail sem o código da requisição.** Nem todo fornecedor mantém o código no assunto. Na varredura, cada e-mail recebe uma marca:
+
+| Marca | Quando | O que acontece |
+|---|---|---|
+| `REQ-304` (verde) | O código está no assunto ou no texto | Entra normalmente |
+| `REQ-304 pela conversa: confirmar` | O e-mail não tem o código, mas responde ao pedido de cotação que tinha o código: mesma conversa do Gmail, ou o cabeçalho `In-Reply-To`/`References` aponta para ele (mesmo que o fornecedor tenha trocado o assunto) | A proposta entra com o aviso **Confirme a requisição**. Ela só pode ser confirmada depois que você clicar em **Sim, é da REQ-304** (ou remover) |
+| `Sem código válido` | Nenhum código no e-mail nem na conversa | A proposta **entra na comparação**, com o aviso de quando chegou e de qual empresa é. Você confere se é desta requisição |
+
+Por isso vale mandar o pedido de cotação **com o código no assunto**: quando o fornecedor só clica em Responder, o código volta sozinho.
+
 **Alertas.** Depois de importar, a plataforma avisa quando:
 - a mesma empresa aparece duas vezes com os mesmos valores (**proposta repetida**), por exemplo um reenvio;
 - a mesma empresa mandou propostas com valores diferentes (**propostas diferentes da mesma empresa**), por exemplo um orçamento revisado. O alerta mostra as diferenças.
@@ -61,6 +71,7 @@ Pelo terminal, sem a plataforma:
 
 ```bash
 python -m cotacao.gmail varrer 2026-12-01 2026-12-13       # orçamentos no período
+python -m cotacao.gmail varrer 2026-12-01 2026-12-13 --codigo REQ-001   # e diz se cada um tem o código
 python -m cotacao.gmail listar REQ-001
 python -m cotacao.gmail baixar REQ-001 respostas/
 python -m cotacao exemplos/prd/requisicao.json respostas/
@@ -69,6 +80,7 @@ python -m cotacao exemplos/prd/requisicao.json respostas/
 ## Como funciona e limites
 
 - **Varredura:** `in:inbox after:<início> before:<fim + 1 dia> ({orçamento orcamento cotação cotacao proposta proforma} OR filename:pdf)`, até 50 mensagens e período de até 1 ano. Com palavra-chave, ela substitui esse filtro.
+- **Código pela conversa:** para cada e-mail sem o código, a plataforma lê só o **assunto** das outras mensagens da conversa (`threads.get`) e das mensagens citadas em `In-Reply-To`/`References` (`rfc822msgid:`). Não lê o texto delas.
 - **Automático:** `in:inbox subject:"REQ-001" newer_than:30d`, até 20 mensagens. Mensagens já lidas não são baixadas de novo.
 - **Verificação a cada minuto (polling):** notificação instantânea exigiria um endereço público na internet e o Google Cloud Pub/Sub, o que não faz sentido num servidor local.
 - **Segurança:** a rota `/api/gmail/` do `servidor.py` só responde a pedidos vindos do próprio computador (`localhost` / `127.0.0.1`), para que outros sites abertos no navegador não consigam ler os e-mails.

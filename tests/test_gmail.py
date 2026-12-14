@@ -74,8 +74,9 @@ class FakeGmail:
             return FakeExec(self.erro)
         return FakeExec({"messages": [{"id": i} for i in reversed(list(self.mensagens))]})
 
-    def get(self, userId, id, format):
-        self.baixados.append(id)
+    def get(self, userId, id, format, metadataHeaders=None):
+        if format == "full":
+            self.baixados.append(id)
         return FakeExec(self.mensagens[id])
 
 
@@ -135,7 +136,7 @@ def servidor(monkeypatch):
     spec.loader.exec_module(mod)
     falso = SimpleNamespace(ErroGmail=g.ErroGmail, credenciais=lambda: None, como_dicts=g.como_dicts,
                             buscar=lambda codigo, ja_vistas: g.buscar(codigo, svc=FakeGmail(), ja_vistas=ja_vistas),
-                            varrer=lambda inicio, fim, termo: g.varrer(inicio, fim, termo, svc=FakeGmail()))
+                            varrer=lambda inicio, fim, termo, codigo="": g.varrer(inicio, fim, termo, svc=FakeGmail(), codigo=codigo))
     monkeypatch.setattr(mod, "gmail", lambda: falso)
     srv = ThreadingHTTPServer(("127.0.0.1", 0), partial(mod.Manipulador, directory=str(RAIZ / "site")))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -168,3 +169,79 @@ def test_rota_varredura_por_periodo(servidor):
     assert pedir(servidor + "/api/gmail/varrer?inicio=ontem&fim=2026-12-13")[0] == 400
     st, d = pedir(servidor + "/api/gmail/varrer?inicio=2026-12-13&fim=2026-12-01")
     assert "anterior" in d["erro"]
+
+
+# ---------- proposta sem código: procura na conversa ----------
+
+class FakeConversa(FakeGmail):
+    """Caixa com o pedido de cotação enviado (com código) e respostas sem código."""
+
+    def __init__(self, mensagens, conversas, por_msgid):
+        super().__init__(mensagens)
+        self.conversas, self.por_msgid = conversas, por_msgid
+
+    def threads(self):
+        return SimpleNamespace(get=lambda userId, id, format, metadataHeaders: FakeExec(
+            {"messages": [self.mensagens[i] for i in self.conversas.get(id, [])]}))
+
+    def list(self, userId, q, maxResults):
+        if q.startswith("rfc822msgid:"):
+            mid = self.por_msgid.get(q.split(":", 1)[1])
+            return FakeExec({"messages": [{"id": mid}] if mid else []})
+        self.consultas.append(q)
+        return FakeExec({"messages": [{"id": i} for i in self.respostas]})
+
+
+def com(m, **cab):
+    m["threadId"] = cab.pop("conversa", m["id"])
+    m["payload"]["headers"] += [{"name": k.replace("_", "-"), "value": v} for k, v in cab.items()]
+    return m
+
+
+def caixa_com_pedido():
+    pedido = com(msg("18c3f0a1b2c3d401", "Pedido de cotação REQ-304 – cabo PP", [texto("Pedimos cotação.")],
+                     remetente="Compras <compras@empresa.example>"), conversa="t1")
+    mensagens = {
+        "18c3f0a1b2c3d401": pedido,
+        # 1) responde na mesma conversa, sem código no assunto nem no texto
+        "18c3f0a1b2c3d402": com(msg("18c3f0a1b2c3d402", "Re: Pedido de cotação – cabo", [texto("Cabo PP: R$ 6,90 o metro.")]), conversa="t1"),
+        # 2) trocou o assunto (conversa nova), mas responde ao pedido (In-Reply-To)
+        "18c3f0a1b2c3d403": com(msg("18c3f0a1b2c3d403", "Orçamento cabos", [texto("R$ 7,10 o metro.")]), conversa="t2",
+                                In_Reply_To="<pedido-304@empresa.example>"),
+        # 3) e-mail novo, sem ligação com o pedido
+        "18c3f0a1b2c3d404": com(msg("18c3f0a1b2c3d404", "Proposta comercial", [texto("R$ 6,50 o metro.")]), conversa="t3"),
+        # 4) código no assunto
+        "18c3f0a1b2c3d405": com(msg("18c3f0a1b2c3d405", "Re: REQ-304 cabo", [texto("R$ 6,80 o metro.")]), conversa="t4"),
+        # 5) código só no texto
+        "18c3f0a1b2c3d406": com(msg("18c3f0a1b2c3d406", "Cotação", [texto("Ref. REQ-304: R$ 6,70 o metro.")]), conversa="t5"),
+    }
+    svc = FakeConversa(mensagens, {"t1": ["18c3f0a1b2c3d401", "18c3f0a1b2c3d402"]}, {"pedido-304@empresa.example": "18c3f0a1b2c3d401"})
+    svc.respostas = ["18c3f0a1b2c3d406", "18c3f0a1b2c3d405", "18c3f0a1b2c3d404", "18c3f0a1b2c3d403", "18c3f0a1b2c3d402"]
+    return svc
+
+
+def test_sem_codigo_procura_o_pedido_na_conversa():
+    from datetime import date
+    itens = {i.id[-2:]: i for i in g.varrer(date(2026, 12, 1), date(2026, 12, 14), svc=caixa_com_pedido(), codigo="REQ-304")}
+    assert {k: (i.codigo, i.codigo_origem) for k, i in itens.items()} == {
+        "02": ("REQ-304", "conversa"),  # mesma conversa: comprador confirma
+        "03": ("REQ-304", "conversa"),  # assunto trocado, mas responde ao pedido
+        "04": (None, ""),               # sem código: entra como "sem código válido"
+        "05": ("REQ-304", "assunto"),
+        "06": ("REQ-304", "texto"),
+    }
+    assert itens["02"].conversa == "t1"
+
+
+def test_codigo_de_outra_requisicao_nao_vale():
+    from datetime import date
+    itens = g.varrer(date(2026, 12, 1), date(2026, 12, 14), svc=caixa_com_pedido(), codigo="REQ-3040")
+    assert all(i.codigo is None and i.codigo_origem == "" for i in itens)
+    with pytest.raises(g.ErroGmail):
+        g.varrer(date(2026, 12, 1), date(2026, 12, 14), svc=caixa_com_pedido(), codigo='REQ" OR x')
+
+
+def test_varredura_sem_codigo_nao_atribui():
+    from datetime import date
+    itens = g.varrer(date(2026, 12, 1), date(2026, 12, 14), svc=caixa_com_pedido())
+    assert all(i.codigo is None and i.codigo_origem == "" for i in itens)
