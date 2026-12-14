@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -32,6 +34,15 @@ ROTAS = {
 }
 CACHE: dict[str, tuple[float, bytes]] = {}
 CACHE_SEGUNDOS = 600
+_ID_GMAIL = re.compile(r"^[0-9a-f]{6,32}$")
+
+
+def gmail():
+    """Integração opcional (cotacao/gmail.py). Importada só quando a plataforma pede."""
+    if str(PASTA.parent) not in sys.path:
+        sys.path.insert(0, str(PASTA.parent))
+    from cotacao import gmail as g
+    return g
 
 
 def buscar(caminho: str, params: dict) -> bytes:
@@ -63,6 +74,8 @@ class Manipulador(SimpleHTTPRequestHandler):
         partes = urllib.parse.urlsplit(self.path)
         if partes.path == "/api/status":
             return self.responder_json(200, b'{"ok": true}')
+        if partes.path.startswith("/api/gmail/"):
+            return self.rota_gmail(partes)
         if partes.path in ROTAS:
             codigo = urllib.parse.parse_qs(partes.query).get("codigo", [""])[0]
             if not codigo.isdigit() or len(codigo) > 10:
@@ -75,6 +88,31 @@ class Manipulador(SimpleHTTPRequestHandler):
             except Exception:  # noqa: BLE001 - qualquer falha de rede vira 502 claro
                 return self.responder_json(502, '{"erro": "Não foi possível consultar a API pública agora."}'.encode())
         return super().do_GET()
+
+    def rota_gmail(self, partes) -> None:
+        # Só a própria plataforma, aberta neste computador, pode ler e-mails por aqui
+        # (bloqueia DNS rebinding e páginas de outros sites).
+        host = (self.headers.get("Host") or "").split(":")[0]
+        origem = self.headers.get("Origin") or self.headers.get("Referer") or ""
+        locais = ("localhost", "127.0.0.1")
+        if host not in locais or (origem and urllib.parse.urlsplit(origem).hostname not in locais):
+            return self.responder_json(403, '{"erro": "Acesso permitido só a partir deste computador."}'.encode())
+        try:
+            g = gmail()
+        except ImportError:
+            return self.responder_json(200, json.dumps({"conectado": False, "erro": "Integração com o Gmail não encontrada."}).encode())
+        q = urllib.parse.parse_qs(partes.query)
+        try:
+            if partes.path == "/api/gmail/status":
+                g.credenciais()
+                return self.responder_json(200, b'{"conectado": true}')
+            if partes.path == "/api/gmail/propostas":
+                vistas = {v for v in q.get("vistas", [""])[0].split(",") if _ID_GMAIL.match(v)}
+                itens = g.buscar(q.get("codigo", [""])[0], ja_vistas=vistas)
+                return self.responder_json(200, json.dumps({"propostas": g.como_dicts(itens)}, ensure_ascii=False).encode())
+        except g.ErroGmail as e:
+            return self.responder_json(200, json.dumps({"conectado": False, "erro": str(e)}, ensure_ascii=False).encode())
+        return self.responder_json(404, b'{"erro": "Rota desconhecida."}')
 
 
 def main() -> None:

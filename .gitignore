@@ -12,3 +12,8 @@ htmlcov/
 .DS_Store
 # relatórios gerados pela CLI podem ter dados comerciais (Tech Design §8)
 resultado*.json
+
+# credenciais do Google (devem ficar em ~/.procurerisk, nunca no projeto)
+credentials.json
+token.json
+client_secret*.json
