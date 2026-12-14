@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "riscos.schema.json",
+  "title": "Premissas de risco por fornecedor (RN04/RN05, RF09)",
+  "description": "Chave = id da proposta (nome do arquivo sem .txt) ou nome do fornecedor. p e L são informados pelo usuário com fonte; nunca inferidos pela IA (D05).",
+  "type": "object",
+  "properties": { "$schema": { "type": "string" } },
+  "additionalProperties": {
+    "type": "object",
+    "required": ["p", "L", "fonte"],
+    "properties": {
+      "p": {
+        "description": "Chance de descumprir o prazo prometido, de 0 a 1. Aceita \"0.30\", \"0,30\" ou \"30%\".",
+        "type": ["string", "number"]
+      },
+      "L": {
+        "description": "Perda adicional em reais se atrasar, >= 0. Aceita \"20000.00\" ou \"20.000,00\".",
+        "type": ["string", "number"]
+      },
+      "fonte": { "type": "string", "minLength": 1 },
+      "natureza": { "enum": ["Hipótese", "Histórico"], "default": "Hipótese" }
+    },
+    "additionalProperties": false
+  }
+}

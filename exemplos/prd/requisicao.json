@@ -1,0 +1,8 @@
+{
+  "$schema": "../../schemas/requisicao.schema.json",
+  "id": "REQ-001",
+  "item": "Sensor industrial",
+  "quantidade": 100,
+  "prazo_maximo_dias": 10,
+  "requisitos": []
+}

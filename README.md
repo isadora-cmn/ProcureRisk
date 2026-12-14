@@ -127,6 +127,44 @@ Sem Python, basta abrir `site/index.html` no navegador. Tudo funciona, exceto a 
 
 **Dica:** no Painel, clique em **"Abrir exemplo do PRD"** para ver o fluxo inteiro com o cenário dos sensores A, B e C.
 
+### CLI em Python (Tech Design)
+
+Usa as mesmas regras da plataforma, só com a biblioteca padrão (Python 3.10+):
+
+```bash
+# Cotação Certa (só custo direto)
+python -m cotacao exemplos/prd/requisicao.json exemplos/prd/emails
+
+# ProcureRisk (com premissas de risco) e relatório em JSON
+python -m cotacao exemplos/prd/requisicao.json exemplos/prd/emails --riscos exemplos/prd/riscos.json --saida resultado.json
+```
+
+A revisão dos dados extraídos é interativa no terminal. `--confirmar-tudo` faz o mesmo que o botão "Confirmar todas" da plataforma. `--json` imprime o relatório em JSON, e `--log INFO` mostra logs operacionais sem conteúdo comercial. Os formatos de entrada estão em [`schemas/`](schemas/).
+
+```bash
+python -m pip install -r requirements.txt   # só o pytest
+python -m pytest                            # 97 testes: CA01–CA21, CLI, injeção, logs, IA com dublês
+```
+
+### IA e agentes (P1–P7)
+
+Detalhes e justificativas em [`docs/propostas-ia.md`](docs/propostas-ia.md). Em todos, a IA só extrai ou redige; a recomendação continua vindo só das regras, e todo texto da IA passa por um verificador que descarta números ou nomes que não estejam no relatório.
+
+```bash
+python -m pip install -e ".[ia,mcp]"        # opcionais: anthropic e mcp
+ant auth login                              # ou defina ANTHROPIC_API_KEY
+
+python -m cotacao.avaliar exemplos/corpus [--extrator ia]      # P1: exatidão, valores inventados, injeções
+python -m cotacao ... --extrator ia                            # P2: extração com Claude (evidência conferida)
+python -m cotacao.pendencias resultado.json [--ia]             # P3: rascunhos de esclarecimento (nunca enviados)
+python -m cotacao.mcp_server                                   # P4: servidor MCP (stdio)
+python -m cotacao.resumo resultado.json [--ia]                 # P5: resumo para o aprovador, auditado
+python -m cotacao.negociacao resultado.json --catmat 464619    # P6: argumentos de negociação
+python -m cotacao.sinais 33.000.167/0001-01                    # P7: fatos públicos (CEIS/CNEP pedem TRANSPARENCIA_API_KEY)
+```
+
+Para usar as ferramentas no Claude Code: `claude mcp add procurerisk -- python -m cotacao.mcp_server` (na pasta do projeto, com o `.venv` ativo).
+
 ---
 
 ## 🧮 Regras de negócio (v2.0)
@@ -201,9 +239,14 @@ Contexto, alternativas e consequências de cada uma estão na aba **Decisões** 
 
 ```text
 ProcureRisk/
+├── cotacao/                    # CLI em Python: mesmas regras de regras.js (python -m cotacao)
+├── tests/                      # pytest: CA01–CA21, CLI, extração, logs
+├── exemplos/                   # PRD, pendências e corpus/ (30 e-mails + gabarito para o P1)
+├── schemas/                    # JSON Schema da requisição e das premissas de risco
 ├── docs/
 │   ├── prd.md                  # requisitos, regras e critérios de aceite
 │   ├── design.md               # Tech Design
+│   ├── propostas-ia.md         # propostas de IA e agentes (P1–P7)
 │   ├── img/                    # imagens deste README
 │   └── prototipo/
 │       ├── exemplos.md         # cenários de uso fictícios
@@ -230,8 +273,9 @@ ProcureRisk/
 | Protótipo clicável desktop | ✅ Aula 04 |
 | Site institucional | ✅ |
 | Plataforma web com dados públicos | ✅ |
-| Testes de aceite | ✅ 22/22 no navegador |
-| CLI em Python (Tech Design) | ⏳ pendente (ver D07) |
+| Testes de aceite | ✅ 22/22 no navegador · 97 no pytest |
+| CLI em Python (Tech Design) | ✅ `python -m cotacao` |
+| IA e agentes (P1–P7) | ✅ implementados na CLI · 🧪 extração com IA ainda sem medição real (P1) |
 
 Os exemplos usam **dados fictícios**. Só as consultas de CNPJ e de preços públicos trazem dados reais.
 

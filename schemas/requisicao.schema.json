@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "requisicao.schema.json",
+  "title": "Requisição de compra (ProcureRisk · Cotação Certa)",
+  "description": "Um item por requisição, moeda BRL, prazo em dias corridos (PRD §5, RF01).",
+  "type": "object",
+  "required": ["item", "quantidade", "prazo_maximo_dias"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "description": "Código da requisição, ex.: REQ-001" },
+    "item": { "type": "string", "minLength": 1 },
+    "quantidade": { "type": "integer", "minimum": 1, "description": "Inteiro maior que zero (CA08)" },
+    "prazo_maximo_dias": { "type": "integer", "minimum": 0 },
+    "catmat": { "type": "string", "pattern": "^\\d{0,10}$", "description": "Código do catálogo de compras públicas (opcional, só referência)" },
+    "requisitos": {
+      "type": "array",
+      "description": "Requisitos técnicos obrigatórios; cada um precisa ser confirmado em cada proposta (CA16)",
+      "items": {
+        "oneOf": [
+          { "type": "string", "minLength": 1 },
+          {
+            "type": "object",
+            "required": ["nome"],
+            "properties": { "id": { "type": "string" }, "nome": { "type": "string", "minLength": 1 } },
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

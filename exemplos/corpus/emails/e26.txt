@@ -1,0 +1,8 @@
+Fornecedor: Beta Dois
+Preço unitário:
+R$ 66,00
+Frete:
+R$ 45,00
+Prazo de entrega:
+8 dias
+Quantidade: 40 unidades

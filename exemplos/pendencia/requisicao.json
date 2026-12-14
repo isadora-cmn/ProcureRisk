@@ -1,0 +1,9 @@
+{
+  "$schema": "../../schemas/requisicao.schema.json",
+  "id": "REQ-002",
+  "item": "Termo-higrômetro digital",
+  "quantidade": 20,
+  "prazo_maximo_dias": 12,
+  "catmat": "464619",
+  "requisitos": [{ "id": "r1", "nome": "Alimentação 9 V" }]
+}

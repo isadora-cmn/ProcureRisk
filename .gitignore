@@ -10,3 +10,5 @@ __pycache__/
 .coverage
 htmlcov/
 .DS_Store
+# relatórios gerados pela CLI podem ter dados comerciais (Tech Design §8)
+resultado*.json

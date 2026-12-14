@@ -1,0 +1,6 @@
+Fornecedor: Épsilon Dois
+Quantidade: 70 unidades
+Preço: R$ 18,50 cada
+Frete: R$ 105,00
+Total da proposta: R$ 1.400,00
+Entrega em 6 dias

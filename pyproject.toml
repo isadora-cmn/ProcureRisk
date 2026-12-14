@@ -1,0 +1,22 @@
+[project]
+name = "procurerisk-cotacao"
+version = "0.1.0"
+description = "ProcureRisk · Cotação Certa: comparação de propostas com regras determinísticas (CLI do Tech Design v2.0)"
+requires-python = ">=3.10"
+dependencies = []  # o núcleo usa só a biblioteca padrão
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+ia = ["anthropic>=2.20"]   # P2, P3, P5, P6 com --ia (extração e textos auditados)
+mcp = ["mcp>=2"]           # P4: python -m cotacao.mcp_server
+
+[project.scripts]
+cotacao = "cotacao.cli:main"
+
+[tool.setuptools]
+packages = ["cotacao"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"

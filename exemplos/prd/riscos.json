@@ -1,0 +1,5 @@
+{
+  "$schema": "../../schemas/riscos.schema.json",
+  "A": { "p": "0.30", "L": "20000.00", "fonte": "Hipótese de demonstração", "natureza": "Hipótese" },
+  "B": { "p": "0.05", "L": "20000.00", "fonte": "Hipótese de demonstração", "natureza": "Hipótese" }
+}

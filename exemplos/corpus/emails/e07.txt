@@ -1,0 +1,7 @@
+Fornecedor: Eta Componentes
+
+Item | Qtd | Valor unit. | Total
+Relé 24 V | 200 | R$ 12,40 | R$ 2.480,00
+
+Frete: R$ 60,00
+Prazo: 9 dias

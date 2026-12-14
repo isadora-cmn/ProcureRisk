@@ -1,0 +1,3 @@
+# O núcleo (cotacao/) e o servidor (site/servidor.py) usam só a biblioteca padrão do Python 3.10+.
+# Isto é só para rodar os testes:
+pytest>=8
