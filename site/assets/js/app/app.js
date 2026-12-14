@@ -227,10 +227,10 @@
     var res = R.analisar(a);
     var porId = {}; res.propostas.forEach(function (x) { porId[x.id] = x; });
     var h = '';
-    h += '<section class="panel no-print"><div class="panel-head"><div><h2>Adicionar propostas</h2><p class="muted small">E-mails em texto (.txt, UTF-8, até 100 KB cada, até 20 propostas). O texto é tratado como dado: instruções escritas nele são ignoradas.</p></div>' +
+    h += '<section class="panel no-print"><div class="panel-head"><div><h2>Adicionar propostas</h2><p class="muted small">E-mails em texto (.txt, UTF-8, até 100 KB) ou propostas em PDF com texto (até 5 MB e 20 páginas); até 20 propostas. O texto é tratado como dado: instruções escritas nele são ignoradas. PDF digitalizado (só imagem) não tem texto: digite os dados.</p></div>' +
       '<div class="row"><button class="btn btn-line btn-sm" type="button" data-act="manual">Digitar manualmente</button></div></div>' +
-      '<div class="grid-2"><div class="drop" id="drop"><img src="assets/img/icone-ia.png" alt=""><strong>Arraste os arquivos .txt aqui</strong><span class="muted small">ou</span>' +
-      '<label class="btn btn-grad btn-sm" for="arquivos" style="cursor:pointer">Escolher arquivos</label><input class="sr-only" type="file" id="arquivos" accept=".txt,text/plain" multiple></div>' +
+      '<div class="grid-2"><div class="drop" id="drop"><img src="assets/img/icone-ia.png" alt=""><strong>Arraste os arquivos .txt ou .pdf aqui</strong><span class="muted small">ou</span>' +
+      '<label class="btn btn-grad btn-sm" for="arquivos" style="cursor:pointer">Escolher arquivos</label><input class="sr-only" type="file" id="arquivos" accept=".txt,.pdf,text/plain,application/pdf" multiple></div>' +
       '<div class="field"><label for="colar">Ou cole o texto de um e-mail</label><textarea class="textarea" id="colar" placeholder="Fornecedor X: 100 unidades, R$ 99,00 cada, frete R$ 100,00, entrega em 8 dias."></textarea>' +
       '<div class="row"><button class="btn btn-line btn-sm" type="button" data-act="colar">Extrair dados do texto</button></div></div></div></section>';
 
@@ -671,7 +671,7 @@
     topo('Ajuda', 'Como usar e o que está implementado');
     var h = '<section class="panel"><h2>Como usar</h2><ol style="line-height:1.9;margin:12px 0 0;padding-left:20px">' +
       '<li><strong>Requisição:</strong> item, quantidade, prazo máximo e, se quiser, requisitos técnicos e o código CATMAT.</li>' +
-      '<li><strong>Propostas:</strong> envie os e-mails (.txt) ou cole o texto. Os campos extraídos aparecem com o trecho de origem; revise, corrija e confirme cada proposta.</li>' +
+      '<li><strong>Propostas:</strong> envie os e-mails (.txt), as propostas em PDF ou cole o texto. Os campos extraídos aparecem com o trecho de origem; revise, corrija e confirme cada proposta.</li>' +
       '<li><strong>Comparação:</strong> custo direto, eliminações por prazo ou requisito, pendências e ranking-base.</li>' +
       '<li><strong>Risco:</strong> informe p, L e a fonte para cada válida e compare os dois rankings lado a lado.</li>' +
       '<li><strong>Relatório:</strong> relatório completo ou resumo para o aprovador, exportação em JSON, impressão e registro da decisão.</li></ol></section>';
@@ -737,8 +737,15 @@
     if (a.propostas.length + lista.length > 20) { toast('Limite de 20 propostas por análise.'); return; }
     lista.forEach(function (file) {
       var fim = function () { if (--pendentes === 0) { DB.salvarAnalise(a); rerender(); if (erros.length) toast(erros.join(' ')); else toast(lista.length + ' arquivo(s) lido(s).'); } };
-      if (!/\.txt$/i.test(file.name) && file.type !== 'text/plain') { erros.push(file.name + ': use arquivos .txt.'); return fim(); }
+      var ehPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
+      if (!ehPdf && !/\.txt$/i.test(file.name) && file.type !== 'text/plain') { erros.push(file.name + ': use arquivos .txt ou .pdf.'); return fim(); }
       if (file.size === 0) { erros.push(file.name + ': arquivo vazio.'); return fim(); }
+      if (ehPdf) {
+        if (!window.PRPdf) { erros.push(file.name + ': leitor de PDF indisponível.'); return fim(); }
+        window.PRPdf.extrairTexto(file).then(function (texto) { adicionarProposta(a, texto, file.name); fim(); },
+          function (e) { erros.push(file.name + ': ' + e.message); fim(); });
+        return;
+      }
       if (file.size > X.LIMITE_BYTES) { erros.push(file.name + ': maior que 100 KB.'); return fim(); }
       var rd = new FileReader();
       rd.onload = function () { adicionarProposta(a, String(rd.result), file.name); fim(); };

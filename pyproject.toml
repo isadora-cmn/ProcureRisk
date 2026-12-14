@@ -7,6 +7,7 @@ dependencies = []  # o núcleo usa só a biblioteca padrão
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+pdf = ["pypdf>=5"]         # propostas em PDF com texto
 ia = ["anthropic>=2.20"]   # P2, P3, P5, P6 com --ia (extração e textos auditados)
 mcp = ["mcp>=2"]           # P4: python -m cotacao.mcp_server
 

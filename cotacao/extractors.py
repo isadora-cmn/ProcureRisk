@@ -105,7 +105,9 @@ class ExtratorLocal:
             else:
                 c["prazo"] = Campo(pz[0].group(1), pz[1])
 
-        q = _achar(t, r"(\d{1,6})\s*(?:unidades|unid\.?|un\.|pe[çc]as|itens|p[çc]s|[a-zà-ú]{3,}(?:es|s))\b")
+        # "15 dias", "30 meses" etc. não são quantidade; "000" de "1.000" também não
+        q = _achar(t, r"(?<![\d.,])(\d{1,6})\s*(?!(?:dias|horas|meses|anos|semanas|reais|parcelas|vezes)\b)"
+                      r"(?:unidades|unid\.?|un\.|pe[çc]as|itens|p[çc]s|[a-zà-ú]{3,}(?:es|s))\b")
         if q:
             c["quantidade"] = Campo(q[0].group(1), q[1])
 

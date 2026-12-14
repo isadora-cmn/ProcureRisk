@@ -76,7 +76,8 @@
     }
 
     // Quantidade
-    var q = achar(t, /(\d{1,6})\s*(?:unidades|unid\.?|un\.|pe[çc]as|itens|p[çc]s|[a-zà-ú]{3,}(?:es|s))\b/i);
+    // "15 dias", "30 meses" etc. não são quantidade; "000" de "1.000" também não
+    var q = achar(t, /(?<![\d.,])(\d{1,6})\s*(?!(?:dias|horas|meses|anos|semanas|reais|parcelas|vezes)\b)(?:unidades|unid\.?|un\.|pe[çc]as|itens|p[çc]s|[a-zà-ú]{3,}(?:es|s))\b/i);
     if (q) campos.quantidade = { valor: q.m[1], evidencia: q.evidencia };
 
     // CNPJ

@@ -1,0 +1,53 @@
+%PDF-1.4
+%âãÏÓ
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 795 >>
+stream
+BT
+/F2 18 Tf 1 0 0 1 60 790 Tm (Fornecedor B) Tj
+/F1 10 Tf 1 0 0 1 60 760 Tm (Instrumentação Industrial Ltda.) Tj
+/F1 10 Tf 1 0 0 1 60 738 Tm (Orçamento nº 2026-118 · válido por 15 dias) Tj
+/F1 10 Tf 1 0 0 1 60 716 Tm () Tj
+/F2 12 Tf 1 0 0 1 60 694 Tm (Cliente: requisição REQ-001) Tj
+/F1 11 Tf 1 0 0 1 60 670 Tm (Item: Sensor industrial) Tj
+/F1 11 Tf 1 0 0 1 60 647 Tm (Quantidade: 100 sensores) Tj
+/F1 11 Tf 1 0 0 1 60 624 Tm (Preço unitário: R$ 119,00 cada) Tj
+/F1 11 Tf 1 0 0 1 60 601 Tm (Frete: R$ 100,00) Tj
+/F1 11 Tf 1 0 0 1 60 578 Tm (Prazo de entrega: 5 dias) Tj
+/F1 11 Tf 1 0 0 1 60 555 Tm (Pagamento: boleto 30 dias) Tj
+/F1 11 Tf 1 0 0 1 60 532 Tm () Tj
+/F1 10 Tf 1 0 0 1 60 509 Tm (Documento fictício gerado para testes do ProcureRisk.) Tj
+ET
+0.2 0.4 0.8 RG 2 w 60 770 m 535 770 l S
+
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000257 00000 n 
+0000001103 00000 n 
+0000001200 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1302
+%%EOF

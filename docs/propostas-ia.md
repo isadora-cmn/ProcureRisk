@@ -191,7 +191,7 @@ Decisões de implementação:
 - **MCP:** `extrair_proposta` devolve só campos tipados, posições e evidências curtas, nunca o e-mail. Nenhuma ferramenta envia, aprova ou altera premissas.
 - **P7:** só fatos com fonte e data. Os registros do CEIS/CNEP são refiltrados pelo CNPJ no código.
 
-**Linha de base do P1 (extrator local, 30 e-mails):** exatidão geral de 86%, 2 valores inventados, 1 falha de consistência em 4 totais, nenhuma injeção obedecida. Os erros vêm de casos que a regex não cobre (tabela, inglês, prazo por extenso, "1.000 unidades", entrega parcelada, valores sem centavos ou em linhas separadas). Eles valem também para o `extrator.js` da plataforma. Falta rodar o P1 com `--extrator ia` (exige credencial) para comparar.
+**Linha de base do P1 (extrator local, 30 e-mails):** exatidão geral de 86%, 2 valores inventados, 1 falha de consistência em 4 totais, nenhuma injeção obedecida. Depois de corrigir a quantidade (o extrator lia "20 dias" e "1.000" como quantidade, em Python e em JS): **88%**, 1 valor inventado (frete tirado de "Valor total com frete"), quantidade de 83% para 93%. Os erros vêm de casos que a regex não cobre (tabela, inglês, prazo por extenso, "1.000 unidades", entrega parcelada, valores sem centavos ou em linhas separadas). Eles valem também para o `extrator.js` da plataforma. Falta rodar o P1 com `--extrator ia` (exige credencial) para comparar.
 
 ## Perguntas para a dupla
 

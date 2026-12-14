@@ -9,7 +9,8 @@ Tudo em HTML, CSS e JavaScript puros. Não há dependências nem etapa de build.
 | `app.html` | **Plataforma** com as abas Painel, Nova análise, Fornecedores, Preços de referência, Decisões e Ajuda |
 | `testes.html` | Testes de aceite CA01–CA21 rodando no navegador, com as regras reais da plataforma |
 | `servidor.py` | Servidor local que entrega o site e faz a ponte com a API pública do Compras.gov.br |
-| `assets/js/app/` | `regras.js` (motor de regras), `extrator.js` (leitura dos e-mails), `dados.js` (armazenamento local e decisões), `fontes.js` (dados públicos), `app.js` (telas) |
+| `assets/js/app/` | `regras.js` (motor de regras), `extrator.js` (leitura dos e-mails), `dados.js` (armazenamento local e decisões), `fontes.js` (dados públicos), `pdf.js` (texto de propostas em PDF), `app.js` (telas) |
+| `assets/js/vendor/pdfjs/` | [pdf.js](https://mozilla.github.io/pdf.js/) 3.11.174 (Mozilla, licença Apache 2.0), carregado só quando chega um PDF. Funciona sem internet |
 
 ## Como abrir
 
@@ -26,7 +27,7 @@ python servidor.py
 ## Plataforma (`app.html`)
 
 1. **Requisição:** informe item, quantidade, prazo máximo, código CATMAT (opcional) e requisitos técnicos.
-2. **Propostas:** envie os e-mails em `.txt` (pode arrastar), cole o texto ou digite os dados. Cada campo extraído aparece com o trecho de origem e precisa ser confirmado. Um frete ausente nunca vira zero, e instruções escritas dentro do e-mail são ignoradas.
+2. **Propostas:** envie os e-mails em `.txt` ou as propostas em `.pdf` (pode arrastar), cole o texto ou digite os dados. Do PDF só o texto é lido; PDF digitalizado (só imagem) pede digitação manual. Cada campo extraído aparece com o trecho de origem e precisa ser confirmado. Um frete ausente nunca vira zero, e instruções escritas dentro do e-mail são ignoradas.
 3. **Comparação:** situação de cada proposta (válida, pendente, eliminada ou excluída), ranking pelo custo direto D = P × Q + F e comparação com a mediana dos preços públicos.
 4. **Risco:** informe p (chance de atraso), L (perda se atrasar) e a fonte. A tela mostra o ranking por custo direto e o ranking por custo esperado E = D + p × L lado a lado (Alternativa A) e permite testar L = 0.
 5. **Relatório:** versão completa ou resumo para o aprovador (Alternativa B), exportação em JSON, impressão em PDF e registro da decisão de compra (justificativa obrigatória quando ela diverge da recomendação).

@@ -41,7 +41,7 @@ Projeto da disciplina **Especificar e Construir com IA**. O módulo *Cotação C
 <table>
 <tr>
 <td width="72" align="center"><img src="site/assets/img/icone-ia.png" width="56" alt=""></td>
-<td><b>Leitura das propostas</b><br>Envie os e-mails em <code>.txt</code>, cole o texto ou digite os dados. Cada campo aparece com o trecho de origem e só conta depois de confirmado. Um frete ausente nunca vira zero, e instruções escondidas no e-mail são ignoradas.</td>
+<td><b>Leitura das propostas</b><br>Envie os e-mails em <code>.txt</code> ou as propostas em <code>.pdf</code>, cole o texto ou digite os dados. Cada campo aparece com o trecho de origem e só conta depois de confirmado. Um frete ausente nunca vira zero, e instruções escondidas no e-mail são ignoradas.</td>
 </tr>
 <tr>
 <td align="center"><img src="site/assets/img/icone-proposito.png" width="56" alt=""></td>
@@ -137,13 +137,19 @@ python -m cotacao exemplos/prd/requisicao.json exemplos/prd/emails
 
 # ProcureRisk (com premissas de risco) e relatório em JSON
 python -m cotacao exemplos/prd/requisicao.json exemplos/prd/emails --riscos exemplos/prd/riscos.json --saida resultado.json
+
+# Propostas em PDF misturadas com e-mails (precisa do extra pdf: pip install -e ".[pdf]")
+python -m cotacao exemplos/pdf/requisicao.json exemplos/pdf/emails --riscos exemplos/pdf/riscos.json
 ```
+
+PDF com texto é lido e passa pela mesma revisão dos e-mails. PDF digitalizado (só imagem) não tem texto: a proposta fica com aviso para digitar os dados.
 
 A revisão dos dados extraídos é interativa no terminal. `--confirmar-tudo` faz o mesmo que o botão "Confirmar todas" da plataforma. `--json` imprime o relatório em JSON, e `--log INFO` mostra logs operacionais sem conteúdo comercial. Os formatos de entrada estão em [`schemas/`](schemas/).
 
 ```bash
 python -m pip install -r requirements.txt   # só o pytest
-python -m pytest                            # 97 testes: CA01–CA21, CLI, injeção, logs, IA com dublês
+python -m pip install pypdf                  # para os testes de PDF
+python -m pytest                            # 103 testes: CA01–CA21, CLI, PDF, injeção, logs, IA com dublês
 ```
 
 ### IA e agentes (P1–P7)
@@ -241,7 +247,7 @@ Contexto, alternativas e consequências de cada uma estão na aba **Decisões** 
 ProcureRisk/
 ├── cotacao/                    # CLI em Python: mesmas regras de regras.js (python -m cotacao)
 ├── tests/                      # pytest: CA01–CA21, CLI, extração, logs
-├── exemplos/                   # PRD, pendências e corpus/ (30 e-mails + gabarito para o P1)
+├── exemplos/                   # PRD, pendências, pdf/ (orçamento em PDF) e corpus/ (30 e-mails + gabarito do P1)
 ├── schemas/                    # JSON Schema da requisição e das premissas de risco
 ├── docs/
 │   ├── prd.md                  # requisitos, regras e critérios de aceite
@@ -262,7 +268,8 @@ ProcureRisk/
         ├── img/                # logo, ícones e artes da marca
         └── js/
             ├── main.js         # site: cubo, onda, simulador
-            └── app/            # regras.js · extrator.js · dados.js · fontes.js · app.js
+            ├── app/            # regras.js · extrator.js · dados.js · fontes.js · pdf.js · app.js
+            └── vendor/pdfjs/   # pdf.js 3.11.174 (Mozilla, Apache 2.0) para ler PDF no navegador
 ```
 
 ## 📌 Estado
@@ -273,7 +280,7 @@ ProcureRisk/
 | Protótipo clicável desktop | ✅ Aula 04 |
 | Site institucional | ✅ |
 | Plataforma web com dados públicos | ✅ |
-| Testes de aceite | ✅ 22/22 no navegador · 97 no pytest |
+| Testes de aceite | ✅ 22/22 no navegador · 103 no pytest |
 | CLI em Python (Tech Design) | ✅ `python -m cotacao` |
 | IA e agentes (P1–P7) | ✅ implementados na CLI · 🧪 extração com IA ainda sem medição real (P1) |
 
