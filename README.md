@@ -142,7 +142,7 @@ python -m cotacao exemplos/prd/requisicao.json exemplos/prd/emails --riscos exem
 python -m cotacao exemplos/pdf/requisicao.json exemplos/pdf/emails --riscos exemplos/pdf/riscos.json
 ```
 
-**Gmail:** a plataforma pode receber as respostas dos fornecedores direto da caixa de entrada (somente leitura, verificação a cada minuto). Configuração em [`docs/gmail.md`](docs/gmail.md).
+**Gmail:** a plataforma varre a caixa de entrada no período escolhido, lê os orçamentos (texto e PDF) e você escolhe quais importar. Também pode receber sozinha as respostas com o código da requisição no assunto. Avisa quando a mesma empresa manda propostas repetidas ou com valores diferentes. Acesso somente leitura. Configuração em [`docs/gmail.md`](docs/gmail.md).
 
 PDF com texto é lido e passa pela mesma revisão dos e-mails. PDF digitalizado (só imagem) não tem texto: a proposta fica com aviso para digitar os dados.
 
@@ -151,7 +151,7 @@ A revisão dos dados extraídos é interativa no terminal. `--confirmar-tudo` fa
 ```bash
 python -m pip install -r requirements.txt   # só o pytest
 python -m pip install pypdf                  # para os testes de PDF
-python -m pytest                            # 112 testes: CA01–CA21, CLI, PDF, Gmail, injeção, logs, IA com dublês
+python -m pytest                            # 123 testes: CA01–CA21, CLI, PDF, Gmail, alertas, injeção, logs, IA com dublês
 ```
 
 ### IA e agentes (P1–P7)
@@ -282,7 +282,7 @@ ProcureRisk/
 | Protótipo clicável desktop | ✅ Aula 04 |
 | Site institucional | ✅ |
 | Plataforma web com dados públicos | ✅ |
-| Testes de aceite | ✅ 22/22 no navegador · 112 no pytest |
+| Testes de aceite | ✅ 22/22 no navegador · 123 no pytest |
 | CLI em Python (Tech Design) | ✅ `python -m cotacao` |
 | IA e agentes (P1–P7) | ✅ implementados na CLI · 🧪 extração com IA ainda sem medição real (P1) |
 
