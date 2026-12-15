@@ -220,7 +220,7 @@ E-mails de propostas que o projeto usa nos testes e nas demonstrações: fictíc
 |---|---|:---:|---|---|
 | `id` | `bigint` | sim | Número gerado pelo banco | `1` |
 | `codigo` | `text` | sim | Identificador do e-mail no projeto | `201-01-alfa` |
-| `requisicao_codigo` | `text` | não | Código da requisição. Liga com `requisicoes.codigo`. O corpus e as propostas públicas não têm requisição | `REQ-201` |
+| `requisicao_codigo` | `text` | não | Código da requisição. Liga com `requisicoes.codigo`. `NULL` no corpus, que não tem requisição. As propostas públicas usam `REQ-PUB`, que não existe em `requisicoes` | `REQ-201` |
 | `fornecedor` | `text` | sim | Nome do fornecedor. Não pode ser vazio | `Fornecedor Alfa` |
 | `remetente` | `text` | não | Endereço de resposta informado no exemplo, quando há | |
 | `assunto` | `text` | não | Assunto do e-mail | `Cotação REQ-201` |
@@ -231,7 +231,7 @@ E-mails de propostas que o projeto usa nos testes e nas demonstrações: fictíc
 | `fonte` | `text` | não | Nome do documento de origem, nos públicos | |
 | `fonte_url` | `text` | não | Onde o órgão publicou. Obrigatória quando `natureza = 'publico'` | |
 | `tema` | `text` | não | Assunto ou dificuldade que o e-mail testa | |
-| `arquivo_origem` | `text` | sim | Arquivo do repositório de onde o e-mail foi carregado | `exemplos/estudo-de-caso/REQ-201/emails/201-01-alfa.txt` |
+| `arquivo_origem` | `text` | sim | Arquivo do repositório de onde o e-mail foi carregado | `exemplos/estudo-de-caso/manifesto.json` |
 | `carregado_em` | `timestamptz` | sim | Quando o robô gravou (padrão: agora) | `2026-12-15 17:20:00-03` |
 
 ### migracoes_aplicadas
