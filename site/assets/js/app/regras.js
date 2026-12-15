@@ -161,19 +161,6 @@
     return D + dividirHalfUp(pMicro * Lcent, ESCALA_P);
   }
 
-  /* Fronteira de decisão: impacto L (centavos) em que E_a = E_b, ou seja
-     Da + pa·L = Db + pb·L  =>  L = (Db − Da) / (pa − pb). null quando as retas
-     são paralelas (pa = pb) ou o cruzamento cai em L negativo. HALF_UP. */
-  function pontoEquilibrio(Da, pa, Db, pb) {
-    if (Da === null || Db === null || pa === null || pb === null) return null;
-    var num = (BigInt(Db) - BigInt(Da)) * ESCALA_P, den = BigInt(pa) - BigInt(pb);
-    if (den === 0n) return null;
-    if (num === 0n) return 0n;
-    if ((num < 0n) !== (den < 0n)) return null;
-    if (num < 0n) { num = -num; den = -den; }
-    return dividirHalfUp(num, den);
-  }
-
   /* ---------- RN07: alçada ---------- */
 
   function alcada(Dcent) {
@@ -254,7 +241,6 @@
     avaliarProposta: avaliarProposta,
     avaliarRisco: avaliarRisco,
     custoEsperado: custoEsperado,
-    pontoEquilibrio: pontoEquilibrio,
     alcada: alcada,
     analisar: analisar
   };

@@ -136,13 +136,7 @@
     var a = DB.novaAnalise();
     a.requisicao = JSON.parse(JSON.stringify(ex.requisicao));
     a.requisicao.requisitos = (a.requisicao.requisitos || []).map(function (r) { return Object.assign({}, r); });
-    ex.emails.forEach(function (e) {
-      var p = adicionarProposta(a, e.texto, e.arquivo);
-      /* Metadados fictícios (domínios .example): só para a demonstração do Nexus. */
-      if (e.email) p.origemEmail = { remetente: e.email.de, assunto: e.email.assunto, data: new Date(Date.now() - e.email.horas * 36e5).toISOString(), demo: true };
-      if (e.substituida) { p.excluida = true; p.motivoExclusao = 'Substituída pela revisão de preço enviada depois (exemplo de demonstração).'; }
-      if (e.complementar) { p.excluida = true; p.motivoExclusao = 'Documento complementar: sem proposta de preço, não entra no cálculo.'; }
-    });
+    ex.emails.forEach(function (e) { adicionarProposta(a, e.texto, e.arquivo); });
     a.propostas.forEach(function (p) {
       var rk = ex.riscos[p.fornecedor];
       if (rk) a.riscos[p.id] = Object.assign({}, rk);
@@ -468,7 +462,7 @@
     a.propostas.forEach(function (p) {
       var av = porId[p.id] || {};
       var cls = av.situacao === 'valida' ? 'ok' : av.situacao === 'pendente' ? 'pend' : av.situacao === 'eliminada' ? 'elim' : '';
-      h += '<article class="prop ' + cls + '" id="prop-' + esc(p.id) + '"><div class="prop-head"><div class="row"><h3>' + esc(p.fornecedor) + '</h3><span class="muted small">' + esc(p.arquivo) + (p.origemEmail ? (p.origemEmail.demo ? ' · e-mail fictício de demonstração de ' : ' · recebida pelo Gmail de ') + esc(p.origemEmail.remetente) : '') + '</span></div>' +
+      h += '<article class="prop ' + cls + '" id="prop-' + esc(p.id) + '"><div class="prop-head"><div class="row"><h3>' + esc(p.fornecedor) + '</h3><span class="muted small">' + esc(p.arquivo) + (p.origemEmail ? ' · recebida pelo Gmail de ' + esc(p.origemEmail.remetente) : '') + '</span></div>' +
         '<div class="row">' + (window.PRAgente ? PRAgente.selo(p) : '') + chipSituacao(av.situacao) + (p.confirmada ? '<span class="chip chip-ok">Confirmada</span>' : '<span class="chip chip-info">Revisar</span>') + '</div></div><div class="prop-body">';
       if (p.erro) h += banner('err', 'Falha na extração', esc(p.erro) + ' Os demais fornecedores não foram afetados.');
       if (window.PRAgente) h += PRAgente.quadro(p);
