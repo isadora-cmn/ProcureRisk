@@ -5,13 +5,16 @@ Duas fontes, as mesmas que a plataforma já usa (D08: referência, nunca regra):
 - BrasilAPI: dados cadastrais públicos do CNPJ dos fornecedores dessas compras.
 
 Privacidade (LGPD): só ficam dados de empresas. Fornecedor pessoa física é gravado sem
-nome e sem documento; sócios, e-mails e telefones da BrasilAPI nunca são gravados; os
-dígitos de CPF que costumam aparecer no fim do nome de um MEI são removidos.
+nome e sem documento; sócios e telefones da BrasilAPI nunca são gravados; do e-mail, só o
+comercial genérico da empresa (vendas@, contato@...) em domínio próprio; os dígitos de CPF
+que costumam aparecer no fim do nome de um MEI são removidos.
 
 Uso (com o banco configurado e migrado; veja docs/decisoes/D09-banco-postgresql.md):
     python -m cotacao.coleta precos 464619 255181    # preços pagos para esses códigos CATMAT
     python -m cotacao.coleta fornecedores             # CNPJs que apareceram nesses preços
+    python -m cotacao.coleta fornecedores --atualizar # consulta de novo os já cadastrados
     python -m cotacao.coleta resumo                   # quantos preços e a mediana por CATMAT
+    python -m cotacao.coleta emails                   # requisições e e-mails de propostas do projeto
 """
 from __future__ import annotations
 
@@ -33,6 +36,16 @@ TAMANHO_PAGINA = 100
 PF_NOME = "Pessoa física (dado pessoal omitido)"
 _CNPJ = re.compile(r"^[0-9A-Z]{12}[0-9]{2}$")          # aceita o CNPJ alfanumérico
 _CPF_NO_FIM = re.compile(r"[\s\-]*(?<![\d.\-/])\d{3}\.?\d{3}\.?\d{3}-?\d{2}\s*$")   # só um CPF inteiro, não o fim de um número maior
+_EMAIL = re.compile(r"([a-z0-9._%+-]+)@([a-z0-9.-]+\.[a-z]{2,})")
+# caixas de setor, não de pessoa: só estas ficam (LGPD)
+_CAIXAS_GENERICAS = {"vendas", "venda", "comercial", "contato", "contatos", "orcamento", "orcamentos",
+                     "cotacao", "cotacoes", "atendimento", "sac", "faleconosco", "licitacao", "licitacoes",
+                     "pedidos", "compras", "suporte", "info", "financeiro", "administrativo", "adm", "geral"}
+# provedores gratuitos: o endereço é de uma pessoa, não da empresa
+_PROVEDORES_GRATUITOS = {"gmail.com", "googlemail.com", "hotmail.com", "hotmail.com.br", "outlook.com",
+                         "outlook.com.br", "live.com", "msn.com", "yahoo.com", "yahoo.com.br", "icloud.com",
+                         "bol.com.br", "uol.com.br", "terra.com.br", "ig.com.br", "globo.com", "globomail.com",
+                         "r7.com", "zipmail.com.br", "protonmail.com", "proton.me", "aol.com"}
 
 
 # ---------- utilitários ----------
@@ -74,6 +87,22 @@ def _texto(valor: Any) -> str | None:
 def _uf(valor: Any) -> str | None:
     uf = str(valor or "").strip().upper()
     return uf if re.fullmatch(r"[A-Z]{2}", uf) else None
+
+
+def email_comercial(valor: Any) -> str | None:
+    """E-mail genérico da empresa (vendas@, contato@...) em domínio próprio; qualquer outro vira None.
+
+    E-mail com nome de pessoa (joao.silva@empresa) ou de provedor gratuito (gmail, hotmail...)
+    identifica alguém e é dado pessoal pela LGPD: não é guardado.
+    """
+    achado = _EMAIL.fullmatch(str(valor or "").strip().lower())
+    if not achado:
+        return None
+    caixa, dominio = achado.groups()
+    if dominio in _PROVEDORES_GRATUITOS:
+        return None
+    caixa_sem_numero = re.sub(r"[._-]?\d+$", "", caixa)
+    return achado.group(0) if caixa_sem_numero in _CAIXAS_GENERICAS else None
 
 
 def nome_empresa(valor: Any) -> str | None:
@@ -190,11 +219,12 @@ class Fornecedor:
     cnae_descricao: str | None
     municipio: str | None
     uf: str | None
+    email_comercial: str | None
     fonte_url: str
 
 
 def ler_fornecedor(dados: dict, cnpj: str) -> Fornecedor:
-    """Só os campos da empresa. Sócios (qsa), e-mail e telefones são ignorados de propósito."""
+    """Só os campos da empresa. Sócios (qsa) e telefones são ignorados; do e-mail, só o comercial genérico."""
     return Fornecedor(
         cnpj=cnpj,
         razao_social=nome_empresa(dados.get("razao_social")),
@@ -207,6 +237,7 @@ def ler_fornecedor(dados: dict, cnpj: str) -> Fornecedor:
         cnae_descricao=_texto(dados.get("cnae_fiscal_descricao")),
         municipio=_texto(dados.get("municipio")),
         uf=_uf(dados.get("uf")),
+        email_comercial=email_comercial(dados.get("email")),
         fonte_url=BRASILAPI + cnpj,
     )
 
@@ -227,7 +258,7 @@ _COLUNAS_PRECO = ("catmat", "chave_origem", "preco_unitario", "descricao_item", 
                   "fornecedor_cnpj", "fornecedor_nome", "marca", "orgao", "uasg", "municipio", "uf",
                   "data_compra", "data_resultado", "id_compra", "fonte_url")
 _COLUNAS_FORNECEDOR = ("cnpj", "razao_social", "nome_fantasia", "situacao", "data_situacao", "data_abertura",
-                       "porte", "cnae_codigo", "cnae_descricao", "municipio", "uf", "fonte_url")
+                       "porte", "cnae_codigo", "cnae_descricao", "municipio", "uf", "email_comercial", "fonte_url")
 
 
 def gravar_precos(conexao, precos: list[PrecoPublico]) -> int:
@@ -247,6 +278,13 @@ def cnpjs_sem_cadastro(conexao, limite: int | None = None) -> list[str]:
            "LEFT JOIN fornecedores f ON f.cnpj = p.fornecedor_cnpj "
            "WHERE p.fornecedor_cnpj IS NOT NULL AND f.cnpj IS NULL ORDER BY 1")
     cnpjs = [linha[0] for linha in conexao.execute(sql).fetchall()]
+    return cnpjs[:limite] if limite else cnpjs
+
+
+def cnpjs_cadastrados(conexao, limite: int | None = None) -> list[str]:
+    """CNPJs já gravados, do consultado há mais tempo para o mais recente (para --atualizar)."""
+    cnpjs = [linha[0] for linha in conexao.execute(
+        "SELECT cnpj FROM fornecedores ORDER BY consultado_em, cnpj").fetchall()]
     return cnpjs[:limite] if limite else cnpjs
 
 
@@ -286,7 +324,10 @@ def main(argv: list[str] | None = None, http: Http = obter_json, pausa: float = 
     p_precos.add_argument("--paginas", type=int, default=3, help="páginas de 100 registros por código (padrão: 3)")
     p_forn = comandos.add_parser("fornecedores", help="consulta na BrasilAPI os CNPJs que apareceram nos preços")
     p_forn.add_argument("--limite", type=int, default=50, help="máximo de CNPJs por vez (padrão: 50)")
+    p_forn.add_argument("--atualizar", action="store_true",
+                        help="consulta de novo os fornecedores já cadastrados (ex.: para trazer o e-mail comercial)")
     comandos.add_parser("resumo", help="quantos preços e a mediana por CATMAT")
+    comandos.add_parser("emails", help="carrega as requisições e os e-mails de propostas do projeto (fictícios e públicos)")
     args = parser.parse_args(argv)
 
     try:
@@ -309,7 +350,8 @@ def main(argv: list[str] | None = None, http: Http = obter_json, pausa: float = 
                     print(f"CATMAT {codigo}: {len(precos)} preço(s) lido(s), {novos} novo(s) no banco.")
 
             elif args.comando == "fornecedores":
-                pendentes = cnpjs_sem_cadastro(conexao, args.limite)
+                pendentes = (cnpjs_cadastrados(conexao, args.limite) if args.atualizar
+                             else cnpjs_sem_cadastro(conexao, args.limite))
                 gravados = 0
                 for i, cnpj in enumerate(pendentes):
                     if i:
@@ -320,6 +362,17 @@ def main(argv: list[str] | None = None, http: Http = obter_json, pausa: float = 
                     except ErroFonte as erro:
                         print(f"CNPJ {cnpj}: {erro}", file=sys.stderr)
                 print(f"{gravados} de {len(pendentes)} fornecedor(es) gravado(s).")
+
+            elif args.comando == "emails":
+                from . import coleta_emails
+                requisicoes = coleta_emails.ler_requisicoes()
+                novas = coleta_emails.gravar_requisicoes(conexao, requisicoes)
+                print(f"{len(requisicoes)} requisição(ões) lida(s), {novas} nova(s) no banco.")
+                emails = coleta_emails.ler_emails()
+                novos = coleta_emails.gravar_emails(conexao, emails)
+                publicos = sum(e.natureza == "publico" for e in emails)
+                print(f"{len(emails)} e-mail(s) lido(s) ({publicos} público(s), {len(emails) - publicos} fictício(s)), "
+                      f"{novos} novo(s) no banco.")
 
             else:
                 linhas = resumo(conexao)
