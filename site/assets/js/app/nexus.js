@@ -29,11 +29,18 @@
   }
 
   A.telas.nexus = route => {
-    const list = DB.listarAnalises();
-    const a = route.id ? DB.obterAnalise(route.id) : DB.obterAnalise(A.estado.analise?.id) || list[0];
+    const H = window.PRNexusHist, partes = location.hash.split('/');
+    if (partes[2] === 'tema') return H.tema(decodeURIComponent(partes[3] || ''), decodeURIComponent(partes[4] || ''));
+    if (partes[2] === 'fornecedores') return H.fornecedores(decodeURIComponent(partes[3] || ''), decodeURIComponent(partes[4] || ''));
+    /* Só as requisições do período escolhido aparecem na lista (a aberta continua acessível). */
+    const lim = H.limites(), todas = DB.listarAnalises();
+    const noPeriodo = todas.filter(b => H.noPeriodo(new Date(b.criadaEm), lim));
+    const a = route.id ? DB.obterAnalise(route.id) : DB.obterAnalise(A.estado.analise?.id) || noPeriodo[0];
+    const list = a && !noPeriodo.some(b => b.id === a.id) ? [a].concat(noPeriodo.filter(b => b.id !== a.id)) : noPeriodo;
     A.topo('Árvore documental','ProcureRisk Nexus');
     if (!a) {
-      A.view.innerHTML = '<section class="panel empty"><h2>Escolha uma requisição para explorar</h2><p>Importe propostas pela caixa ou abra um exemplo no Início.</p><a class="btn btn-grad" href="#/nova">Nova requisição</a> <a class="btn btn-line" href="#/requisicoes">Requisições</a></section>';
+      A.view.innerHTML = '<section class="nx">' + H.barra('req') + '<div class="panel empty"><h2>Nenhuma requisição ' + A.esc(H.rotuloPeriodo()) + '</h2><p>Aumente o período, monte uma árvore por tema ou importe propostas.</p><a class="btn btn-grad" href="#/nova">Nova requisição</a> <a class="btn btn-line" href="#/nexus/tema">Árvore por tema</a></div></section>';
+      H.ligar(A.view);
       return;
     }
     A.estado.analise = a;
@@ -46,18 +53,20 @@
       groups.get(k).push(i);
     });
     const title = e(req.codigo || 'Cotação'), item = e([req.quantidade && req.quantidade+' ×',req.item].filter(Boolean).join(' '));
-    A.view.innerHTML = `<section class="nx">
+    A.view.innerHTML = `<section class="nx">${H.barra('req', `<span class="muted small">${list.length} requisiç${list.length===1?'ão':'ões'} no período</span>`)}
       <header><img width="54" src="assets/img/logo-simbolo.png" alt=""><div><h2>${title}</h2>${item}</div>
-      <select class="select" ${list.length===1?"hidden":""} aria-label="Requisição">${list.map(b=>`<option value="${e(b.id)}" ${b.id===a.id?'selected':''}>${e(b.requisicao.codigo || b.id)} · ${e(b.requisicao.item)}</option>`).join('')}</select>
+      <select class="select" ${list.length<=1?"hidden":""} aria-label="Requisição">${list.map(b=>`<option value="${e(b.id)}" ${b.id===a.id?'selected':''}>${e(b.requisicao.codigo || b.id)} · ${e(b.requisicao.item)}</option>`).join('')}</select>
       <button class="btn btn-line" id="tree">Árvore</button><button class="btn btn-line" id="summary">Resumo</button></header>
       <div class="viewport"><div class="branches"></div></div>
       <footer><button aria-label="Reduzir">−</button><button>100%</button><button aria-label="Ampliar">+</button>
       <button>Simular risco</button><button>Tela cheia</button>
       <a href="${path}2">Propostas</a><a href="${path}3">Comparação</a><a href="#/assistente">Cota</a><a href="${path}5">Relatório</a></footer>
+      ${H.blocoRequisicao(a)}
       <dialog></dialog></section>`;
+    H.ligar(A.view);
     const nx = A.view.querySelector('.nx'), find = s => nx.querySelector(s);
     const dialog = find('dialog'), branches = find('.branches');
-    find('select').onchange = ev => A.ir('#/nexus/'+encodeURIComponent(ev.target.value));
+    find('header select').onchange = ev => A.ir('#/nexus/'+encodeURIComponent(ev.target.value));
     function show(html) {
       if (dialog.open) dialog.close();
       dialog.innerHTML = '<button class="btn btn-line" autofocus>Fechar</button>'+html;
