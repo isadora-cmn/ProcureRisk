@@ -32,7 +32,7 @@
   - **Critério Green:** tratar os três casos antes da divisão.
   - **Verificação:** `python -m pytest tests/test_equilibrio.py -v`
 
-- [ ] **T04: Precisão (CA-03.1)**
+- [x] **T04: Precisão (CA-03.1)**
   - **Arquivos:** `tests/test_equilibrio.py` (e o código, se precisar).
   - **Ação:** testar que 2,5 centavos arredonda para R$ 0,03.
   - **Critério Red/Green:** se já passar por causa do `dividir_half_up`, registrar o teste como proteção contra regressão.

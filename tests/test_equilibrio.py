@@ -61,3 +61,9 @@ def test_ca02_2_dominancia_sem_ponto():
 def test_ca02_3_mesmo_custo_direto_da_zero():
     r = ponto_equilibrio("B", 100_000, 200_000, "A", 100_000, 100_000)
     assert r.L == 0 and r.acima == "A"
+
+
+# T04: precisão (CA-03.1)
+def test_ca03_1_arredonda_meio_para_cima():
+    r = ponto_equilibrio("A", 10_000, 400_000, "B", 10_001, 0)  # 1 centavo / 0,40 = 2,5 centavos
+    assert r.L == 3 and formatar_brl(r.L) == "R$ 0,03"
