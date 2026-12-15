@@ -382,6 +382,47 @@
     }, 650);
   }
 
+  /* Decide o caminho de uma mensagem, sem efeitos colaterais (testável: window.PRCotaRota).
+     via: doc | conversa | chronos | dados | ia | semIA. */
+  function decidir(q, o) {
+    o = o || {};
+    var L = PRCotaLocal, oferta = o.oferta, ctx = o.ctx;
+    var qc = L.corrigir ? L.corrigir(q) : q;          /* "qnto a omgea cobrou" → "quanto a omega cobrou" */
+    var CC = window.PRChronosComandos;
+    var cmd = !ctx && CC ? CC.interpretar(qc, { nomes: CC.nomesConhecidos() }) : null;
+    var tipos = !ctx && L.tiposConversa ? L.tiposConversa(q) : [];
+    /* 1. Resposta à pergunta "quer olhar o documento?". Pergunta nova, comando do Chronos ou conversa ("oi", "obrigada") não contam. */
+    if (oferta && !cmd && !L.pergunta(q)) {
+      var soOk = !tipos.length || (tipos.length === 1 && tipos[0] === 'ok');
+      var d = L.escolherDoc(qc, oferta.docs) || (soOk && oferta.docs.length === 1 && L.afirmativo(qc) ? oferta.docs[0] : null);
+      if (d) return { via: 'doc', html: '<p>Abrindo o documento de <b>' + esc(d.nome) + '</b>…</p>', abrir: d };
+      if (soOk && L.afirmativo(qc)) return { via: 'doc', html: '<p>De qual empresa? ' + oferta.docs.map(function (x) { return '<b>' + esc(x.nome) + '</b>'; }).join(', ') + '.</p>', manterOferta: true };
+      if (soOk && L.negativo(qc)) return { via: 'doc', html: '<p>Tudo bem! Se precisar, é só pedir.</p>' };
+    }
+    /* 1b. Conversa simples (oi, obrigada, quem é você): resposta direta, sem IA. */
+    var papo = !ctx && tipos.length && L.conversa(q, o.nome || '');
+    if (papo) return { via: 'conversa', html: papo };
+    /* 1c. Fora do assunto (piada, tempo, futebol, contas): a Cota diz o que sabe fazer. */
+    var fora = !ctx && L.foraDoAssunto && L.foraDoAssunto(q);
+    if (fora) return { via: 'fora', html: fora };
+    /* 2. Pergunta vinda da Nexus com a IA ligada: a IA explica e depois a Cota oferece o documento. */
+    if (ctx && o.ia) return { via: 'ia', docs: [ctx] };
+    /* 3a. Pedidos de navegação no Chronos: a Cota só abre o Chronos e deixa o comando. Nada é salvo. */
+    if (cmd) {
+      var escopo = CC.escopoPara(cmd);
+      return { via: 'chronos', cmd: cmd, escopo: escopo,
+        html: '<p>Abrindo o Chronos' + (escopo === 'demo' ? ' da demonstração (dados fictícios)' : '') + ' para <b>' + esc(cmd.frase) + '</b>…</p>' };
+    }
+    /* 3. Perguntas sobre propostas e e-mails: direto dos dados. */
+    var local = (ctx && PRCotaLocal.proposta(ctx.aid, ctx.pid)) || PRCotaLocal.responder(qc, o.caixa || { itens: [] });
+    if (local) return { via: 'dados', html: local.html, docs: ctx ? [ctx] : local.docs };
+    /* 4. O resto vai para a IA local. */
+    if (o.ia) return { via: 'ia' };
+    return { via: 'semIA', html: '<p>Essa eu só consigo responder com a IA local ligada' + (window.PR_DEMO ? ', que roda no computador da empresa.' : ' (abra o Ollama).') + '</p>' +
+      '<p>Sem ela eu respondo sobre propostas e e-mails, por exemplo: <i>quais valores a ' + esc(exemploFornecedor()) + ' propôs?</i></p>' };
+  }
+  window.PRCotaRota = decidir;
+
   function perguntar(q) {
     q = (q || '').trim(); if (!q || chat.ocupado) return;
     chat.rascunho = '';
@@ -391,37 +432,16 @@
     var oferta = chat.oferta, ctx = chat.contexto;
     chat.oferta = null; chat.contexto = null;
     A.rerender();
-
-    /* 1. Resposta à pergunta "quer olhar o documento?" */
-    if (oferta) {
-      var d = PRCotaLocal.escolherDoc(q, oferta.docs) || (oferta.docs.length === 1 && PRCotaLocal.afirmativo(q) ? oferta.docs[0] : null);
-      if (d) return responderLocal(r, '<p>Abrindo o documento de <b>' + esc(d.nome) + '</b>…</p>', [], function () { abrirDoc(d); });
-      if (PRCotaLocal.afirmativo(q)) { chat.oferta = oferta; return responderLocal(r, '<p>De qual empresa? ' + oferta.docs.map(function (x) { return '<b>' + esc(x.nome) + '</b>'; }).join(', ') + '.</p>'); }
-      if (PRCotaLocal.negativo(q)) return responderLocal(r, '<p>Tudo bem! Se precisar, é só pedir.</p>');
+    var dec = decidir(q, { oferta: oferta, ctx: ctx, ia: !!(chat.ia && chat.ia.disponivel), caixa: caixaParaCota(),
+      nome: A.usuario && A.usuario.nome ? A.usuario.nome.split(' ')[0] : '' });
+    if (dec.manterOferta) chat.oferta = oferta;
+    if (dec.via === 'ia') { r.ia = true; if (dec.docs) r.docs = dec.docs; return perguntarIA(q, r); }
+    if (dec.via === 'chronos') {
+      window.PRChronosComandos.guardar(dec.cmd);
+      return responderLocal(r, dec.html, [], function () { A.ir('#/nexus/espacial/' + encodeURIComponent(dec.escopo)); });
     }
-    /* 1b. Conversa simples (oi, obrigada, quem é você): resposta direta, sem IA. */
-    var papo = !ctx && PRCotaLocal.conversa(q, A.usuario && A.usuario.nome ? A.usuario.nome.split(' ')[0] : '');
-    if (papo) return responderLocal(r, papo);
-    /* 2. Pergunta vinda da Nexus com a IA ligada: a IA explica e depois a Cota oferece o documento. */
-    var ia = chat.ia && chat.ia.disponivel;
-    if (ctx && ia) { r.ia = true; r.docs = [ctx]; return perguntarIA(q, r); }
-    /* 3a. Pedidos de navegação no Chronos ("mostra quando a Alfa baixou o preço", "vai para 08/11"):
-       a Cota só abre o Chronos e deixa o comando para ele executar. Nada é salvo nem alterado. */
-    var CC = window.PRChronosComandos;
-    var cmd = !ctx && CC ? CC.interpretar(q, { nomes: CC.nomesConhecidos() }) : null;
-    if (cmd) {
-      var escopo = CC.escopoPara(cmd);
-      CC.guardar(cmd);
-      return responderLocal(r, '<p>Abrindo o Chronos' + (escopo === 'demo' ? ' da demonstração (dados fictícios)' : '') + ' para <b>' + esc(cmd.frase) + '</b>…</p>', [],
-        function () { A.ir('#/nexus/espacial/' + encodeURIComponent(escopo)); });
-    }
-    /* 3. Perguntas sobre propostas e e-mails: direto dos dados. */
-    var local = (ctx && PRCotaLocal.proposta(ctx.aid, ctx.pid)) || PRCotaLocal.responder(q, caixaParaCota());
-    if (local) return responderLocal(r, local.html, ctx ? [ctx] : local.docs);
-    /* 4. O resto vai para a IA local. */
-    if (ia) { r.ia = true; return perguntarIA(q, r); }
-    responderLocal(r, '<p>Essa eu só consigo responder com a IA local ligada' + (window.PR_DEMO ? ', que roda no computador da empresa.' : ' (abra o Ollama).') + '</p>' +
-      '<p>Sem ela eu respondo sobre propostas e e-mails, por exemplo: <i>quais valores a ' + esc(exemploFornecedor()) + ' propôs?</i></p>');
+    if (dec.abrir) return responderLocal(r, dec.html, [], function () { abrirDoc(dec.abrir); });
+    responderLocal(r, dec.html, dec.docs);
   }
 
   function exemploFornecedor() {

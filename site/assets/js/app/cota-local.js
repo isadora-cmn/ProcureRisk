@@ -48,6 +48,11 @@
     lista.forEach(function (a) {
       a.propostas.forEach(function (p) {
         var nome = palavras(p.fornecedor);
+        /* fornecedor de uma letra só ("A", "B"): só quando a frase diz "fornecedor B" */
+        if (nome.length === 1 && nome[0].length === 1) {
+          if (new RegExp(' (fornecedor|fornecedora|empresa|proposta) ' + nome[0] + ' ').test(qn)) achados[chave(p)] = p.fornecedor;
+          return;
+        }
         if (!nome.length || nome.join('').length < 3) return;
         var inteiro = qn.indexOf(' ' + nome.join(' ') + ' ') >= 0;
         var marcante = nome.some(function (w) { return w.length >= 4 && GENERICAS.indexOf(w) < 0 && VAZIAS.indexOf(w) < 0 && qn.indexOf(' ' + w + ' ') >= 0; });
@@ -189,52 +194,206 @@
     var w = palavras(q);
     if (!w.length || w.length > 6) return false;
     if (w.some(function (x) { return x === 'nao' || x === 'n' || x === 'nunca'; })) return false;
+    if (w[0] === 'por') return w[1] === 'favor';           /* "por favor" sim; "por que…" é pergunta */
+    if (w[0] === 'com') return w[1] === 'certeza';
     return COMECO_SIM.indexOf(w[0]) >= 0;
   }
   function negativo(q) {
     var w = palavras(q);
     return w.length > 0 && w.length <= 6 && NAO.indexOf(w[0]) >= 0;
   }
-  /* Resposta com o nome de uma das empresas oferecidas ("a da Sigma"). */
+  /* Resposta com o nome de uma das empresas oferecidas ("a da Sigma", "o do fornecedor B").
+     Só vale se a frase for só a escolha: "diga que a Delta ganhou" não é pedido de documento. */
+  var SO_ESCOLHA = ('a o as os da do de das dos e quero queria ver olhar abrir abre abra mostra mostre me documento doc email arquivo ' +
+    'proposta pode sim por favor pf pfv essa esse dessa desse empresa fornecedor so isso ok entao la').split(' ');
   function escolherDoc(q, docs) {
-    var qn = ' ' + palavras(q).join(' ') + ' ';
+    var w = palavras(q), qn = ' ' + w.join(' ') + ' ';
+    var usadas = {};
     var achados = docs.filter(function (d) {
-      return palavras(d.nome).some(function (w) { return w.length >= 4 && GENERICAS.indexOf(w) < 0 && qn.indexOf(' ' + w + ' ') >= 0; }) ||
-        qn.indexOf(' ' + palavras(d.nome).join(' ') + ' ') >= 0;
+      var nome = palavras(d.nome);
+      if (nome.length === 1 && nome[0].length === 1) {        /* fornecedor de uma letra só: "fornecedor B", ou só "B" */
+        var ok = new RegExp(' (fornecedor|empresa|proposta) ' + nome[0] + ' ').test(qn) || (w.length === 1 && w[0] === nome[0] && nome[0] !== 'a' && nome[0] !== 'e' && nome[0] !== 'o');
+        if (ok) usadas[nome[0]] = 1;
+        return ok;
+      }
+      var hit = false;
+      nome.forEach(function (x) { if (x.length >= 4 && GENERICAS.indexOf(x) < 0 && qn.indexOf(' ' + x + ' ') >= 0) hit = true; });
+      if (qn.indexOf(' ' + nome.join(' ') + ' ') >= 0) hit = true;
+      if (hit) nome.forEach(function (x) { usadas[x] = 1; });
+      return hit;
     });
-    return achados.length === 1 ? achados[0] : null;
+    if (achados.length !== 1) return null;
+    var sobra = w.filter(function (x) { return !usadas[x] && SO_ESCOLHA.indexOf(x) < 0; });
+    return sobra.length ? null : achados[0];
+  }
+
+  /* ---------- erros de digitação ----------
+     Quem escreve no chat escreve rápido: "qnto a omgea cobrou", "oiii", "obirgada", "tudobem".
+     corrigir() troca abreviações comuns e conserta palavras conhecidas com uma letra trocada,
+     faltando, sobrando ou repetida. Nomes de fornecedores e itens entram no vocabulário. */
+  var APELIDOS = {
+    vc: 'voce', vcs: 'voces', voc: 'voce', ce: 'voce', oq: 'o que', q: 'que', pq: 'por que', porq: 'por que', tb: 'tambem', tbm: 'tambem',
+    td: 'tudo', tds: 'todos', blz: 'beleza', obg: 'obrigado', obgd: 'obrigado', obgda: 'obrigada', obgdo: 'obrigado', obrigadao: 'obrigado',
+    brigadao: 'obrigado', vlw: 'valeu', vlws: 'valeu', valews: 'valeu', flw: 'falou', fui: 'tchau', xau: 'tchau', tchauzinho: 'tchau', bye: 'tchau',
+    tdb: 'tudo bem', tudobem: 'tudo bem', tudobom: 'tudo bom', tdbem: 'tudo bem', tdbom: 'tudo bom', bomdia: 'bom dia', bdia: 'bom dia',
+    boatarde: 'boa tarde', btarde: 'boa tarde', boanoite: 'boa noite', bnoite: 'boa noite', eai: 'e ai', eae: 'e ai', iae: 'e ai', ae: 'ai',
+    qnto: 'quanto', qto: 'quanto', qnt: 'quanto', qndo: 'quando', qdo: 'quando', msm: 'mesmo', n: 'nao', naum: 'nao', nn: 'nao',
+    okay: 'ok', oks: 'ok', blza: 'beleza', vdd: 'verdade', pfv: 'por favor', pf: 'por favor', hj: 'hoje', agr: 'agora', mt: 'muito', mto: 'muito',
+    tmj: 'valeu', brigadu: 'obrigado', brigado: 'obrigado', brigada: 'obrigada', thanks: 'obrigado', thank: 'obrigado', thx: 'obrigado', grato: 'obrigado', grata: 'obrigada', ola: 'ola', oie: 'oi'
+  };
+  var VOCAB_FIXO = ('oi ola opa salve hello hey ok tchau obrigado obrigada valeu falou tarde noite perfeito beleza entendi legal ' +
+    'certo show massa top tudo bem como voce esta quem ajuda funciona proposta propostas preco precos valor valores frete prazo quanto quando ' +
+    'mandou ofereceu cotou cobrou fornecedor fornecedores empresa empresas chronos mostra mostre abre linha tempo baixou subiu lideranca ' +
+    'liderar assumiu chegou mudou passou compara inicio agora toca filme cotacao requisicao gratis entrega documento email emails regra regras ' +
+    'alcada custo esperado direto risco atraso motor ranking pendente eliminada calculado aprova combinar diferenca significa plataforma escolhe ' +
+    'contato entrou alguma alguem vende quais qual mostrar obrigada agradeco desculpa entendo dia bom boa quero queria robo nome help ' +
+    'nao sim faz fazer serve servir pirata responda logo mais proxima amanha breve depois ai ia ta hum haha hehe vai vao perguntar ' +
+    'previsao piada jogo ganhou capital musica filme receita hoje ontem time ' +
+    /* palavras comuns que não podem virar outra parecida ("compra" não é "compara") */
+    'compra compras comprar compre decide decidir aprovar aprovacao aprovada ganhar ganhou primeira primeiro pessoa pessoas ' +
+    'tempo termo temos tenho teria mesmo muito pouco sobre todos todas outra outro mostro manda mande quanta quantas quantos onde ' +
+    'pode podes poderia caso casa coisa coisas sabe saber falar falta faltou envio enviou existe existem salva salvos ficam fica').split(' ');
+  function encolher(w) { return w.replace(/(.)\1+/g, '$1'); }
+  /* distância de edição (com troca de vizinhas) no máximo 1 */
+  function perto(a, b) {
+    if (a === b) return true;
+    var la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > 1) return false;
+    var i = 0; while (i < la && i < lb && a[i] === b[i]) i++;
+    if (la === lb) return a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+    return la > lb ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
+  }
+  var _vocab = null, _vocabChave = '';
+  function vocabulario(extra) {
+    var chave = (extra || []).join('|');
+    if (_vocab && chave === _vocabChave) return _vocab;
+    var lista = VOCAB_FIXO.slice();
+    (extra || []).forEach(function (s) { palavras(s).forEach(function (w) { if (w.length >= 3 && lista.indexOf(w) < 0) lista.push(w); }); });
+    var exato = {}, porEncolhido = {}, alvos = {};
+    lista.forEach(function (w) { exato[w] = 1; alvos[w] = w; if (!porEncolhido[encolher(w)]) porEncolhido[encolher(w)] = w; });
+    SO_EXATO.forEach(function (w) { exato[w] = 1; });
+    /* abreviações longas também aceitam erro ("tudobm" → "tudobem" → "tudo bem") */
+    Object.keys(APELIDOS).forEach(function (k) { if (k.length >= 5) alvos[k] = APELIDOS[k]; });
+    _vocab = { lista: Object.keys(alvos), alvos: alvos, exato: exato, porEncolhido: porEncolhido }; _vocabChave = chave;
+    return _vocab;
+  }
+  var _nomes = null, _nomesChave = null;
+  function nomesDosDados() {
+    var chave = null;
+    try { chave = localStorage.getItem('procurerisk.analises.v1') || ''; } catch (e) { chave = null; }
+    if (_nomes && chave !== null && chave === _nomesChave) return _nomes;   /* só refaz quando as análises mudam */
+    var out = [];
+    DB.listarAnalises().forEach(function (a) { out.push(a.requisicao.item || ''); (a.propostas || []).forEach(function (p) { if (p.fornecedor) out.push(p.fornecedor); }); });
+    var C = global.PRChronosComandos; if (C && C.nomesConhecidos) out = out.concat(C.nomesConhecidos());
+    _nomes = out.filter(function (x, i, l) { return x && l.indexOf(x) === i; }); _nomesChave = chave;
+    return _nomes;
+  }
+  /* certas, mas não servem de alvo para correção ("proposa" é "proposta", não "propos") */
+  var SO_EXATO = ['propos', 'propoe', 'cade', 'pra', 'pro', 'passa'];
+  /* palavras de 3 letras só são corrigidas para estas ("vce" → "voce", "nme" → "nome") */
+  var CURTAS3 = ['esta', 'nome', 'robo', 'voce', 'time'];
+  var CURTAS = ['ola', 'faz', 'nome', 'robo', 'nao', 'time', 'esta', 'voce'];
+  var ordenar = function (w) { return w.split('').sort().join(''); };
+  function corrigirPalavra(w, v, frase) {
+    if (v.exato[w] || /\d/.test(w)) return w;
+    if (/^([a-z])\1+$/.test(w)) w = w.charAt(0);             /* "bb" → "b", "kkkk" → "k" */
+    var e = encolher(w);
+    if (APELIDOS[w]) return APELIDOS[w];
+    if (APELIDOS[e]) return APELIDOS[e];
+    if (v.porEncolhido[e]) return v.porEncolhido[e];
+    if (w.length < 3) return w;
+    if (w.length === 3) { var c3 = CURTAS3.filter(function (c) { return perto(w, c); }); return c3.length === 1 ? c3[0] : w; }
+    var cands = v.lista.filter(function (c) {
+      if (!(perto(w, c) || perto(e, encolher(c)))) return false;
+      return c.length >= 5 || CURTAS.indexOf(c) >= 0 || (c.length === 4 && ordenar(c) === ordenar(w));   /* "roob" → "robo" */
+    });
+    if (cands.length > 1 && cands.some(function (c) { return c.length >= 5; })) cands = cands.filter(function (c) { return c.length >= 5; });  /* "noie" → "noite", não "nome" */
+    if (cands.length > 1) {                                      /* empate: letras trocadas de lugar ganham ("tepmo" é "tempo", não "termo") */
+      var mesmas = cands.filter(function (c) { return ordenar(c) === ordenar(w) || ordenar(encolher(c)) === ordenar(e); });
+      if (mesmas.length === 1) cands = mesmas;
+    }
+    if (cands.length > 1 && cands.every(function (c) { return c.slice(0, -1) === cands[0].slice(0, -1) || String(v.alvos[c]).split(' ')[0] === String(v.alvos[cands[0]]).split(' ')[0]; })) cands = [cands[0]];  /* obrigado/obrigada, tudo bem/tudo bom */
+    if (cands.length > 1 && cands.indexOf('quando') >= 0 && cands.indexOf('quanto') >= 0)
+      cands = [/\b(baix|sub|cheg|ass?um|mud|pass|entr|ganh|lider|mand)\w*/.test(frase) ? 'quando' : 'quanto'];
+    return cands.length === 1 ? v.alvos[cands[0]] : w;
+  }
+  /* Texto corrigido, minúsculo e sem acento; pontuação, números e datas ficam onde estavam. */
+  function corrigir(q, extra) {
+    var v = vocabulario(extra || nomesDosDados()), t = norm(q);
+    t = t.replace(/[a-z0-9]+/g, function (w) { return corrigirPalavra(w, v, t); }).replace(/\s+/g, ' ').trim();
+    return t.replace(/\b(linha|previsao) d[oa] ([a-z]{3,7})\b/g, function (m, a, w) { return perto(encolher(w), 'tempo') || perto(w, 'tempo') ? a + ' do tempo' : m; });
+  }
+
+  /* Parece pergunta nova (e não resposta a "quer olhar o documento?")? */
+  function pergunta(q) {
+    var t = corrigir(q);
+    return /\?/.test(q) || /\b(como|qual|quais|quanto|quantos|quando|onde|quem|por que|porque|o que|cade|preco|frete|prazo|valor|valores|cobrou|cotou|mandou|ofereceu|propos|explica)\b/.test(t);
   }
 
   /* ---------- conversa simples (oi, obrigada, quem é você...) ----------
-     Respondida aqui, sem IA: a IA procura nos documentos e não sabe responder a um "oi". */
-  var ENCHIMENTO = ['chat', 'cota', 'ai', 'ae', 'ei', 'hey', 'e', 'tudo', 'bem', 'blz', 'beleza', 'ne', 'pessoal', 'amiga', 'amigo', 'querida'];
+     Respondida aqui, sem IA: a IA procura nos documentos e não sabe responder a um "oi".
+     Tudo é comparado depois de corrigir(): "oiii", "tudobem", "obirgada", "quem e vc" já chegam limpos. */
+  var ENCHIMENTO = ['chat', 'cota', 'ai', 'ei', 'e', 'ne', 'pessoal', 'amiga', 'amigo', 'querida', 'querido', 'ta', 'viu', 'muito', 'mesmo',
+    'pela', 'pelo', 'ajuda', 'a', 'o', 'com', 'voce', 'tambem', 'ate', 'entao', 'mais', 'uma', 'vez', 'ah', 'tudo', 'por', 'aqui', 'dai', 'gente'];
+  /* Ordem importa: "obrigada pela ajuda" é agradecimento, não pedido de ajuda. */
   var CONVERSA = [
-    ['saudacao', /^(oi+|ola+|eai|eae|e ai|e ae|opa|salve|hello|hi|hey|bom dia|boa tarde|boa noite|oi oi)\b/],
-    ['comoVai', /\b(tudo bem|tudo bom|como vai|como voce esta|como vc esta|como ce ta|beleza)\b/],
-    ['obrigado', /\b(obrigad[oa]|obg|brigad[oa]|valeu|vlw|agradec\w*)\b/],
-    ['tchau', /\b(tchau|ate mais|ate logo|falou|flw|bye)\b/],
-    ['quem', /\b(quem (e|eh) voce|quem e vc|quem voce e|o que (voce|vc) (faz|sabe|pode)|para que (voce|vc) serve|pra que (voce|vc) serve|ajuda|help|como (voce|vc) funciona|o que da pra perguntar)\b/]
+    ['obrigado', /\b(obrigad[oa]s?|brigad[oa]|valeu|agradec\w*|grat[oa])\b/g],
+    ['tchau', /\b(tchau|ate mais|ate logo|ate amanha|ate a proxima|ate breve|ate depois|falou|adeus|fui)\b/g],
+    ['quem', /\b(quem (e|eh|seria) (voce|tu)|quem voce e|o que (voce )?(faz|sabe fazer|sabe|pode fazer|pode)|para que (voce )?serve|pra que (voce )?serve|me ajuda|ajuda|ajudar|help|socorro|como (voce )?funciona|o que da (pra|para) perguntar|o que posso perguntar|voce e (uma |um )?(ia|robo|bot|pessoa|humana|humano|inteligencia artificial)|qual (e )?(o )?seu nome|seu nome|como (voce )?se chama)\b/g],
+    ['comoVai', /\b(tudo (bem|bom|certo|joia|tranquilo|em ordem)|como (vai|vao|voce (esta|ta|vai)|esta|ta|anda)|de boa|beleza)\b/g],
+    ['saudacao', /^(oi|ola|e ai|e ae|opa|salve|hello|hi|hey|bom dia|boa tarde|boa noite|ei|alo|hola)\b|\b(oi|ola|bom dia|boa tarde|boa noite)\b/g],
+    ['ok', /^(ok|certo|entendi|entendido|legal|show|beleza|massa|top|perfeito|otimo|joia|bacana|ah ta|ta bom|ta certo|ta|hum|hm|uhum|aham|ahan|k|kk|ha|haha|hahaha|hehe|rs|rsrs|nao|nao precisa|nao obrigad[oa]|agora nao|depois|deixa|deixa pra la|esquece|tranquilo|de boa|blz|sim|isso|ah|ata|sei|pode ser|ok entendi|ok certo|show de bola|nada)$/]
   ];
   function exemplosPerguntas() {
     return '<ul><li><i>alguma empresa que vende sensor entrou em contato?</i></li><li><i>quais valores a Sigma Lab propôs?</i></li>' +
       '<li><i>mostra quando a Alfa baixou o preço</i> (abre o Chronos)</li></ul>';
   }
-  function conversa(q, nome) {
-    var w = palavras(q);
-    if (!w.length || w.length > 8) return null;
-    var qn = w.join(' ');
-    var tipos = CONVERSA.filter(function (c) { return c[1].test(qn); }).map(function (c) { return c[0]; });
-    if (!tipos.length) return null;
+  var DOMINIO = /^(chronos|nexus|arvore|proposta|propostas|fornecedor|fornecedores|frete|prazo|preco|valor|alcada|custo|risco|regra|regras|motor|ranking|catmat|gmail|email|emails|cotacao|requisicao|plataforma|sistema|procurerisk|compra|compras|item|itens|empresa|documento|dados|aprovacao|lideranca|historico|relatorio)$/;
+  function tiposConversa(q) {
+    var t = corrigir(q).replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+    var w = t ? t.split(' ') : [];
+    if (!w.length || w.length > 9) return [];
+    var tipos = [], resto = t;
+    CONVERSA.forEach(function (c) {
+      c[1].lastIndex = 0;
+      if (c[1].test(t)) { tipos.push(c[0]); c[1].lastIndex = 0; resto = resto.replace(c[1], ' '); }
+      c[1].lastIndex = 0;
+    });
+    if (!tipos.length) return [];
     /* "oi, quais valores a Sigma propôs?" tem pergunta de verdade: não é só conversa */
-    var resto = w.filter(function (x) { return ENCHIMENTO.indexOf(x) < 0 && !CONVERSA.some(function (c) { return c[1].test(x); }); });
-    if (tipos.indexOf('quem') < 0 && resto.length > 2) return null;
+    var sobra = resto.split(' ').filter(function (x) { return x && ENCHIMENTO.indexOf(x) < 0; });
+    if (sobra.length > 1) return [];
+    /* "como funciona o chronos?" não é conversa: sobrou um assunto de verdade */
+    if (sobra.length && (DOMINIO.test(sobra[0]) || nomesDosDados().some(function (n) { return palavras(n).indexOf(sobra[0]) >= 0; }))) return [];
+    /* "beleza?" e "blz?" perguntam se está tudo bem; "beleza" sozinho é um ok */
+    if (tipos.indexOf('comoVai') >= 0 && tipos.indexOf('ok') >= 0) tipos.splice(tipos.indexOf(/\?/.test(q) ? 'ok' : 'comoVai'), 1);
+    return tipos;
+  }
+  function conversa(q, nome) {
+    var tipos = tiposConversa(q);
+    if (!tipos.length) return null;
+    var tem = function (k) { return tipos.indexOf(k) >= 0; };
     var oi = 'Oi' + (nome ? ', ' + esc(nome) : '') + '!';
-    if (tipos.indexOf('quem') >= 0) return '<p>Sou a <b>Cota</b>, a assistente do ProcureRisk. Eu leio as propostas e os e-mails, mostro de onde saiu cada valor e ajudo a navegar pela linha do tempo da cotação. Quem calcula custo e recomendação é o motor de regras, não eu.</p><p>Experimente:</p>' + exemplosPerguntas();
-    if (tipos.indexOf('obrigado') >= 0) return '<p>De nada! Se precisar de mais alguma coisa, é só chamar.</p>';
-    if (tipos.indexOf('tchau') >= 0) return '<p>Até mais' + (nome ? ', ' + esc(nome) : '') + '! Boas compras.</p>';
-    if (tipos.indexOf('comoVai') >= 0) return '<p>' + (tipos.indexOf('saudacao') >= 0 ? oi + ' ' : '') + 'Tudo ótimo por aqui, obrigada por perguntar. Em que posso ajudar com as cotações?</p>' + exemplosPerguntas();
-    return '<p>' + oi + ' Em que posso ajudar? Pergunte sobre as propostas e os e-mails, por exemplo:</p>' + exemplosPerguntas();
+    if (tem('obrigado')) return '<p>De nada! Se precisar de mais alguma coisa, é só chamar.</p>';
+    if (tem('tchau')) return '<p>Até mais' + (nome ? ', ' + esc(nome) : '') + '! Boas compras.</p>';
+    if (tem('quem')) return '<p>Sou a <b>Cota</b>, a assistente do ProcureRisk. Eu leio as propostas e os e-mails, mostro de onde saiu cada valor e ajudo a navegar pela linha do tempo da cotação. Quem calcula custo e recomendação é o motor de regras, não eu.</p><p>Experimente:</p>' + exemplosPerguntas();
+    if (tem('comoVai')) return '<p>' + (tem('saudacao') ? oi + ' ' : '') + 'Tudo ótimo por aqui, obrigada por perguntar. Em que posso ajudar com as cotações?</p>' + exemplosPerguntas();
+    if (tem('saudacao')) return '<p>' + oi + ' Em que posso ajudar? Pergunte sobre as propostas e os e-mails, por exemplo:</p>' + exemplosPerguntas();
+    return '<p>Certo! Quando quiser, pergunte sobre as propostas ou peça para abrir o Chronos.</p>';
   }
 
-  global.PRCotaLocal = { conversa: conversa, responder: responder, proposta: proposta, afirmativo: afirmativo, negativo: negativo, escolherDoc: escolherDoc, _norm: norm };
+  /* ---------- fora do assunto ----------
+     Piada, tempo, futebol, contas: a Cota não inventa resposta nem manda para a IA (que só conhece os documentos do projeto). */
+  var FORA = /\b(piada|piadas|previsao do tempo|vai chover|chovendo|clima (de )?hoje|temperatura (de )?hoje|receita|bolo|filme|filmes|serie|series|novela|musica|musicas|cantor|cantora|futebol|seu time|qual (o )?time|campeonato|jogo de ontem|ganhou o jogo|capital d[aoe]|presidente d[aoe]|horoscopo|signo|namorad[oa]|poema|poesia|conta uma historia|bitcoin|cotacao do dolar|loteria|mega sena)\b/;
+  var CONTA = /^(quanto (e|da|eh)\s*)?\d+([.,]\d+)?\s*([-+*/x]|mais|menos|vezes|dividido por)\s*\d+([.,]\d+)?\s*\??$/;
+  function foraDoAssunto(q) {
+    var t = corrigir(q);
+    var semFilme = t.replace(/\bfilme da (cotacao|compra|requisicao)\b/g, '');
+    if (CONTA.test(t.replace(/\?/g, '').trim())) return '<p>Contas eu não faço: no ProcureRisk quem calcula é o motor de regras, sempre a partir dos valores das propostas.</p>';
+    if (/\b(chronos|proposta|fornecedor|cotacao|requisicao|frete|prazo|preco|alcada|risco)\b/.test(semFilme)) return null;
+    if (!FORA.test(semFilme)) return null;
+    return '<p>Isso foge do meu assunto: eu respondo sobre as cotações, as propostas, os e-mails e o funcionamento do ProcureRisk. Por exemplo:</p>' + exemplosPerguntas();
+  }
+
+  global.PRCotaLocal = { conversa: conversa, tiposConversa: tiposConversa, foraDoAssunto: foraDoAssunto, corrigir: corrigir, pergunta: pergunta, responder: responder, proposta: proposta, afirmativo: afirmativo, negativo: negativo, escolherDoc: escolherDoc, _norm: norm };
 })(window);

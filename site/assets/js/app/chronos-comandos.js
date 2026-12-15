@@ -45,7 +45,9 @@
     opcoes = opcoes || {};
     var t = tirarAcento(texto).trim();
     if (!t) return null;
-    var falaDoChronos = /\b(chronos|linha do tempo|filme|replay|historia da cotacao)\b/.test(t);
+    /* "como funciona o Chronos?", "pra que serve a linha do tempo?": pedido de explicação, não de navegação */
+    if (/\b(como funciona|como e que funciona|pra que serve|para que serve|o que e|o que significa|o que faz|explica|explique|me explica|diferenca entre|por que)\b/.test(t)) return null;
+    var falaDoChronos = /\b(chronos|linha do tempo|filme da (cotacao|compra|requisicao)|o filme|replay|historia da cotacao)\b/.test(t);
     var forn = acharFornecedor(texto, opcoes.nomes);
     var quando = /\bquando\b|\bmomento em que\b|\bhora em que\b/.test(t);
 
