@@ -10,7 +10,7 @@ Tudo em HTML, CSS e JavaScript puros. Não há dependências nem etapa de build.
 | `app.html` | **Plataforma** com menu em três grupos: Principal (Início, Caixa de propostas, Requisições), Inteligência (Assistente IA, Fornecedores, Preços de referência) e Governança (Decisões, Ajuda); busca rápida com Ctrl+K |
 | `testes.html` | Testes de aceite CA01–CA21 rodando no navegador, com as regras reais da plataforma |
 | `servidor.py` | Servidor local que entrega o site e faz a ponte com a API pública do Compras.gov.br |
-| `assets/js/app/` | `regras.js` (motor de regras), `extrator.js` (leitura dos e-mails), `dados.js` (armazenamento local e decisões), `fontes.js` (dados públicos), `pdf.js` (texto de propostas em PDF), `alertas.js` (propostas repetidas/divergentes), `app.js` (telas da análise) e `inicio.js` (Início, Caixa, Assistente e busca Ctrl+K) |
+| `assets/js/app/` | `regras.js` (motor de regras), `extrator.js` (leitura dos e-mails), `dados.js` (armazenamento local e decisões), `fontes.js` (dados públicos), `pdf.js` (texto de propostas em PDF), `alertas.js` (propostas repetidas/divergentes), `app.js` (telas da análise) e `inicio.js` (Início, Caixa, Assistente com IA local e busca Ctrl+K) e `conta.js` (menu da conta, troca de senha e usuários) |
 | `assets/js/vendor/pdfjs/` | [pdf.js](https://mozilla.github.io/pdf.js/) 3.11.174 (Mozilla, licença Apache 2.0), carregado só quando chega um PDF. Funciona sem internet |
 
 ## Como abrir

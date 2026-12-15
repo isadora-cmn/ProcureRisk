@@ -213,7 +213,7 @@
   };
 
   /* ================= ASSISTENTE ================= */
-  var chat = { msgs: [], ocupado: false, modo: 'regras' };
+  var chat = { msgs: [], ocupado: false, modo: 'regras', ia: null, rascunho: '' };
 
   var PERGUNTAS = ['Qual a melhor proposta de cada requisição?', 'O que está pendente?', 'Tem proposta repetida ou divergente?', 'Como o custo esperado é calculado?', 'Quem precisa aprovar?', 'O que faço com proposta sem código?'];
 
@@ -266,28 +266,144 @@
     return { corpo: corpo, pensamento: passos.join('\n'), fontes: fontes };
   }
 
-  function htmlMsg(m) {
+  /* Texto da IA → HTML seguro: escapa tudo e só então troca [S#] por selos e **x** por negrito. */
+  function formatarIA(txt, fontes) {
+    var mapa = {}; (fontes || []).forEach(function (f) { mapa[f.id] = f; });
+    var blocos = esc(txt || '').trim().split(/\n{2,}/);
+    return blocos.map(function (b) {
+      b = b.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/\[(S\d{1,2})\]/g, function (_, id) {
+        var f = mapa[id];
+        return '<sup class="cita" title="' + (f ? esc(f.rotulo) : id) + '">' + id.slice(1) + '</sup>';
+      });
+      var linhas = b.split('\n');
+      if (linhas.length > 1 && linhas.every(function (l) { return /^\s*([-•*]|\d+[.)])\s/.test(l); }))
+        return '<ul>' + linhas.map(function (l) { return '<li>' + l.replace(/^\s*([-•*]|\d+[.)])\s/, '') + '</li>'; }).join('') + '</ul>';
+      return '<p>' + linhas.join('<br>') + '</p>';
+    }).join('');
+  }
+
+  function chipsFontes(m) {
+    if (m.ia) {
+      var citadas = (m.fontes || []).filter(function (f) { return (m.citadas || []).indexOf(f.id) >= 0; });
+      return citadas.map(function (f) { return '<span class="chip chip-info" title="' + esc(f.trecho || '') + '"><b>' + esc(f.id.slice(1)) + '</b> ' + esc(f.rotulo) + '</span>'; }).join('');
+    }
+    return (m.fontes || []).map(fonte).join('');
+  }
+
+  function corpoMsg(m) {
+    var titulo = m.digitando ? (m.pensamento ? 'Pensando…' : 'Lendo as fontes…') : 'Como pensei' + (m.segundos ? ' · ' + String(m.segundos).replace('.', ',') + ' s' : '');
+    var corpo = m.ia ? (m.texto ? formatarIA(m.texto, m.fontes) : '') : (m.corpo || '');
+    if (m.digitando && !m.texto) corpo += '<span class="digitando" aria-label="Pensando"><span></span><span></span><span></span></span>';
+    else if (m.digitando) corpo += '<span class="cursor-ia"></span>';
+    return corpo +
+      (m.pensamento ? '<details class="pensando"' + (m.digitando || m.abrir ? ' open' : '') + '><summary>' + titulo + '</summary><pre>' + esc(m.pensamento) + '</pre></details>' : '') +
+      (m.avisos && m.avisos.length ? '<div class="aviso-ia">' + m.avisos.map(esc).join('<br>') + '</div>' : '') +
+      (m.erro ? '<div class="aviso-ia erro">' + esc(m.erro) + '</div>' : '') +
+      (!m.digitando && (m.fontes || []).length ? '<div class="fontes">' + chipsFontes(m) + '</div>' : '') +
+      (m.digitando && m.ia ? '<button class="btn btn-ghost btn-sm" type="button" data-act="chat-parar" style="margin-top:8px">Parar</button>' : '');
+  }
+
+  function htmlMsg(m, i) {
     if (m.eu) return '<div class="msg eu"><span class="quem avatar" style="border-radius:12px">' + esc(document.getElementById('avatar').textContent) + '</span><div class="corpo"><p>' + esc(m.texto) + '</p></div></div>';
-    return '<div class="msg"><span class="quem"><img src="assets/img/mascote.svg" alt=""></span><div class="corpo">' +
-      (m.digitando ? '<span class="digitando" aria-label="Pensando"><span></span><span></span><span></span></span>' : m.corpo) +
-      (m.pensamento ? '<details class="pensando"' + (m.digitando ? ' open' : '') + '><summary>Como pensei</summary><pre>' + esc(m.pensamento) + '</pre></details>' : '') +
-      (m.fontes && m.fontes.length ? '<div class="fontes">' + m.fontes.map(fonte).join('') + '</div>' : '') + '</div></div>';
+    return '<div class="msg"><span class="quem"><img src="assets/img/mascote.svg" alt=""></span><div class="corpo" id="msg-' + i + '">' + corpoMsg(m) + '</div></div>';
+  }
+
+  /* Atualiza só a mensagem que está chegando, sem redesenhar a tela (não perde o que se digita). */
+  function atualizar(m) {
+    var el = document.getElementById('msg-' + chat.msgs.indexOf(m));
+    if (!el) return;
+    var pre = el.querySelector('.pensando pre'), rolou = pre && pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 8;
+    var aberto = el.querySelector('.pensando'); if (aberto && !aberto.open && !m.digitando) m.abrir = false;
+    el.innerHTML = corpoMsg(m);
+    pre = el.querySelector('.pensando pre'); if (pre && (rolou || m.digitando)) pre.scrollTop = pre.scrollHeight;
+    var c = document.getElementById('chat'); if (c) el.scrollIntoView({ block: 'end' });
   }
 
   function telaAssistente() {
-    A.topo('Assistente IA', 'ProcureRisk › Inteligência', '<span class="chip ' + (chat.modo === 'regras' ? 'chip-pend' : 'chip-ok') + '">' + (chat.modo === 'regras' ? 'Modo regras' : 'IA local') + '</span>');
+    var ia = chat.ia && chat.ia.disponivel;
+    var chip = chat.modo === 'regras' ? '<span class="chip chip-pend">Modo regras</span>' : '<span class="chip chip-ok">IA local · ' + esc(chat.ia.modelo || '') + '</span>';
+    A.topo('Assistente IA', 'ProcureRisk › Inteligência', chip);
     var boasVindas = { corpo: '<p>Oi! Eu sou a <b>Cota</b>. Respondo sobre as suas requisições e sobre as regras do ProcureRisk, sempre citando de onde tirei a informação.</p><p>Os números vêm do motor de regras, nunca de mim.</p>', fontes: [] };
-    var h = '<section class="panel"><div class="chat" id="chat">' + [boasVindas].concat(chat.msgs).map(htmlMsg).join('') + '</div></section>';
-    h += '<section class="panel"><div class="sugestoes-chat">' + PERGUNTAS.map(function (p) { return '<button class="chip chip-btn" type="button" data-act="chat-sugestao">' + esc(p) + '</button>'; }).join('') + '</div>' +
-      '<form class="entrada-chat" id="chat-form" style="margin-top:14px"><label class="sr-only" for="chat-q">Pergunta</label><textarea class="textarea" id="chat-q" placeholder="Pergunte algo… (Enter envia)" style="flex:1"></textarea><button class="btn btn-grad" type="submit"' + (chat.ocupado ? ' disabled' : '') + '>Enviar</button></form>' +
-      '<p class="muted small" style="margin-top:8px">' + (chat.modo === 'regras' ? 'Modo regras: respostas montadas a partir do motor e da documentação. A IA generativa local entra na próxima etapa.' : 'IA local: responde só com as fontes do projeto.') + '</p></section>';
+    var h = '<section class="panel"><div class="chat" id="chat">' + [boasVindas].concat(chat.msgs).map(function (m, i) { return htmlMsg(m, i - 1); }).join('') + '</div></section>';
+    var modos = ia ? '<div class="modos-ia" role="radiogroup" aria-label="Modo de resposta">' +
+      [['guiado', 'Equilibrado', 'Pensa em poucas linhas e responde (~40 s)'], ['profundo', 'Pensar a fundo', 'Raciocínio completo do modelo, bem mais lento'], ['regras', 'Só regras', 'Respostas prontas do motor, instantâneas']].map(function (x) {
+        return '<button type="button" role="radio" aria-checked="' + (chat.modo === x[0]) + '" class="chip chip-btn' + (chat.modo === x[0] ? ' ativo' : '') + '" data-act="chat-modo" data-modo="' + x[0] + '" title="' + x[2] + '">' + x[1] + '</button>';
+      }).join('') + '</div>' : '';
+    h += '<section class="panel">' + modos + '<div class="sugestoes-chat">' + PERGUNTAS.map(function (p) { return '<button class="chip chip-btn" type="button" data-act="chat-sugestao">' + esc(p) + '</button>'; }).join('') + '</div>' +
+      '<form class="entrada-chat" id="chat-form" style="margin-top:14px"><label class="sr-only" for="chat-q">Pergunta</label><textarea class="textarea" id="chat-q" maxlength="2000" placeholder="Pergunte algo… (Enter envia)" style="flex:1">' + esc(chat.rascunho || '') + '</textarea><button class="btn btn-grad" type="submit"' + (chat.ocupado ? ' disabled' : '') + '>Enviar</button></form>' +
+      '<p class="muted small" style="margin-top:8px">' + (chat.modo === 'regras'
+        ? (ia ? 'Modo regras: respostas prontas a partir do motor e da documentação.' : 'Modo regras: respostas montadas a partir do motor e da documentação.' + (chat.ia && chat.ia.motivo ? ' IA local indisponível: ' + esc(chat.ia.motivo) : ''))
+        : 'IA local rodando neste computador: lê só as fontes do projeto e as suas requisições, e cita cada uma. Nada sai daqui.') + '</p></section>';
     A.view.innerHTML = h;
     var c = document.getElementById('chat'); if (c && chat.msgs.length) c.lastElementChild.scrollIntoView({ block: 'nearest' });
   }
 
+  /* Cabe no limite do servidor: manda as análises mais recentes primeiro. */
+  function analisesParaIA() {
+    var out = [], tam = 0;
+    DB.listarAnalises().slice().reverse().some(function (a) {
+      var n = JSON.stringify(a).length; if (tam + n > 240000) return true;
+      out.push(a); tam += n; return false;
+    });
+    return out;
+  }
+
+  function historicoIA() {
+    return chat.msgs.filter(function (m) { return m.eu || (m.ia && !m.digitando && m.texto); }).slice(-6)
+      .map(function (m) { return { papel: m.eu ? 'user' : 'assistant', texto: m.texto }; });
+  }
+
+  function perguntarIA(q, resp) {
+    var hist = historicoIA().slice(0, -1);
+    chat.ctrl = new AbortController();
+    var fim = function () {
+      resp.digitando = false; chat.ocupado = false; chat.ctrl = null;
+      if (location.hash.indexOf('#/assistente') === 0) A.rerender();
+    };
+    fetch('/api/ia/perguntar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: chat.ctrl.signal,
+      body: JSON.stringify({ pergunta: q, modo: chat.modo, historico: hist, analises: analisesParaIA() }) })
+      .then(function (r) {
+        if (!r.ok || !r.body) return r.json().then(function (d) { resp.erro = d.erro || 'A IA não respondeu.'; });
+        var leitor = r.body.getReader(), dec = new TextDecoder(), buf = '';
+        var passo = function () {
+          return leitor.read().then(function (x) {
+            buf += dec.decode(x.value || new Uint8Array(), { stream: !x.done });
+            var linhas = buf.split('\n'); buf = x.done ? '' : linhas.pop();
+            linhas.forEach(function (l) { if (l.trim()) evento(resp, JSON.parse(l)); });
+            atualizar(resp);
+            if (!x.done) return passo();
+          });
+        };
+        return passo();
+      })
+      .catch(function (e) { if (e.name !== 'AbortError') resp.erro = 'Sem resposta do servidor local.'; else resp.avisos = (resp.avisos || []).concat('Resposta interrompida.'); })
+      .then(fim);
+  }
+
+  function evento(m, ev) {
+    if (ev.tipo === 'fontes') { m.fontes = ev.fontes; m.pensamento = 'Consultei ' + ev.fontes.length + ' trecho(s): ' + ev.fontes.map(function (f) { return f.id + ' ' + f.rotulo; }).join('; ') + '\n\n'; }
+    else if (ev.tipo === 'pensamento') m.pensamento += ev.texto;
+    else if (ev.tipo === 'texto') m.texto = (m.texto || '') + ev.texto;
+    else if (ev.tipo === 'ferramenta') { m.pensamento += '\n→ Usei a ferramenta ' + ev.nome + '.\n'; m.fontes = (m.fontes || []).concat(ev.fontes || []); m.texto = ''; }
+    else if (ev.tipo === 'aviso') { if (!/longo|tempo/.test(ev.texto)) return; m.pensamento += '\n(' + ev.texto + ')\n'; }
+    else if (ev.tipo === 'erro') m.erro = ev.texto;
+    else if (ev.tipo === 'reinicio') { m.texto = ''; m.pensamento += '\n(' + ev.texto + ')\n'; }
+    else if (ev.tipo === 'fim') {
+      m.texto = ev.resposta; m.citadas = ev.citadas; m.avisos = ev.avisos; m.segundos = ev.segundos;
+      if (ev.fontes) m.fontes = ev.fontes;
+      m.pensamento = m.pensamento.trim();
+    }
+  }
+
   function perguntar(q) {
     q = (q || '').trim(); if (!q || chat.ocupado) return;
+    chat.rascunho = '';
     chat.msgs.push({ eu: true, texto: q });
+    if (chat.modo !== 'regras') {
+      var r = { ia: true, digitando: true, texto: '', pensamento: '', fontes: [] };
+      chat.msgs.push(r); chat.ocupado = true; A.rerender();
+      return perguntarIA(q, r);
+    }
     var resp = { digitando: true, pensamento: 'Lendo as requisições e as regras…' };
     chat.msgs.push(resp); chat.ocupado = true; A.rerender();
     setTimeout(function () {  // dá tempo de ver o "pensando"
@@ -299,6 +415,11 @@
   }
 
   A.acoes['chat-sugestao'] = function (b) { perguntar(b.textContent); };
+  A.acoes['chat-parar'] = function () { if (chat.ctrl) chat.ctrl.abort(); };
+  A.acoes['chat-modo'] = function (b) {
+    var q = document.getElementById('chat-q'); chat.rascunho = q ? q.value : '';
+    chat.modo = b.getAttribute('data-modo'); A.rerender();
+  };
   A.view.addEventListener('submit', function (e) {
     if (e.target.id !== 'chat-form') return;
     e.preventDefault(); perguntar(document.getElementById('chat-q').value);
@@ -306,6 +427,13 @@
   A.view.addEventListener('keydown', function (e) {
     if (e.target.id === 'chat-q' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); perguntar(e.target.value); }
   });
+
+  /* Liga a IA local se o servidor e o Ollama estiverem de pé. */
+  fetch('/api/ia/status', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+    chat.ia = d;
+    if (d.disponivel && chat.modo === 'regras' && !chat.msgs.length) chat.modo = 'guiado';
+    if (location.hash.indexOf('#/assistente') === 0 && !chat.ocupado) A.rerender();
+  }).catch(function () { chat.ia = { disponivel: false }; });
 
   /* ================= BUSCA Ctrl+K ================= */
   var pal = document.getElementById('paleta'), palQ = document.getElementById('paleta-q'), palL = document.getElementById('paleta-lista'), palSel = 0;

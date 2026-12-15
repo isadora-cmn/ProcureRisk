@@ -126,6 +126,8 @@ python servidor.py
 
 **Login.** No primeiro uso, `/entrar.html` pede para criar a conta de administrador; ela cria as outras na tela **Usuários** (papéis: comprador, aprovador, administrador). As contas ficam em `~/.procurerisk/usuarios.json`, fora do repositório, com a senha guardada só como hash scrypt. A sessão usa cookie `HttpOnly`/`SameSite=Strict`, cai após 2 h sem uso (máximo 8 h) e o login bloqueia por 5 min após 5 senhas erradas. Pelo terminal: `python -m cotacao.acesso criar LOGIN --nome "Nome" --papel admin`.
 
+**Assistente com IA local.** Com o [Ollama](https://ollama.com) instalado (`ollama pull qwen3.5:4b-q4_K_M` e `ollama pull qwen3-embedding:0.6b`), a tela **Assistente IA** responde qualquer pergunta sobre o projeto e as suas requisições usando só as fontes do projeto, mostra o raciocínio ao vivo e cita cada trecho. Tudo roda no computador, na GPU. Sem o Ollama, ela segue no modo regras. Detalhes e medições em [`docs/ia-local.md`](docs/ia-local.md).
+
 Sem Python dá para abrir `site/index.html` no navegador, mas a plataforma, o Gmail, a IA e a busca de preços públicos precisam do `servidor.py`.
 
 **Dica:** no Início, clique em **"Exemplo do PRD"** para ver o fluxo inteiro com o cenário dos sensores A, B e C.
@@ -160,7 +162,7 @@ A revisão dos dados extraídos é interativa no terminal. `--confirmar-tudo` fa
 ```bash
 python -m pip install -r requirements.txt   # só o pytest
 python -m pip install pypdf                  # para os testes de PDF
-python -m pytest                            # 148 testes: CA01–CA21, CLI, PDF, CSV, Gmail, alertas, estudo de caso, 80 ofertas, injeção, logs, IA com dublês
+python -m pytest                            # 183 testes: CA01–CA21, CLI, PDF, CSV, Gmail, login, alertas, estudo de caso, 80 ofertas, injeção, logs, IA com dublês
 ```
 
 ### IA e agentes (P1–P7)
@@ -264,6 +266,7 @@ ProcureRisk/
 │   ├── prd.md                  # requisitos, regras e critérios de aceite
 │   ├── design.md               # Tech Design
 │   ├── propostas-ia.md         # propostas de IA e agentes (P1–P7)
+│   ├── ia-local.md             # assistente com IA local (Ollama): busca, raciocínio, medições
 │   ├── img/                    # imagens deste README
 │   └── prototipo/
 │       ├── exemplos.md         # cenários de uso fictícios
@@ -291,9 +294,11 @@ ProcureRisk/
 | Protótipo clicável desktop | ✅ Aula 04 |
 | Site institucional | ✅ |
 | Plataforma web com dados públicos | ✅ |
-| Testes de aceite | ✅ 22/22 no navegador · 148 no pytest |
+| Testes de aceite | ✅ 22/22 no navegador · 183 no pytest |
 | CLI em Python (Tech Design) | ✅ `python -m cotacao` |
 | IA e agentes (P1–P7) | ✅ implementados na CLI · 🧪 extração com IA ainda sem medição real (P1) |
+| Login e contas | ✅ sessões no servidor, papéis, bloqueio por tentativas |
+| Assistente com IA local | ✅ Ollama na GPU, busca híbrida, raciocínio visível, citações conferidas |
 
 Os exemplos usam **dados fictícios**. Só as consultas de CNPJ e de preços públicos trazem dados reais.
 

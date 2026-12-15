@@ -19,6 +19,7 @@ import argparse
 import json
 import re
 import sys
+import threading
 import time
 import urllib.error
 from datetime import date
@@ -55,6 +56,26 @@ def gmail():
     """Integração opcional (cotacao/gmail.py). Importada só quando a plataforma pede."""
     from cotacao import gmail as g
     return g
+
+
+_IA_TRAVA = threading.Lock()  # uma resposta por vez: a GPU só aguenta um modelo gerando
+LIMITE_IA = 300_000           # bytes; o pedido leva o histórico e as análises do navegador
+
+
+def ia():
+    """Assistente local (cotacao/assistente.py). Importado só quando a plataforma pede."""
+    from cotacao import assistente
+    return assistente
+
+
+def aquecer_ia() -> None:
+    """Prepara o índice das fontes em segundo plano, para a primeira pergunta não esperar."""
+    try:
+        a = ia()
+        if a.status().get("disponivel"):
+            a.indice()
+    except Exception:  # noqa: BLE001 - sem IA a plataforma segue no modo regras
+        pass
 
 
 def buscar(caminho: str, params: dict) -> bytes:
@@ -138,6 +159,13 @@ class Manipulador(SimpleHTTPRequestHandler):
                 if u["papel"] != "admin":
                     return self.json(403, {"erro": "Só administradores gerenciam contas."})
                 return self.json(200, {"usuarios": acesso.listar()})
+        if partes.path == "/api/ia/status":
+            try:
+                st = ia().status()
+            except ImportError:
+                st = {"disponivel": False, "motivo": "Assistente local não encontrado."}
+            st["ocupada"] = _IA_TRAVA.locked()
+            return self.json(200, st)
         if partes.path.startswith("/api/gmail/"):
             return self.rota_gmail(partes)
         if partes.path in ROTAS:
@@ -160,11 +188,17 @@ class Manipulador(SimpleHTTPRequestHandler):
             tam = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             tam = -1
-        if not 0 <= tam <= 10_000:
+        if not 0 <= tam <= (LIMITE_IA if partes.path == "/api/ia/perguntar" else 10_000):
             self.close_connection = True
+            resto = min(tam, 4_000_000)  # descarta o corpo antes de responder (no Windows, senão a conexão cai)
+            while resto > 0:
+                lido = self.rfile.read(min(resto, 65536))
+                if not lido:
+                    break
+                resto -= len(lido)
             return self.json(413, {"erro": "Pedido grande demais."})
         bruto = self.rfile.read(tam)  # lê antes de responder (no Windows, responder antes derruba a conexão)
-        if not partes.path.startswith("/api/auth/"):
+        if not partes.path.startswith("/api/auth/") and partes.path != "/api/ia/perguntar":
             return self.json(404, {"erro": "Rota desconhecida."})
         if not self.origem_local():
             return self.json(403, {"erro": "Acesso permitido só a partir deste computador."})
@@ -177,6 +211,10 @@ class Manipulador(SimpleHTTPRequestHandler):
         except ValueError:
             return self.json(400, {"erro": "JSON inválido."})
         txt = lambda k: str(dados.get(k) or "")  # noqa: E731
+        if partes.path == "/api/ia/perguntar":
+            if not self.usuario():
+                return self.json(401, {"erro": "Sua sessão terminou. Entre de novo.", "login": True})
+            return self.rota_ia(dados)
         cookie_base = f"{COOKIE}={{}}; HttpOnly; SameSite=Strict; Path=/"
         try:
             if partes.path == "/api/auth/entrar":
@@ -214,6 +252,38 @@ class Manipulador(SimpleHTTPRequestHandler):
             return self.json(400, {"erro": str(e)})
         return self.json(404, {"erro": "Rota desconhecida."})
 
+    def rota_ia(self, dados: dict) -> None:
+        """Responde em NDJSON: um evento JSON por linha, enviado assim que fica pronto."""
+        lista = lambda k: [x for x in (dados.get(k) or []) if isinstance(x, dict)][:50]  # noqa: E731
+        if not _IA_TRAVA.acquire(timeout=1):
+            return self.json(429, {"erro": "A IA está respondendo outra pergunta. Tente de novo em instantes."})
+        try:
+            a = ia()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.close_connection = True
+            caiu = False
+
+            def parar() -> bool:
+                return caiu
+
+            for ev in a.responder(str(dados.get("pergunta") or ""), historico=lista("historico"),
+                                  analises=lista("analises"), modo=str(dados.get("modo") or "guiado"), parar=parar):
+                try:
+                    self.wfile.write(json.dumps(ev, ensure_ascii=False).encode() + b"\n")
+                    self.wfile.flush()
+                except OSError:  # a pessoa fechou a página ou clicou em parar
+                    caiu = True
+                    break
+        except ImportError:
+            return self.json(200, {"tipo": "erro", "texto": "Assistente local não encontrado."})
+        finally:
+            _IA_TRAVA.release()
+        return None
+
     def rota_gmail(self, partes) -> None:
         try:
             g = gmail()
@@ -247,6 +317,7 @@ def main() -> None:
     args = ap.parse_args()
     servidor = ThreadingHTTPServer(("127.0.0.1", args.porta), partial(Manipulador, directory=str(PASTA)))
     print(f"ProcureRisk rodando em http://localhost:{args.porta}/  (plataforma: /app.html)  Ctrl+C para sair")
+    threading.Thread(target=aquecer_ia, daemon=True).start()
     if not acesso.existe_conta():
         print(f"Primeiro uso: abra http://localhost:{args.porta}/entrar.html para criar a conta de administrador.")
     try:
