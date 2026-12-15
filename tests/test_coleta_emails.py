@@ -3,7 +3,7 @@
 Lê os arquivos de verdade da pasta exemplos/. Os testes que gravam no banco usam a fixture
 `conexao` de tests/test_banco.py (esquema temporário, apagado no fim).
 """
-from cotacao import coleta_emails
+from cotacao import banco, coleta, coleta_emails
 from tests.test_banco import conexao  # noqa: F401  (fixture reaproveitada)
 
 
@@ -94,3 +94,15 @@ def test_emails_conversam_com_requisicoes_e_precos(conexao):  # noqa: F811
         "JOIN emails_propostas e ON e.requisicao_codigo = r.codigo "
         "JOIN precos_publicos p ON p.catmat = r.catmat GROUP BY r.codigo").fetchone()
     assert linha == ("REQ-002", 3, Decimal("300"))
+
+
+def test_comando_emails_no_banco(conexao, monkeypatch, capsys):  # noqa: F811
+    esquema = conexao.execute("SELECT current_schema()").fetchone()[0]
+    base = banco.url("DATABASE_URL_TESTE", obrigatoria=False)
+    separador = "&" if "?" in base else "?"
+    monkeypatch.setenv("DATABASE_URL", f"{base}{separador}options=-csearch_path%3D{esquema}")
+    assert coleta.main(["emails"]) == 0
+    primeira = capsys.readouterr().out
+    assert "164 e-mail(s) lido(s) (15 público(s), 149 fictício(s)), 164 novo(s) no banco." in primeira
+    assert coleta.main(["emails"]) == 0
+    assert "0 novo(s) no banco." in capsys.readouterr().out

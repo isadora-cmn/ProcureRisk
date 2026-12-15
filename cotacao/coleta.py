@@ -14,6 +14,7 @@ Uso (com o banco configurado e migrado; veja docs/decisoes/D09-banco-postgresql.
     python -m cotacao.coleta fornecedores             # CNPJs que apareceram nesses preços
     python -m cotacao.coleta fornecedores --atualizar # consulta de novo os já cadastrados
     python -m cotacao.coleta resumo                   # quantos preços e a mediana por CATMAT
+    python -m cotacao.coleta emails                   # requisições e e-mails de propostas do projeto
 """
 from __future__ import annotations
 
@@ -326,6 +327,7 @@ def main(argv: list[str] | None = None, http: Http = obter_json, pausa: float = 
     p_forn.add_argument("--atualizar", action="store_true",
                         help="consulta de novo os fornecedores já cadastrados (ex.: para trazer o e-mail comercial)")
     comandos.add_parser("resumo", help="quantos preços e a mediana por CATMAT")
+    comandos.add_parser("emails", help="carrega as requisições e os e-mails de propostas do projeto (fictícios e públicos)")
     args = parser.parse_args(argv)
 
     try:
@@ -360,6 +362,17 @@ def main(argv: list[str] | None = None, http: Http = obter_json, pausa: float = 
                     except ErroFonte as erro:
                         print(f"CNPJ {cnpj}: {erro}", file=sys.stderr)
                 print(f"{gravados} de {len(pendentes)} fornecedor(es) gravado(s).")
+
+            elif args.comando == "emails":
+                from . import coleta_emails
+                requisicoes = coleta_emails.ler_requisicoes()
+                novas = coleta_emails.gravar_requisicoes(conexao, requisicoes)
+                print(f"{len(requisicoes)} requisição(ões) lida(s), {novas} nova(s) no banco.")
+                emails = coleta_emails.ler_emails()
+                novos = coleta_emails.gravar_emails(conexao, emails)
+                publicos = sum(e.natureza == "publico" for e in emails)
+                print(f"{len(emails)} e-mail(s) lido(s) ({publicos} público(s), {len(emails) - publicos} fictício(s)), "
+                      f"{novos} novo(s) no banco.")
 
             else:
                 linhas = resumo(conexao)
