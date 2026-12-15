@@ -1,0 +1,160 @@
+"""Coleta de dados públicos reais para o banco (docs/coleta-dados-publicos.md).
+
+Duas fontes, as mesmas que a plataforma já usa (D08: referência, nunca regra):
+- Compras.gov.br, módulo Pesquisa de Preço: quanto órgãos públicos pagaram por um código CATMAT;
+- BrasilAPI: dados cadastrais públicos do CNPJ dos fornecedores dessas compras.
+
+Privacidade (LGPD): só ficam dados de empresas. Fornecedor pessoa física é gravado sem
+nome e sem documento; sócios, e-mails e telefones da BrasilAPI nunca são gravados; os
+dígitos de CPF que costumam aparecer no fim do nome de um MEI são removidos.
+"""
+from __future__ import annotations
+
+import re
+import time
+import urllib.parse
+from dataclasses import dataclass
+from datetime import date
+from decimal import Decimal, InvalidOperation
+from typing import Any
+
+from .fontes import COMPRAS, ErroFonte, Http, obter_json, so_digitos
+
+PAUSA_S = 1.0           # entre chamadas, para não sobrecarregar as APIs do governo
+TAMANHO_PAGINA = 100
+PF_NOME = "Pessoa física (dado pessoal omitido)"
+_CNPJ = re.compile(r"^[0-9A-Z]{12}[0-9]{2}$")          # aceita o CNPJ alfanumérico
+_CPF_NO_FIM = re.compile(r"[\s\-]*\d{3}\.?\d{3}\.?\d{3}-?\d{2}\s*$")
+
+
+# ---------- utilitários ----------
+
+def documento(valor: Any) -> str:
+    """CNPJ ou CPF só com letras maiúsculas e dígitos (sem pontos, barras e traços)."""
+    return re.sub(r"[^0-9A-Z]", "", str(valor or "").upper())
+
+
+def eh_cnpj(valor: str) -> bool:
+    return bool(_CNPJ.match(valor))
+
+
+def _decimal(valor: Any) -> Decimal | None:
+    if valor is None or isinstance(valor, bool):
+        return None
+    try:
+        numero = Decimal(str(valor))
+    except InvalidOperation:
+        return None
+    return numero if numero.is_finite() else None
+
+
+def _data(valor: Any) -> date | None:
+    achado = re.match(r"^(\d{4})-(\d{2})-(\d{2})", str(valor or ""))
+    if not achado:
+        return None
+    try:
+        return date(int(achado[1]), int(achado[2]), int(achado[3]))
+    except ValueError:
+        return None
+
+
+def _texto(valor: Any) -> str | None:
+    texto = " ".join(str(valor).split()) if valor is not None else ""
+    return texto or None
+
+
+def _uf(valor: Any) -> str | None:
+    uf = str(valor or "").strip().upper()
+    return uf if re.fullmatch(r"[A-Z]{2}", uf) else None
+
+
+def nome_empresa(valor: Any) -> str | None:
+    """Nome da empresa sem os dígitos de CPF que o nome de um MEI costuma trazer no fim."""
+    nome = _texto(valor)
+    return _texto(_CPF_NO_FIM.sub("", nome)) if nome else None
+
+
+# ---------- Compras.gov.br: Pesquisa de Preço ----------
+
+@dataclass
+class PrecoPublico:
+    catmat: str
+    chave_origem: str
+    preco_unitario: Decimal
+    descricao_item: str | None
+    quantidade: Decimal | None
+    unidade: str | None
+    fornecedor_cnpj: str | None
+    fornecedor_nome: str | None
+    marca: str | None
+    orgao: str | None
+    uasg: str | None
+    municipio: str | None
+    uf: str | None
+    data_compra: date | None
+    data_resultado: date | None
+    id_compra: str | None
+    fonte_url: str
+
+
+def url_precos(catmat: str, pagina: int) -> str:
+    consulta = urllib.parse.urlencode({"pagina": pagina, "tamanhoPagina": TAMANHO_PAGINA, "codigoItemCatalogo": catmat})
+    return f"{COMPRAS}/modulo-pesquisa-preco/1_consultarMaterial?{consulta}"
+
+
+def ler_preco(item: dict, catmat: str, fonte_url: str) -> PrecoPublico | None:
+    """Converte um registro da API. Devolve None quando não há preço positivo."""
+    preco = _decimal(item.get("precoUnitario"))
+    if preco is None or preco <= 0:
+        return None
+    doc = documento(item.get("niFornecedor"))
+    pessoa_fisica = len(doc) == 11 and doc.isdigit()
+    cnpj = doc if eh_cnpj(doc) else None
+    referencia = cnpj or ("PF" if pessoa_fisica else doc)   # o CPF nunca entra na chave
+    quantidade = _decimal(item.get("quantidade"))
+    chave = "|".join(str(item.get(k) or "") for k in ("idCompra", "idItemCompra", "numeroItemCompra", "codigoUasg", "dataResultado"))
+    return PrecoPublico(
+        catmat=catmat,
+        chave_origem=f"{catmat}|{chave}|{referencia}|{preco}",
+        preco_unitario=preco,
+        descricao_item=_texto(item.get("descricaoItem")),
+        quantidade=quantidade if quantidade is not None and quantidade > 0 else None,
+        unidade=_texto(item.get("siglaUnidadeFornecimento") or item.get("nomeUnidadeFornecimento")),
+        fornecedor_cnpj=cnpj,
+        fornecedor_nome=PF_NOME if pessoa_fisica else nome_empresa(item.get("nomeFornecedor")),
+        marca=_texto(item.get("marca")),
+        orgao=_texto(item.get("nomeOrgao") or item.get("nomeUasg")),
+        uasg=_texto(item.get("codigoUasg")),
+        municipio=_texto(item.get("municipio")),
+        uf=_uf(item.get("estado")),
+        data_compra=_data(item.get("dataCompra")),
+        data_resultado=_data(item.get("dataResultado")),
+        id_compra=_texto(item.get("idCompra")),
+        fonte_url=fonte_url,
+    )
+
+
+def coletar_precos(catmat: str, http: Http = obter_json, paginas: int = 3, pausa: float = PAUSA_S) -> list[PrecoPublico]:
+    """Lê até `paginas` páginas de preços pagos para um CATMAT."""
+    codigo = so_digitos(catmat)
+    if not codigo or len(codigo) > 9 or codigo != str(catmat).strip():
+        raise ErroFonte(f"código CATMAT inválido: {catmat!r} (use só números)")
+    precos: list[PrecoPublico] = []
+    for pagina in range(1, paginas + 1):
+        if pagina > 1:
+            time.sleep(pausa)
+        url = url_precos(codigo, pagina)
+        dados = http(url, {})
+        itens = dados.get("resultado") if isinstance(dados, dict) else None
+        if not itens:
+            break
+        for item in itens:
+            # APIs públicas já foram vistas ignorando filtros sem avisar: refiltra pelo código
+            if str(item.get("codigoItemCatalogo") or codigo) != codigo:
+                continue
+            preco = ler_preco(item, codigo, url)
+            if preco:
+                precos.append(preco)
+        if dados.get("paginasRestantes") == 0 or len(itens) < TAMANHO_PAGINA:
+            break
+    return precos
