@@ -221,6 +221,31 @@ def atribuir_codigo(svc: Any, msg: dict, itens: list[PropostaEmail], codigo: str
         i.codigo, i.codigo_origem = (codigo if origem else None), origem
 
 
+def _anexos(msg: dict) -> list[dict]:
+    return [p for p in _partes(msg.get("payload", {}))
+            if p.get("filename", "").lower().endswith((".pdf", ".txt", ".csv"))]
+
+
+def original(mid: str, numero: int, svc: Any = None) -> tuple[str, bytes]:
+    """Mesma ordem MIME usada na importação, sem gravar o anexo em disco."""
+    svc = svc or servico()
+    api = svc.users().messages()
+    msg = api.get(userId="me", id=mid, format="full").execute()
+    anexos = _anexos(msg)
+    if not 1 <= numero <= len(anexos):
+        raise ValueError("Anexo inexistente")
+    parte = anexos[numero - 1]
+    corpo = parte.get("body") or {}
+    if corpo.get("attachmentId"):
+        corpo = api.attachments().get(userId="me", messageId=mid, id=corpo["attachmentId"]).execute()
+    dados = _b64(corpo["data"])
+    if parte["filename"].lower().endswith(".pdf"):
+        if not dados.startswith(b"%PDF-"):
+            raise ValueError("PDF inválido")
+        return "application/pdf", dados
+    return "text/plain; charset=utf-8", dados
+
+
 def propostas_da_mensagem(svc: Any, msg: dict) -> list[PropostaEmail]:
     mid = msg["id"]
     # Reply-To identifica o contato quando a oferta sai de um endereço genérico
@@ -229,7 +254,7 @@ def propostas_da_mensagem(svc: Any, msg: dict) -> list[PropostaEmail]:
     data, assunto = _cabecalho(msg, "Date"), _cabecalho(msg, "Subject")
     conversa = msg.get("threadId", "")
     saida: list[PropostaEmail] = []
-    anexos = [p for p in _partes(msg.get("payload", {})) if p.get("filename", "").lower().endswith((".pdf", ".txt", ".csv"))]
+    anexos = _anexos(msg)
     for n, p in enumerate(anexos, start=1):
         nome = p["filename"]
         item = PropostaEmail(f"{mid}:{n}", nome, remetente, data, assunto=assunto, conversa=conversa)

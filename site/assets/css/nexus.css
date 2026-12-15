@@ -1,0 +1,123 @@
+/* Shared light surfaces and comparison */
+.app .table th { background:#f0f5fd; color:#435581 }
+.app .table td { padding-block:14px; overflow-wrap:anywhere }
+.app .table tbody tr:has(.chip-elim) td { background:#fff5f6 }
+.app .stepper { padding:12px 18px; border-radius:18px }
+.app .stepper a { border-radius:18px }
+.app .rec, .app .alc { border:1px solid #dae6f7; border-radius:18px; padding:24px; box-shadow:0 8px 22px -16px #33589766 }
+.app .rec { background:linear-gradient(110deg,white,#edf6ff); color:#081640 }
+.app .rec p,.app .rec .cap,.app .alc .cap { color:#0b1943; font-size:16px; text-transform:none; letter-spacing:0 }
+.app .rec .cap,.app .alc .cap { font-size:19px; font-weight:750; margin-bottom:16px }
+.app .rec h3 { color:#008679; overflow-wrap:anywhere }
+.app .rec:not(.none) h3 { float:left; padding:15px 22px; border-radius:14px; background:#d9f7f5; margin:0 20px 8px 0; max-width:45% }
+.app .alc h3 { font-size:30px }
+.app .alc .small { background:#f4f8fe; border-radius:15px; padding:8px 14px }
+.app .kpi:has(+.kpi),.app .grid-4 .kpi { position:relative; padding-left:58px }
+.app .grid-4 .kpi:before { content:'✓'; color:#00a762; position:absolute; left:21px; font-size:24px }
+.app .grid-4 .kpi:nth-child(2):before { content:'×'; color:#d52233 }
+.app .grid-4 .kpi:nth-child(3):before { content:'◷'; color:#be6800 }
+.app .grid-4 .kpi:nth-child(4):before { content:'⊘'; color:#075086 }
+.app .panel:has(#cx-inicio) .field { flex:1 1 160px }
+.app .panel:has(#cx-inicio) .panel-head:before { content:'✉'; padding:8px 14px; border-radius:14px; font-size:32px; color:#009eb2; background:#def7fa }
+.app .panel:has(#cx-inicio) .row { margin-block:20px }
+.app .panel:has(#cx-inicio) .table { min-width:920px }
+.app .panel:has(#cx-inicio) td:nth-child(2) { width:35% }
+.app .panel:has(#cx-inicio) .select { max-width:180px }
+.app .panel:has(#cx-inicio) .small { font-size:15px }
+.app:has(.nx) { background:radial-gradient(ellipse 36% 32% at 100% 110%,#c4faf5,transparent),#fff }
+.nx { color:#091644; min-width:0; background:inherit }
+.nx:fullscreen { background:white; overflow:auto; padding:3vw }
+.nx header,.nx footer { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
+.nx header div { margin-right:auto; font-size:18px; overflow-wrap:anywhere }
+.nx header h2 { font-size:28px }
+.nx header select { width:auto; max-width:min(230px,100%) }
+.nx button { cursor:pointer; font:inherit; color:inherit }
+.nx #tree { border-color:#00acff; box-shadow:0 6px 16px #00abff1c }
+.nx .viewport { overflow:auto; max-height:72vh }
+.nx .branches { min-width:280px; padding:28px 0 42px; text-align:center }
+.nx .root { width:248px; height:238px; margin:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; background:linear-gradient(150deg,#c7dbff 20%,#00caff,#a0eff7); position:relative; isolation:isolate; border:0; clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); padding:22px }
+.nx .root:before { content:''; position:absolute; inset:4px; clip-path:inherit; background:linear-gradient(white,#f5fbff); z-index:-1 }
+.nx .root strong { font-size:23px }
+.nx .root,.nx .leaf { overflow-wrap:anywhere }
+.nx .leaves { display:flex; justify-content:center; flex-wrap:wrap; padding:0 1% }
+.nx .leaves>div { flex:1 0 275px; max-width:420px; padding:92px 1.2% 0; position:relative }
+.nx .leaves>div:before { content:''; position:absolute; top:44px; left:0; right:0; height:2px; background:#65caff }
+.nx .leaves>div:first-child:before { left:50% }
+.nx .leaves>div:last-child:before { right:50% }
+.nx .leaves>div:after { content:''; position:absolute; left:50%; top:44px; height:44px; width:2px; background:#34ceff }
+.nx .leaves:before { content:''; position:absolute; height:46px; width:2px; background:#32dfea }
+.nx .leaf { width:100%; min-height:150px; display:flex; align-items:center; gap:6%; text-align:left; padding:6%; border-radius:24px; border:1px solid #deebfa; background:white; box-shadow:0 12px 32px #224d9110; transition:.2s }
+.nx .leaf:hover,.nx .leaf:focus-visible { border-color:#00bded; transform:translateY(-3px) }
+.nx .leaf strong,.nx .leaf em { display:block; font-size:clamp(16px,1.26vw,22px); font-weight:750 }
+.nx .leaf em { color:#0087ea; font-style:normal; margin:5px 0 10px }
+.nx .paper { flex:none; width:26%; height:96px; padding:10px 6px; overflow:hidden; color:#6f86a5; font:6px/1.5 monospace; border:1px solid #cfddf0; border-radius:8px; background:linear-gradient(225deg,#d5e4f7 12px,white 13px,#f0f6fe); position:relative }
+.nx .paper b { position:absolute; bottom:6px; right:5px; font:700 11px sans-serif; padding:4px; color:white; background:#246ade; border-radius:4px }
+.nx .leaf small { display:inline-block; padding:6px 10px; border-radius:12px; background:#fff3d9; color:#975600 }
+.nx .leaf .valida { background:#defbe7; color:#06723d }
+.nx .leaf .eliminada { background:#ffe5e7; color:#b01425 }
+.nx .leaf .excluida { background:#eef2fa; color:#55607a }
+.nx footer { justify-content:center; font-size:14px; margin-top:14px }
+.nx footer button,.nx .scenario,.nx .evidence { background:#f4f9ff; border:1px solid #dceafa; padding:8px 12px; border-radius:10px }
+.nx dialog { margin:auto; width:min(740px,94vw); max-height:88vh; color:inherit; padding:26px; border:0; border-radius:22px; overflow-wrap:anywhere }
+.nx dialog::backdrop { background:#08193d66; backdrop-filter:blur(3px) }
+.nx dialog>button:first-child { float:right }
+.nx dialog p,.nx dialog h3,.nx dialog details,.nx fieldset { margin:16px 0 }
+.nx fieldset { padding:14px; border:1px solid #deebfa; border-radius:12px }
+.nx .evidence { display:block; text-align:left; margin-top:6px; width:100% }
+.nx pre,.nx .original { white-space:pre-wrap; overflow-wrap:anywhere }
+.nx iframe { width:100%; height:60vh; border:0 }
+@media(max-width:700px) {
+  .nx .leaves>div { flex-basis:100%; padding-top:24px }
+  .nx .leaves>div:before { display:none }
+  .nx .leaves>div:after,.nx .leaves:before { top:0; height:24px }
+  .nx .leaves:before { display:none }
+  .nx .leaf { min-height:120px }
+  .app .grid-4 .kpi { padding-left:34px }
+  .app .grid-4 .kpi:before { left:8px; font-size:18px }
+}
+
+.nx select[hidden],.app .rec:after { display:none }
+.nx .root span,.nx .root strong { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; max-width:190px }
+.nx .leaves:not(.many)>div:first-child:not(:only-child):before { height:42px; border-radius:42px 0 0; border:2px solid #65caff; border-right:none; border-bottom:none; background:none }
+.nx .leaves:not(.many)>div:last-child:not(:only-child):before { height:42px; border-radius:0 42px 0 0; border:2px solid #65caff; border-left:none; border-bottom:none; background:none }
+.nx .leaves:not(.many)>div:first-child:not(:only-child):after,.nx .leaves:not(.many)>div:last-child:not(:only-child):after { width:11px; height:11px; border-radius:50%; top:81px; margin-left:-5px; background:#00cfee }
+.nx .leaves.many { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr)); position:relative; gap:12px; margin-top:45px; border-top:2px solid #78cfff; background:linear-gradient(90deg,transparent 49.9%,#78cfff 50%,transparent 50.1%) }
+.nx .leaves.many:before { left:50%; top:-46px }
+.nx .many>div { padding-top:42px; max-width:none }
+.nx .many>div:before { display:none }
+.nx .many>div:after { top:0; height:42px }
+.app .grid-2:has(.alc) { grid-template-columns:1.34fr 1fr }
+.app .grid-4 .kpi p { font-size:16px; color:#0d1946 }
+.app .rec .cap:before { content:'◎'; margin-right:12px; color:#008ae9 }
+.app .alc .cap:before { content:'◉'; margin-right:12px; color:#00a8af }
+@media(max-width:900px) {
+  .app .side { width:100%; padding:10px 14px; gap:6px }
+  .app .side nav { display:flex; width:100%; overflow:auto }
+  .app .side .tabs { flex:none; width:auto; overflow:visible }
+  .app .grid-2:has(.alc) { grid-template-columns:1fr }
+  .nx header h2 { font-size:21px }
+  .nx header { font-size:14px; gap:8px }
+  .nx header img { width:36px }
+  .nx header div { width:calc(100% - 52px) }
+  .nx .root { height:180px; width:195px }
+  .nx .leaves>div:after { display:none }
+  .nx .leaves { background:linear-gradient(90deg,transparent 49.6%,#74dfff 50%,transparent 50.4%) }
+}
+
+.app .panel:has(#cx-inicio) .panel-head { display:grid; grid-template-columns:auto 1fr; align-items:start; gap:18px }
+.app .panel:has(#cx-inicio) td { padding-block:9px; vertical-align:middle }
+.app .panel:has(#cx-inicio) .panel-head h2 { font-size:23px }
+.app .panel:has(#cx-inicio) .panel-head p { font-size:16px }
+.nx .leaf>span:last-child { min-width:0 }
+.nx .leaf small.valida { background:#eaf3ff; color:#165baf }
+.nx .leaf small.valida.recommended { background:#defbe7; color:#06723d }
+.nx .original { padding-top:12px }
+@media(max-width:900px) {
+  .nx .viewport { max-height:none }
+  .nx .branches { padding:10px 0 }
+  .nx .root { height:168px; font-size:14px }
+  .nx .root strong { font-size:18px }
+  .nx .leaf { padding:12px 18px }
+  .nx .paper { height:80px }
+  .nx .leaves>div { padding-top:16px }
+}

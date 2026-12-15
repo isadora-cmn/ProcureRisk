@@ -144,7 +144,7 @@
       '<div class="field"><label for="cx-inicio">De</label><input class="input" type="date" id="cx-inicio" value="' + esc(c.inicio) + '"></div>' +
       '<div class="field"><label for="cx-fim">Até</label><input class="input" type="date" id="cx-fim" value="' + esc(c.fim) + '"></div>' +
       '<div class="field"><label for="cx-termo">Palavra-chave (opcional)</label><input class="input" id="cx-termo" placeholder="ex.: sensor" value="' + esc(c.termo) + '"></div>' +
-      '<button class="btn btn-grad btn-sm" type="button" data-act="caixa-varrer"' + (c.carregando ? ' disabled' : '') + '>' + (c.carregando ? 'Procurando…' : 'Varrer Gmail') + '</button></div>';
+      '<button class="btn btn-grad btn-sm" type="button" data-act="caixa-varrer"' + (c.carregando ? ' disabled' : '') + '>' + (c.carregando ? 'Procurando…' : 'Varredura Gmail') + '</button></div>';
     if (c.erro) h += A.banner('err', 'Gmail', esc(c.erro));
     if (c.itens) {
       if (!c.itens.length) h += '<p class="muted small">Nenhum e-mail com cara de orçamento nesse período.</p>';
@@ -153,6 +153,9 @@
         h += '<div class="table-wrap"><table class="table"><thead><tr><th>Recebido</th><th>De / assunto</th><th>O que o sistema leu</th><th>Requisição</th><th></th></tr></thead><tbody>';
         c.itens.forEach(function (it, i) {
           var m = acharCodigo(it, lista), ja = jaImportado(it, lista);
+          var vinculada = lista.find(function (a) {
+            return a.propostas.some(function (p) { return p.origemEmail && p.origemEmail.id === it.id; });
+          });
           if (m) ligados++;
           var dest = c.destino[i] !== undefined ? c.destino[i] : (m ? m.a.id : '');
           var opcoes = '<option value="">Escolher…</option>' + lista.map(function (a) { return '<option value="' + esc(a.id) + '"' + (a.id === dest ? ' selected' : '') + '>' + esc(a.requisicao.codigo || a.id) + ' · ' + esc(a.requisicao.item || '') + '</option>'; }).join('');
@@ -161,7 +164,7 @@
             '<td class="small">' + previa(it) + '</td>' +
             '<td class="small">' + (m ? '<span class="chip chip-ok">' + esc(m.a.requisicao.codigo) + ' pelo ' + m.onde + '</span>' : '<span class="chip chip-info">Sem código válido</span>') +
             (ja ? '<div><span class="chip chip-excl">já importada</span></div>' : '<div style="margin-top:6px"><label class="sr-only" for="cx-dest-' + i + '">Requisição de destino</label><select class="select cx-dest" id="cx-dest-' + i + '" data-i="' + i + '">' + opcoes + '</select></div>') + '</td>' +
-            '<td class="num">' + (ja || !it.texto ? '' : '<button class="btn btn-line btn-sm" type="button" data-act="caixa-importar" data-i="' + i + '">Importar</button>') + '</td></tr>';
+            '<td class="num">' + (vinculada ? '<a class="btn btn-line btn-sm" href="#/nexus/' + esc(vinculada.id) + '">Ver árvore</a>' : ja || !it.texto ? '' : '<button class="btn btn-line btn-sm" type="button" data-act="caixa-importar" data-i="' + i + '">Importar</button>') + '</td></tr>';
         });
         h += '</tbody></table></div><p class="muted small">' + c.itens.length + ' e-mail(s); ' + ligados + ' ligado(s) a uma requisição pelo código.</p>';
       }
@@ -303,7 +306,10 @@
     var ia = chat.ia && chat.ia.disponivel;
     A.topo('Cota · agente', 'ProcureRisk › Inteligência', '');
     var h = painelAgente(ia);
-    if (!ia) { A.view.innerHTML = h; return; }
+    if (!ia) {
+      if (chat.rascunho) h += '<section class="panel" id="nexus-pergunta"><h2>Pergunta para a Cota</h2><p>' + esc(chat.rascunho) + '</p><p class="muted">Para enviar a pergunta, conecte a IA local.</p><a href="#/nexus">Voltar à árvore</a></section>';
+      A.view.innerHTML = h; return;
+    }
     var boasVindas = { corpo: '<p>Quer entender algo? Pergunte: eu consulto só as fontes do projeto e as suas requisições, penso antes de responder e cito de onde tirei cada informação.</p>', fontes: [] };
     h += '<section class="panel"><h2 style="margin-bottom:12px">Perguntar à Cota</h2><div class="chat" id="chat">' + [boasVindas].concat(chat.msgs).map(function (m, i) { return htmlMsg(m, i - 1); }).join('') + '</div></section>';
     var modos = '<div class="modos-ia" role="radiogroup" aria-label="Como a Cota pensa">' +
@@ -417,7 +423,7 @@
       { t: 'Início', s: 'tela', h: '#/inicio' }, { t: 'Caixa de propostas', s: 'tela', h: '#/caixa' }, { t: 'Requisições', s: 'tela', h: '#/requisicoes' },
       { t: 'Assistente IA', s: 'tela', h: '#/assistente' }, { t: 'Fornecedores', s: 'tela', h: '#/fornecedores' }, { t: 'Preços de referência', s: 'tela', h: '#/precos' },
       { t: 'Decisões', s: 'tela', h: '#/decisoes' }, { t: 'Ajuda', s: 'tela', h: '#/ajuda' },
-      { t: 'Nova requisição', s: 'ação', h: '#/nova' }, { t: 'Abrir exemplo do PRD', s: 'ação', ex: 'prd' }, { t: 'Abrir exemplo com pendências', s: 'ação', ex: 'pendencia' }
+      { t: 'Árvore documental', s: 'Nexus', h: '#/nexus' }, { t: 'Nova requisição', s: 'ação', h: '#/nova' }, { t: 'Abrir exemplo do PRD', s: 'ação', ex: 'prd' }, { t: 'Abrir exemplo com pendências', s: 'ação', ex: 'pendencia' }
     ];
     var vistos = {};
     DB.listarAnalises().forEach(function (a) {
@@ -532,5 +538,9 @@
 
   A.telas.inicio = telaInicio;
   A.telas.caixa = telaCaixa;
+  A.perguntarNexus = function (codigo, fornecedor) {
+    chat.rascunho = 'Quais evidências e riscos justificam a situação de ' + (fornecedor || 'fornecedor sem nome') + ' na requisição ' + (codigo || 'sem código') + '?';
+    A.ir('#/assistente');
+  };
   A.telas.assistente = telaAssistente;
 })();

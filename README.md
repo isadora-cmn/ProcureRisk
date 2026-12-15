@@ -1,5 +1,11 @@
 <div align="center">
 
+<img src="site/assets/img/logo-simbolo.png" width="88" alt="Cubo ProcureRisk">
+
+# ProcureRisk
+
+[Árvore documental](#procurerisk-nexus) · [Gmail](docs/gmail.md) · [Plataforma](site/README.md)
+
 <img src="docs/img/banner.webp" alt="ProcureRisk: toda compra começa numa caixa de entrada bagunçada" width="100%">
 
 ### A Cota lê · o motor decide · a pessoa aprova
@@ -9,7 +15,7 @@ custo real, risco de atraso e quem aprova, com a origem de cada número.
 
 ![HTML, CSS e JS](https://img.shields.io/badge/HTML%20%C2%B7%20CSS%20%C2%B7%20JS-sem%20build-0B1033?style=flat-square)
 ![Python](https://img.shields.io/badge/servidor-Python%203-2EE6D6?style=flat-square&logo=python&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-22%20aceite%20%C2%B7%20196%20pytest-22C55E?style=flat-square)
+![Testes](https://img.shields.io/badge/testes-22%20aceite%20%C2%B7%20197%20pytest-22C55E?style=flat-square)
 ![Regras](https://img.shields.io/badge/regras-v2.0-8B5CF6?style=flat-square)
 ![Cota](https://img.shields.io/badge/agente%20Cota-96%25%20de%20acerto%20%C2%B7%200%20inventados-12C2B9?style=flat-square)
 ![Dados](https://img.shields.io/badge/dados-Compras.gov.br%20%C2%B7%20BrasilAPI-1F5FD6?style=flat-square)
@@ -29,6 +35,19 @@ custo real, risco de atraso e quem aprova, com a origem de cada número.
 <img src="docs/img/site.webp" alt="Página inicial do ProcureRisk com o cubo da identidade visual" width="100%">
 
 </div>
+
+## ProcureRisk Nexus
+
+![Árvore da requisição REQ-001 com três propostas de demonstração](docs/img/nexus.png)
+
+**Da caixa à decisão.** Em **Caixa de propostas**, faça a varredura, confira a requisição e importe. Selecione **Ver árvore** e clique no fornecedor para consultar o resumo, conferir os trechos destacados ou abrir o anexo. Para testar sem Gmail, use **Início → Exemplo do PRD**, revise os dados e abra **Nexus – Árvore**.
+
+- **Documentos** — O servidor local autenticado recupera PDF, TXT e CSV do Gmail sob demanda. Mensagens sem anexo têm link para o Gmail. Importações anteriores ao Nexus conservam o texto disponível, sem vínculo retroativo. As miniaturas usam trechos do texto extraído.
+- **Cálculo** — O custo direto soma preço unitário × quantidade e frete. O esperado acrescenta probabilidade de atraso × impacto. O motor só calcula o ranking econômico com premissas completas para todas as propostas válidas.
+- **Simulação** — Altere as premissas em **Simular risco**. Abra **Resumo** para conferir o ranking e clique em **Restaurar** para voltar. A simulação é temporária. O relatório usa o cenário salvo e a aprovação continua humana.
+- **Validação** — Com Edge e Playwright para Python, execute `python tests/visual_nexus.py pasta-de-capturas` na raiz. O teste usa mensagens simuladas e um navegador isolado. Execute `python -m pytest -q` para a suíte Python.
+
+
 
 ---
 

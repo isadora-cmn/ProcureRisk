@@ -349,6 +349,21 @@ class Manipulador(SimpleHTTPRequestHandler):
             return self.responder_json(200, json.dumps({"conectado": False, "erro": "Integração com o Gmail não encontrada."}).encode())
         q = urllib.parse.parse_qs(partes.query)
         try:
+            if partes.path == "/api/gmail/original":
+                mid, _, numero = q.get("id", [""])[0].partition(":")
+                if not _ID_GMAIL.fullmatch(mid) or not re.fullmatch(r"[1-9][0-9]{0,3}", numero):
+                    return self.json(400, {"erro": "Identificador inválido"})
+                try:
+                    tipo, dados = g.original(mid, int(numero))
+                except Exception:
+                    return self.json(404, {"erro": "Anexo indisponível"})
+                self.send_response(200)
+                self.send_header("Content-Type", tipo)
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Cache-Control", "private, no-store")
+                self.send_header("Content-Length", str(len(dados)))
+                self.end_headers()
+                return self.wfile.write(dados)
             if partes.path == "/api/gmail/status":
                 g.credenciais()
                 return self.responder_json(200, b'{"conectado": true}')

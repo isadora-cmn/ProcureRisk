@@ -156,7 +156,7 @@
     var passo = Math.min(Math.max(r.passo, 1), 5);
     if (a.passo !== passo) { a.passo = passo; DB.salvarAnalise(a); }
     topo((a.requisicao.codigo || 'Análise') + (a.requisicao.item ? ' · ' + a.requisicao.item : ''), 'Requisições › ' + PASSOS[passo - 1],
-      '<span class="chip chip-info">Regras v' + R.VERSAO_REGRAS + '</span>');
+      '<a class="chip chip-info" href="#/nexus/' + esc(a.id) + '">Nexus</a> <span class="chip chip-info">Regras v' + R.VERSAO_REGRAS + '</span>');
 
     var res = R.analisar(a);
     var feitos = { 1: R.validarRequisicao(a.requisicao).ok, 2: a.propostas.length > 0 && !a.propostas.some(function (p) { return !p.confirmada && !p.excluida; }), 3: !!res.recomendacao, 4: !!res.rankingEconomico };
@@ -306,7 +306,7 @@
     if (g.itens.indexOf(it.id) >= 0 || !it.texto) return false;
     if (a.propostas.length >= 20) return false;
     var p = adicionarProposta(a, it.texto, it.arquivo);
-    p.origemEmail = { remetente: it.remetente, data: it.data, assunto: it.assunto || '' };
+    p.origemEmail = { id: it.id, remetente: it.remetente, data: it.data, assunto: it.assunto || '' };
     if (it.codigo_origem !== undefined && (a.requisicao.codigo || '').trim()) {
       // de onde veio a ligação com a requisição; "conversa" só vale depois que o comprador confirma
       p.origemEmail.codigo = it.codigo || null;
