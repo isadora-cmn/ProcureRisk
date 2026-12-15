@@ -9,6 +9,8 @@
 
 Este documento explica o banco de dados do ProcureRisk: o que ele guarda, como as tabelas se ligam, de onde vem cada dado, como funciona o **robô de coleta** e quais cuidados de privacidade e segurança o projeto segue.
 
+**Sumário:** [1. Visão geral](#1-visão-geral) · [2. Arquitetura](#2-arquitetura) · [3. DER](#3-der) · [4. Tabelas](#4-tabelas) · [5. Regras de negócio](#5-regras-de-negócio-garantidas-pelo-banco) · [6. Robô de coleta](#6-robô-de-coleta) · [7. Origem dos dados](#7-origem-dos-dados) · [8. Privacidade e LGPD](#8-privacidade-e-lgpd) · [9. Segurança](#9-segurança) · [10. Migrações](#10-migrações) · [11. Testes](#11-qualidade-e-testes) · [12. Como montar do zero](#12-como-montar-o-banco-do-zero) · [13. Consultas](#13-consultas-de-exemplo) · [14. Limitações](#14-limitações-e-próximos-passos) · [15. Glossário](#15-glossário) · [Dicionário de dados](dicionario-de-dados.md)
+
 ## 1. Visão geral
 
 O ProcureRisk compara propostas de fornecedores e recomenda a compra de menor custo, considerando também o risco de atraso. O banco guarda dois grupos de dados:
@@ -492,3 +494,43 @@ SELECT codigo, item, quantidade, prazo_maximo_dias
 FROM requisicoes
 WHERE natureza = 'real';
 ```
+
+## 14. Limitações e próximos passos
+
+**Limitações de hoje:**
+
+- A plataforma ainda não lê nem grava no banco: as análises ficam no navegador e os preços vêm direto das APIs. As tabelas do núcleo da cotação estão prontas, mas vazias.
+- A coleta roda por comando, sem agendamento.
+- Só 2 itens têm CATMAT definido. Os outros 4 itens das requisições ainda não têm.
+- Preços de anos diferentes não são corrigidos pela inflação, e a unidade de fornecimento pode variar entre compras.
+- O e-mail comercial da Receita pode ser do escritório de contabilidade, não da empresa.
+- 5 PDFs de propostas são digitalizados (só imagem) e ficam sem texto.
+- O banco é local e não tem backup automático.
+
+**Próximos passos:**
+
+1. **Ligar a plataforma ao banco:** o `servidor.py` passa a ler preços e fornecedores do banco quando ele estiver ligado e continua funcionando sem banco.
+2. Definir o CATMAT dos 4 itens que faltam e coletar os preços.
+3. Comparar só preços com a mesma unidade de fornecimento.
+4. Agendar a coleta, por exemplo uma vez por semana.
+5. Montar o histórico de atrasos por fornecedor, para preencher `premissas_risco` com natureza `Histórico`.
+6. Backup com `pg_dump`, guardado fora do Git.
+
+## 15. Glossário
+
+| Termo | Significado |
+|---|---|
+| **CATMAT** | Catálogo de Materiais do governo federal. Cada item tem um código, como `464619` (termo-higrômetro digital) |
+| **UASG** | Unidade de Administração de Serviços Gerais: o código da unidade pública que fez a compra |
+| **CNPJ** | Cadastro Nacional da Pessoa Jurídica, o "CPF" da empresa. O banco aceita também o formato alfanumérico |
+| **CNAE** | Código da atividade econômica da empresa |
+| **MEI** | Microempreendedor Individual |
+| **Mediana** | O valor do meio quando os preços são ordenados. Ao contrário da média, não é puxada por um preço muito alto ou muito baixo |
+| **DER** | Diagrama Entidade-Relacionamento: o desenho das tabelas e das ligações |
+| **Chave primária (PK)** | Coluna que identifica cada linha sem repetir |
+| **Chave estrangeira (FK)** | Coluna que aponta para a linha de outra tabela. O banco garante que ela existe |
+| **NULL** | "Não informado". Diferente de 0 |
+| **Migração** | Arquivo SQL que cria ou muda tabelas, aplicado uma vez e em ordem |
+| **LGPD** | Lei Geral de Proteção de Dados Pessoais (Lei 13.709/2018) |
+| **Robô de coleta** | O programa do projeto (`cotacao/coleta.py`) que busca dados públicos e grava no banco |
+| **psycopg** | Biblioteca que liga o Python ao PostgreSQL |
