@@ -174,7 +174,7 @@ def test_fornecedores_pendentes_e_gravacao(conexao):  # noqa: F811
 def test_resumo_calcula_a_mediana(conexao):  # noqa: F811
     coleta.gravar_precos(conexao, coleta.coletar_precos(CATMAT, http=http_fixo(RESPOSTA), pausa=0))
     catmat, total, mediana, minimo, maximo, _ = coleta.resumo(conexao)[0]
-    assert (catmat, total, Decimal(str(mediana)), minimo, maximo) == (CATMAT, 3, Decimal("150"), Decimal("0.0345"), Decimal("289.9"))
+    assert (catmat, total, mediana, minimo, maximo) == (CATMAT, 3, Decimal("150"), Decimal("0.0345"), Decimal("289.9"))
 
 
 def test_comando_completo_no_banco(conexao, monkeypatch, capsys):  # noqa: F811
@@ -192,3 +192,20 @@ def test_comando_completo_no_banco(conexao, monkeypatch, capsys):  # noqa: F811
     assert "3 preço(s) lido(s), 3 novo(s)" in saida
     assert "2 de 2 fornecedor(es) gravado(s)" in saida
     assert "mediana R$ 150,00" in saida
+
+
+# ---------- revisão (Alessandra): mediana sem float e CPF só quando é o número inteiro ----------
+
+def test_numero_longo_no_fim_do_nome_nao_e_cortado_como_cpf():
+    """Só 11 dígitos soltos no fim são CPF; os últimos 11 de um número maior (ex.: um CNPJ) ficam."""
+    assert coleta.nome_empresa("EMPRESA 12345678000190") == "EMPRESA 12345678000190"
+    assert coleta.nome_empresa("JOAO PEREIRA 123.456.789-09") == "JOAO PEREIRA"
+
+
+def test_resumo_mediana_exata_em_decimal(conexao):  # noqa: F811
+    """percentile_cont devolve double precision (float); a mediana precisa ser NUMERIC exato (constituição III)."""
+    precos = coleta.coletar_precos(CATMAT, http=http_fixo(RESPOSTA), pausa=0)
+    coleta.gravar_precos(conexao, [p for p in precos if p.preco_unitario != Decimal("289.9")])
+    _, total, mediana, *_ = coleta.resumo(conexao)[0]
+    assert total == 2
+    assert isinstance(mediana, Decimal) and mediana == Decimal("75.01725")

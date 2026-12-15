@@ -32,7 +32,7 @@ PAUSA_S = 1.0           # entre chamadas, para não sobrecarregar as APIs do gov
 TAMANHO_PAGINA = 100
 PF_NOME = "Pessoa física (dado pessoal omitido)"
 _CNPJ = re.compile(r"^[0-9A-Z]{12}[0-9]{2}$")          # aceita o CNPJ alfanumérico
-_CPF_NO_FIM = re.compile(r"[\s\-]*\d{3}\.?\d{3}\.?\d{3}-?\d{2}\s*$")
+_CPF_NO_FIM = re.compile(r"[\s\-]*(?<![\d.\-/])\d{3}\.?\d{3}\.?\d{3}-?\d{2}\s*$")   # só um CPF inteiro, não o fim de um número maior
 
 
 # ---------- utilitários ----------
@@ -262,7 +262,9 @@ def gravar_fornecedor(conexao, fornecedor: Fornecedor) -> None:
 
 def resumo(conexao) -> list[tuple]:
     """Por CATMAT: quantos preços, mediana, mínimo, máximo e a última coleta."""
-    sql = ("SELECT catmat, count(*), percentile_cont(0.5) WITHIN GROUP (ORDER BY preco_unitario), "
+    # Mediana exata em NUMERIC: média dos dois valores do meio (percentile_cont devolveria float).
+    sql = ("SELECT catmat, count(*), (percentile_disc(0.5) WITHIN GROUP (ORDER BY preco_unitario) "
+           "+ percentile_disc(0.5) WITHIN GROUP (ORDER BY preco_unitario DESC)) / 2, "
            "min(preco_unitario), max(preco_unitario), max(coletado_em) "
            "FROM precos_publicos GROUP BY catmat ORDER BY catmat")
     return conexao.execute(sql).fetchall()
