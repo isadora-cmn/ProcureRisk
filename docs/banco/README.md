@@ -350,3 +350,27 @@ Todo dado que vem de fora guarda **de onde veio** e **quando chegou**. Assim, qu
 | `migracoes_aplicadas` | `arquivo`: o arquivo da migração | `aplicada_em` |
 
 Exemplo: para saber de onde saiu um preço público, basta consultar `fonte_url` e `coletado_em` daquela linha ([seção 13](#13-consultas-de-exemplo)).
+
+## 8. Privacidade e LGPD
+
+O projeto segue os princípios da LGPD (Lei 13.709/2018), principalmente **finalidade**, **necessidade** (guardar só o necessário) e **transparência**. Esta seção descreve os cuidados adotados. Ela não é um parecer jurídico.
+
+| Dado pessoal | O que acontece |
+|---|---|
+| CPF | Nunca é gravado. Quando quem vendeu ao governo é pessoa física, o preço fica, mas o nome vira `Pessoa física (dado pessoal omitido)` e o CPF não entra nem na chave do registro |
+| CPF no nome de MEI | O nome de um MEI costuma terminar com o CPF do dono. Esses dígitos são removidos antes de gravar |
+| Sócios | Vêm na resposta da BrasilAPI e são descartados |
+| Telefones | Descartados |
+| E-mail | Só fica a caixa de setor da empresa (`vendas@`, `contato@`, `comercial@`...) em domínio próprio. E-mail com nome de pessoa ou de provedor gratuito (Gmail, Hotmail, Outlook...) é descartado |
+| E-mails reais do Gmail | Nunca vão para o banco, porque trazem informação comercial sigilosa |
+| Propostas públicas | Entram só com os dados pessoais já mascarados na origem ([docs/publicas.md](../publicas.md)) |
+
+| Princípio | Como aparece no projeto |
+|---|---|
+| Finalidade | Dados públicos servem só como referência de preço e de situação cadastral (D08) |
+| Necessidade | Só as colunas necessárias. O dado pessoal é descartado antes de chegar ao banco |
+| Transparência e qualidade | Cada dado tem fonte e data ([seção 7](#7-origem-dos-dados)) |
+| Segurança | Senha fora do código e banco fora do Git ([seção 9](#9-segurança)) |
+| Separação | Dado fictício marcado e separado do real (`natureza`) |
+
+Os testes automáticos conferem esses cuidados: CPF no nome, pessoa física, sócios, telefones e e-mails pessoais ([seção 11](#11-qualidade-e-testes)).
