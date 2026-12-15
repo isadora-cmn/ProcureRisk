@@ -283,3 +283,23 @@ erDiagram
 | `migracoes_aplicadas` | Quais migrações já rodaram | `python -m cotacao.banco migrar` |
 
 Cada coluna, com tipo, se é obrigatória, descrição e exemplo, está no **[Dicionário de dados](dicionario-de-dados.md)**.
+
+## 5. Regras de negócio garantidas pelo banco
+
+Estas regras estão no próprio esquema (tipos, `CHECK`, `UNIQUE` e chaves estrangeiras). Se um programa tentar gravar algo que quebre uma delas, o PostgreSQL recusa. A regra não depende de quem escreveu o código lembrar dela.
+
+| Regra do projeto | Como o banco garante |
+|---|---|
+| **Campo não informado é `NULL`, nunca 0** (D04) | Preço, frete e prazo da proposta aceitam `NULL`. O 0 só aparece quando o e-mail diz, como no frete grátis |
+| **Dinheiro sem `float`** (RN01) | Valores das propostas em centavos inteiros (`BIGINT`). Preço público em `NUMERIC`, exatamente como a fonte publicou |
+| **A situação da proposta não é gravada** (D01) | Não existe coluna de situação. Válida, pendente ou eliminada é sempre recalculada pelo motor de regras |
+| **p entre 0 e 1, com 6 casas** (RN04) | `NUMERIC(7,6)` com `CHECK` de 0 a 1, a mesma precisão da plataforma (migração 004) |
+| **Premissa diz se é hipótese ou histórico** (D05) | `premissas_risco.natureza` só aceita `Hipótese` ou `Histórico` |
+| **Valores não negativos** | `CHECK` de 0 ou mais em preço, frete, prazo e perda. Quantidade maior que 0 |
+| **CNPJ no formato certo** | 14 caracteres sem pontuação, aceitando o CNPJ alfanumérico |
+| **Texto obrigatório não pode ser vazio** | `CHECK (btrim(...) <> '')` em item, nome, fornecedor e título |
+| **Uma evidência por campo** | `UNIQUE (proposta_id, campo)` em `evidencias` |
+| **Fictício nunca se mistura com real** | Coluna `natureza` em `requisicoes` e `emails_propostas`. E-mail público só entra com o link da fonte |
+| **Coletar de novo não duplica** | `UNIQUE` em `precos_publicos.chave_origem`, `emails_propostas.codigo` e `requisicoes.codigo` |
+| **Apagar uma requisição não deixa sobras** | Requisitos, propostas, conferências, evidências e premissas são apagados junto (`ON DELETE CASCADE`). A decisão de compra fica e só perde a ligação (`ON DELETE SET NULL`) |
+| **Dado público é referência, nunca regra** (D08) | Os dados do robô ficam em tabelas separadas e nenhuma regra do ranking lê delas |
