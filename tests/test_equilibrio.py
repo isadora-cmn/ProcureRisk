@@ -43,3 +43,21 @@ def test_ca01_2_no_ponto_os_custos_esperados_empatam():
 
 def test_ca01_3_ordem_nao_importa():
     assert ponto_equilibrio(*B, *A) == ponto_equilibrio(*A, *B)
+
+
+# T03: sem ponto de virada (CA-02.x)
+def test_ca02_1_mesma_probabilidade_sem_ponto():
+    r = ponto_equilibrio("A", 100_000, 100_000, "B", 120_000, 100_000)
+    assert r.L is None and r.vencedor == "A"
+    assert "probabilidades iguais" in r.motivo
+
+
+def test_ca02_2_dominancia_sem_ponto():
+    r = ponto_equilibrio("B", 120_000, 200_000, "A", 100_000, 50_000)
+    assert r.L is None and r.vencedor == "A"
+    assert "mais barata e mais segura" in r.motivo
+
+
+def test_ca02_3_mesmo_custo_direto_da_zero():
+    r = ponto_equilibrio("B", 100_000, 200_000, "A", 100_000, 100_000)
+    assert r.L == 0 and r.acima == "A"

@@ -35,6 +35,17 @@ def ponto_equilibrio(nome_a: str, D_a: int, p_a: int, nome_b: str, D_b: int, p_b
     _validar(D_b, p_b)
     # Normaliza: "barata" é a de menor D (empate: menor p). Garante a simetria.
     (nb, Db, pb), (nc, Dc, pc) = sorted([(nome_a, D_a, p_a), (nome_b, D_b, p_b)], key=lambda x: (x[1], x[2]))
+    if pb == pc:
+        if Db == Dc:
+            return Equilibrio(L=None, motivo="Mesmo custo direto e probabilidades iguais: as duas empatam para qualquer perda.")
+        return Equilibrio(L=None, vencedor=nb,
+                          motivo=f"Com probabilidades iguais, a perda não muda a diferença: {nb} vence sempre.")
+    if Db == Dc:
+        return Equilibrio(L=0, acima=nb,
+                          motivo=f"Mesmo custo direto: para qualquer perda acima de R$ 0,00 vence {nb}, de menor probabilidade.")
+    if pb < pc:
+        return Equilibrio(L=None, vencedor=nb,
+                          motivo=f"{nb} é mais barata e mais segura: vence para qualquer perda.")
     L = dividir_half_up((Dc - Db) * ESCALA_P, pb - pc)
     return Equilibrio(L=L, abaixo=nb, acima=nc,
                       motivo=f"Até {formatar_brl(L)} de perda vence {nb}; acima disso vence {nc}.")

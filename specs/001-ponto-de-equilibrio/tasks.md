@@ -25,7 +25,7 @@
   - **Critério Green:** normalizar a ordem e calcular L* com `dividir_half_up`.
   - **Verificação:** `python -m pytest tests/test_equilibrio.py -v`
 
-- [ ] **T03: Sem ponto de virada (CA-02.1, CA-02.2, CA-02.3)**
+- [x] **T03: Sem ponto de virada (CA-02.1, CA-02.2, CA-02.3)**
   - **Arquivos:** os mesmos.
   - **Ação:** testar p iguais, dominância e D iguais (L* = 0), com `vencedor` e `motivo` certos.
   - **Critério Red:** falham antes de tratar os casos especiais.
