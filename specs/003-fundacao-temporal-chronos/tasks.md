@@ -7,4 +7,4 @@
 - [x] **T05** Cena 3D (Three.js local, carregada sob demanda) com significado em cada eixo.
 - [x] **T06** Tela Chronos Espacial: linha do tempo completa, painéis, registro em texto, global, API da Cota.
 - [x] **T07** Teste de tela (CA-07, CA-08, CA-10, CA-11), celular, regressão completa.
-- [ ] **T08** Aprovação da dupla; depois, trocar a aba "Chronos 3D" pelo Chronos Espacial (sem apagar a SPEC-002 do histórico).
+- [x] **T08** Aprovado pela Alessandra em 15/12/2026: aba "Chronos 3D" retirada; `#/nexus/chronos` agora abre o Chronos Espacial. A SPEC-002 fica no histórico do Git.

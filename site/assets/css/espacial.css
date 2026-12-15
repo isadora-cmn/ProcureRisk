@@ -117,6 +117,8 @@
 .c3-tag.c3-c-revisao { color: var(--c3-revisao); } .c3-tag.c3-c-risco { color: var(--c3-risco); } .c3-tag.c3-c-decisao { color: var(--c3-decisao); }
 .c3-tag.c3-sit-valida { color: var(--c3-valida); } .c3-tag.c3-sit-pendente { color: var(--c3-pendente); } .c3-tag.c3-sit-eliminada { color: #e28b9b; } .c3-tag.c3-sit-excluida { color: #9aa2b4; }
 
+.c3-links { display: flex; gap: 18px; flex-wrap: wrap; margin: 14px 0; }
+
 /* linha do tempo */
 .c3-tempo { background: #0d1424; border: 1px solid #1d2840; border-top: 1px solid var(--c3-linha2); border-radius: 0 0 14px 14px; padding: 10px 16px 12px; color: var(--c3-tx); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; align-items: center; font: 13px Inter, sans-serif; }
 .c3-transporte { display: flex; gap: 4px; align-items: center; }

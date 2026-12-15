@@ -1,6 +1,6 @@
 # SPEC-003 — Fundação temporal e Chronos Espacial
 
-**Status:** implementada (aguarda aprovação da dupla para substituir o Chronos 3D da SPEC-002)
+**Status:** implementada e aprovada; substituiu o Chronos 3D da SPEC-002 (15/12/2026)
 **Origem:** "ProcureRisk — Spatial Intelligence", §4 (Chronos) e §18 Etapas 1 e 2
 **Constituição:** princípios I (a IA nunca calcula), II (ausente não é zero), III (inteiros), IV (reprodutibilidade), V (entradas não confiáveis), VI (privacidade), VIII (SDD + TDD)
 

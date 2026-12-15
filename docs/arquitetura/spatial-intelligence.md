@@ -14,7 +14,7 @@ Regra geral seguida: **só acrescentar**. Nada existente foi removido ou trocado
 | Integrações | `cotacao/gmail.py` (só leitura), `pdf.py`, `planilha.py`, `fontes.py` (Compras.gov, BrasilAPI) | Data do e-mail = data efetiva no Chronos. Preços públicos = base futura do Atlas (com fonte citada). |
 | Servidor local | `site/servidor.py` | Login (`acesso.py`), Gmail e IA atrás de `/api/`. A IA não fica exposta publicamente. |
 | Banco | `banco/migracoes/001–004`, `cotacao/banco.py` (PostgreSQL, opcional) | Ainda não guarda eventos; a migração do registro para o banco é etapa futura. |
-| Nexus | `nexus.js`, `nexus-historico.js`, `nexus-chronos.js` | Árvore da requisição, árvore por tema, galeria, Chronos 3D (CSS, SPEC-002) e agora Chronos Espacial (WebGL, SPEC-003). |
+| Nexus | `nexus.js`, `nexus-historico.js`, `nexus-espacial.js` | Árvore da requisição, árvore por tema, galeria e Chronos Espacial (WebGL, SPEC-003, que substituiu o Chronos 3D da SPEC-002). |
 | Testes | `tests/` (pytest) + scripts `tests/visual_*.py` (Edge + Playwright) | 226 passam, 10 pulados (banco sem PostgreSQL ligado). |
 | Processo | `.specify/memory/constitution.md`, `specs/NNN-*` | SDD + TDD. Cada etapa abaixo vira uma spec. |
 
@@ -29,7 +29,7 @@ Todas as visões devem ler a mesma tríade: **requisição + momento (k ou insta
 | Etapa | Situação | Base técnica proposta | Cuidados |
 |---|---|---|---|
 | 1. Fundação temporal | **feita (SPEC-003)** | `tempo.js` | Levar o registro ao PostgreSQL quando a dupla decidir (tabela de eventos só de acréscimo). |
-| 2. Chronos | **feito (SPEC-003)**, aguarda aprovação para substituir o Chronos 3D | Three.js r158 local | Ver limitações no `plan.md`. |
+| 2. Chronos | **feito (SPEC-003)**, aprovado; o Chronos 3D foi retirado | Three.js r158 local | Ver limitações no `plan.md`. |
 | 3. Prism e Trace | a fazer | Prism: mesma cena, camadas explodidas por etapa (documento → extração → revisão → regra → decisão). Trace: cadeia W3C PROV a partir dos eventos (`fonte`, `evidencia`, `autor`, `versaoRegras`). | Nada de camadas decorativas: cada camada é um tipo de evidência real. |
 | 4. Atlas | a fazer | Globe.GL ou Deck.GL, carregados sob demanda | Só coordenadas reais (UF/município de fontes públicas); nada de localização inventada. |
 | 5. Horizon e Oracle | a fazer | Plotly (superfície/dispersão), fronteira de Pareto custo × prazo × risco com o motor; Oracle reaproveita `cotacao/equilibrio.py` (ex.: R$ 8.000 × R$ 9.300 → limiar R$ 1.300). | Superfícies só de cenários calculados. |

@@ -31,7 +31,7 @@
   A.telas.nexus = route => {
     const H = window.PRNexusHist, partes = location.hash.split('/');
     if (partes[2] === 'tema') return H.tema(decodeURIComponent(partes[3] || ''), decodeURIComponent(partes[4] || ''));
-    if (partes[2] === 'chronos') return window.PRNexusChronos.tela(decodeURIComponent(partes[3] || ''));
+    if (partes[2] === 'chronos') return window.PRNexusEspacial.tela(decodeURIComponent(partes[3] || ''));  // endereço antigo do Chronos 3D
     if (partes[2] === 'espacial') return window.PRNexusEspacial.tela(decodeURIComponent(partes[3] || ''));
     if (partes[2] === 'fornecedores') return H.fornecedores(decodeURIComponent(partes[3] || ''), decodeURIComponent(partes[4] || ''));
     /* Só as requisições do período escolhido aparecem na lista (a aberta continua acessível). */

@@ -17,7 +17,7 @@ Tudo o que foi feito aqui é acréscimo:
 | `nexus-historico.js` | +1 aba | "Chronos Espacial" |
 | `nexus.js` | +1 rota | `#/nexus/espacial[/id \| todas \| demo]` |
 
-Nenhuma tela existente mudou de comportamento. O Chronos 3D da SPEC-002 continua na aba dele até a aprovação.
+Nenhuma outra tela mudou de comportamento. Depois da aprovação (T08), o Chronos 3D da SPEC-002 foi retirado e o endereço `#/nexus/chronos` passou a abrir o Chronos Espacial.
 
 ## Decisões
 1. **Registro por diferença no salvamento.** `tempo.js` envolve `PRDados.salvarAnalise`: lê o estado salvo antes,
@@ -53,7 +53,7 @@ Nenhuma tela existente mudou de comportamento. O Chronos 3D da SPEC-002 continua
 ## Testes
 - `tests/test_tempo.py` (pytest + Edge): CA-01 a CA-09, inclusive "sem vazamento do futuro".
 - `tests/visual_espacial.py` (script): CA-07, CA-08, CA-10, CA-11 pela interface real, com capturas de tela.
-- Regressão: suíte completa, `tests/visual_chronos.py` e `tests/visual_nexus.py`.
+- Regressão: suíte completa e `tests/visual_nexus.py`.
 
 ## Limitações conhecidas
 - Requisições antigas: a hora exata das revisões não existe; aparecem como "registrado até" o último salvamento.

@@ -107,6 +107,12 @@ with sync_playwright() as pw:
     pg.wait_for_timeout(300)
     assert pg.locator('.c3-canvas').count() == 0 and pg.evaluate('typeof window.PRChronos') == 'undefined'
 
+    # 9b. Chronos 3D antigo retirado: sem aba, e o endereço antigo abre o Chronos Espacial
+    pg.goto(URL + '#/nexus/chronos')
+    pg.wait_for_selector('.c3-canvas')
+    assert pg.locator('.nx-abas a[href^="#/nexus/chronos"]').count() == 0
+    assert pg.locator('.nx-abas a', has_text='Chronos Espacial').count() == 1
+
     # 10. Celular: palco e painel empilhados, sem estourar a largura
     pg.set_viewport_size({'width': 390, 'height': 844})
     pg.goto(URL + '#/nexus/espacial/demo')

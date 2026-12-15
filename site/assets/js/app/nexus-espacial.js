@@ -1,7 +1,7 @@
 /* ProcureRisk Nexus — Chronos Espacial (specs/003-fundacao-temporal-chronos).
    Reconstrução da cotação no tempo, evento a evento, em 3D (WebGL) com alternativa em texto.
    Os estados vêm da fundação temporal (tempo.js) e os resultados do motor de regras (regras.js).
-   Esta tela só mostra; não salva nada e não muda nenhuma análise. O Chronos 3D antigo continua na aba dele. */
+   Esta tela só mostra; não salva nada e não muda nenhuma análise. Substituiu o Chronos 3D da SPEC-002. */
 (() => {
   const A = window.PRApp, DB = window.PRDados, R = window.PRRegras, T = window.PRTempo, e = A.esc;
   const SIT = { valida: 'Válida', pendente: 'Pendente', eliminada: 'Eliminada', excluida: 'Excluída' };
@@ -181,7 +181,7 @@
           <p class="small muted">Cada linha tem a data em que o fato aconteceu e a data em que a plataforma ficou sabendo. O resultado de cada momento usa só o que já era conhecido nele.</p></div>
         <ol class="c3-diario">${L.evs.map((ev, i) => `<li data-n="${i + 1}" data-cat="${cat(ev)}"><button type="button"><time>${e(quando(ev.dataConhecimento))}${ev.dataIncerta ? '<abbr title="Hora exata desconhecida: registrado até esta data">*</abbr>' : ''}</time><b>${e(rotuloTipo(ev))}</b><span>${e(frase(ev))}</span></button></li>`).join('')}</ol>
       </details>
-      ${L.tipo === 'global' ? '' : `<p class="chr-links">${demo ? '' : `<a href="#/nexus/${encodeURIComponent(L.a.id)}">Árvore da requisição</a><a href="#/analise/${encodeURIComponent(L.a.id)}/3">Comparação</a>`}<a href="#/nexus/chronos${demo ? '' : '/' + encodeURIComponent(L.a.id)}">Chronos 3D (versão anterior)</a></p>`}
+      ${L.tipo === 'global' || demo ? '' : `<p class="c3-links"><a href="#/nexus/${encodeURIComponent(L.a.id)}">Árvore da requisição</a><a href="#/analise/${encodeURIComponent(L.a.id)}/3">Comparação</a><a href="#/analise/${encodeURIComponent(L.a.id)}/5">Relatório</a></p>`}
     </section>`;
     H.ligar(A.view);
     sessao = iniciar(L, escopo);

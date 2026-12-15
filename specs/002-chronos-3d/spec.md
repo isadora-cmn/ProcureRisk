@@ -1,5 +1,7 @@
 # Especificação: Chronos 3D, a cotação reconstruída no tempo
 
+> **Substituída** pela SPEC-003 (Chronos Espacial) em 15/12/2026. A aba e o código foram retirados; esta spec fica como histórico.
+
 **ID:** SPEC-002
 **Domínio:** Nexus (visualização)
 **Atende:** RF06, RF10 e RF12 do `docs/prd.md`. Referências em `docs/referencias-visuais/README.md` (seção "Chronos 3D").
