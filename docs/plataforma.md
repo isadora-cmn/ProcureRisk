@@ -122,6 +122,7 @@ flowchart LR
 | **Risco** (passo 4) | Chance de atraso, perda e fonte; os dois rankings lado a lado. | <img src="img/risco.webp" width="260"> |
 | **Relatório** (passo 5) | Recomendação, alçada, evidências; JSON, PDF e registro da decisão. | <img src="img/relatorio.webp" width="260"> |
 | **Cota · agente** | Painel do agente e conversa com as fontes do projeto. | <img src="img/agente.webp" width="260"> |
+| **Nexus · árvore** | A requisição no centro e cada fornecedor como galho: evidências destacadas, anexo original do Gmail, simulação de risco temporária e pergunta pronta para a Cota. | <img src="img/nexus.png" width="260"> |
 | **Fornecedores** | Consulta de CNPJ em base pública e preços já propostos. | <img src="img/fornecedores.webp" width="260"> |
 | **Preços de referência** | Quanto o governo pagou pelo mesmo item (Compras.gov.br). | <img src="img/precos.webp" width="260"> |
 | **Decisões** | Registro das decisões do projeto e das compras, com contexto e alternativas. | — |
@@ -171,7 +172,7 @@ Os exemplos da plataforma usam dados fictícios.
 
 | O quê | Resultado |
 |---|---|
-| Testes automáticos (pytest) | **196** passando |
+| Testes automáticos (pytest) | **198** passando |
 | Testes de aceite no navegador (CA01–CA21 + determinismo) | **22 de 22** |
 | Acerto da Cota nos 30 e-mails anotados | **96%** (regras: 90%) |
 | Valores inventados pela Cota | **0** (regras: 1) |

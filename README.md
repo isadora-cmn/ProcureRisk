@@ -1,11 +1,5 @@
 <div align="center">
 
-<img src="site/assets/img/logo-simbolo.png" width="88" alt="Cubo ProcureRisk">
-
-# ProcureRisk
-
-[Árvore documental](#procurerisk-nexus) · [Gmail](docs/gmail.md) · [Plataforma](site/README.md)
-
 <img src="docs/img/banner.webp" alt="ProcureRisk: toda compra começa numa caixa de entrada bagunçada" width="100%">
 
 ### A Cota lê · o motor decide · a pessoa aprova
@@ -15,12 +9,12 @@ custo real, risco de atraso e quem aprova, com a origem de cada número.
 
 ![HTML, CSS e JS](https://img.shields.io/badge/HTML%20%C2%B7%20CSS%20%C2%B7%20JS-sem%20build-0B1033?style=flat-square)
 ![Python](https://img.shields.io/badge/servidor-Python%203-2EE6D6?style=flat-square&logo=python&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-22%20aceite%20%C2%B7%20197%20pytest-22C55E?style=flat-square)
+![Testes](https://img.shields.io/badge/testes-22%20aceite%20%C2%B7%20198%20pytest-22C55E?style=flat-square)
 ![Regras](https://img.shields.io/badge/regras-v2.0-8B5CF6?style=flat-square)
 ![Cota](https://img.shields.io/badge/agente%20Cota-96%25%20de%20acerto%20%C2%B7%200%20inventados-12C2B9?style=flat-square)
 ![Dados](https://img.shields.io/badge/dados-Compras.gov.br%20%C2%B7%20BrasilAPI-1F5FD6?style=flat-square)
 
-[**A proposta**](site/proposta.html) · [**Cota, o agente**](#-cota-o-agente-de-propostas) · [**Como rodar**](#-como-rodar) · [**Demo online**](#-demo-online-vercel) · [**Funcionalidades**](#-funcionalidades) · [**Telas**](#telas) · [**Dados reais**](#-dados-públicos-reais) · [**Atividade da Aula 04**](#-atividade-da-aula-04-protótipo-clicável) · [**PRD**](docs/prd.md) · [**Tech Design**](docs/design.md)
+[**A proposta**](site/proposta.html) · [**Cota, o agente**](#-cota-o-agente-de-propostas) · [**Nexus**](#-nexus--a-árvore-da-requisição) · [**Como rodar**](#-como-rodar) · [**Demo online**](#-demo-online-vercel) · [**Funcionalidades**](#-funcionalidades) · [**Telas**](#telas) · [**Dados reais**](#-dados-públicos-reais) · [**Atividade da Aula 04**](#-atividade-da-aula-04-protótipo-clicável) · [**PRD**](docs/prd.md) · [**Tech Design**](docs/design.md)
 
 <br>
 
@@ -35,19 +29,6 @@ custo real, risco de atraso e quem aprova, com a origem de cada número.
 <img src="docs/img/site.webp" alt="Página inicial do ProcureRisk com o cubo da identidade visual" width="100%">
 
 </div>
-
-## ProcureRisk Nexus
-
-![Árvore da requisição REQ-001 com três propostas de demonstração](docs/img/nexus.png)
-
-**Da caixa à decisão.** Em **Caixa de propostas**, faça a varredura, confira a requisição e importe. Selecione **Ver árvore** e clique no fornecedor para consultar o resumo, conferir os trechos destacados ou abrir o anexo. Para testar sem Gmail, use **Início → Exemplo do PRD**, revise os dados e abra **Nexus – Árvore**.
-
-- **Documentos** — O servidor local autenticado recupera PDF, TXT e CSV do Gmail sob demanda. Mensagens sem anexo têm link para o Gmail. Importações anteriores ao Nexus conservam o texto disponível, sem vínculo retroativo. As miniaturas usam trechos do texto extraído.
-- **Cálculo** — O custo direto soma preço unitário × quantidade e frete. O esperado acrescenta probabilidade de atraso × impacto. O motor só calcula o ranking econômico com premissas completas para todas as propostas válidas.
-- **Simulação** — Altere as premissas em **Simular risco**. Abra **Resumo** para conferir o ranking e clique em **Restaurar** para voltar. A simulação é temporária. O relatório usa o cenário salvo e a aprovação continua humana.
-- **Validação** — Com Edge e Playwright para Python, execute `python tests/visual_nexus.py pasta-de-capturas` na raiz. O teste usa mensagens simuladas e um navegador isolado. Execute `python -m pytest -q` para a suíte Python.
-
-
 
 ---
 
@@ -97,6 +78,29 @@ O painel **Cota · agente** mostra propostas lidas, campos preenchidos, correç�
 Quando não tem certeza, a Cota deixa o campo em branco: nos 120 campos, deixou 5 em branco e não chutou nenhum. De 30 a 75 s por e-mail numa GPU de notebook, enquanto você faz outra coisa. Para repetir: `python -m cotacao.avaliar exemplos/corpus --extrator cota`.
 
 Nenhum texto de e-mail sai do computador. Sem o Ollama, a plataforma segue com a leitura por regras e avisa no cartão.
+
+---
+
+## 🌳 Nexus · a árvore da requisição
+
+<img src="docs/img/nexus.png" alt="Árvore da requisição REQ-001 com três propostas" width="100%">
+
+A requisição no centro e cada fornecedor como um galho. **Da caixa à decisão em um clique.**
+
+| Faça | O que acontece |
+|---|---|
+| Clique num **fornecedor** | Abre o resumo: situação, custo direto, motivos e cada valor com a origem (leitura por regras, lida pela Cota ou digitado) |
+| Clique num **trecho** | O texto do e-mail abre com aquele trecho destacado |
+| **Ler documento completo** | O servidor local busca no Gmail o PDF, TXT ou CSV original, sob demanda e sem gravar em disco |
+| **Simular risco** | Testa outras chances de atraso e perdas; a árvore mostra quem passa a ser recomendado. **Restaurar** volta ao cenário salvo |
+| **Resumo** (na raiz) | Ranking, pendências e alçada da requisição |
+| **Perguntar à Cota** | Abre a Cota com uma pergunta pronta sobre aquele fornecedor |
+
+- **Vários documentos do mesmo fornecedor** (mesmo CNPJ ou nome) ficam juntos num galho só.
+- **Na Caixa de propostas**, e-mail já importado ganha o botão **Ver árvore**.
+- **A simulação é temporária:** o relatório usa o cenário salvo e a aprovação continua sendo de uma pessoa.
+- **Para testar sem Gmail:** Início → **Exemplo do PRD** → **Confirmar todas** → **Nexus – Árvore**.
+- **Teste visual:** `python tests/visual_nexus.py pasta-de-capturas` (Edge + Playwright, com mensagens simuladas).
 
 ---
 
@@ -261,7 +265,7 @@ A revisão dos dados extraídos é interativa no terminal. `--confirmar-tudo` fa
 ```bash
 python -m pip install -r requirements.txt   # só o pytest
 python -m pip install pypdf                  # para os testes de PDF
-python -m pytest                            # 196 testes: CA01–CA21, CLI, PDF, CSV, Gmail, login, alertas, estudo de caso, 80 ofertas, injeção, logs, IA com dublês, agente Cota
+python -m pytest                            # 198 testes: CA01–CA21, CLI, PDF, CSV, Gmail, login, alertas, estudo de caso, 80 ofertas, injeção, logs, IA com dublês, agente Cota
 ```
 
 ### IA e agentes (P1–P7)
@@ -400,7 +404,7 @@ ProcureRisk/
 | Protótipo clicável desktop | ✅ Aula 04 |
 | Site institucional | ✅ |
 | Plataforma web com dados públicos | ✅ |
-| Testes de aceite | ✅ 22/22 no navegador · 196 no pytest |
+| Testes de aceite | ✅ 22/22 no navegador · 198 no pytest |
 | CLI em Python (Tech Design) | ✅ `python -m cotacao` |
 | IA e agentes (P1–P7) | ✅ implementados na CLI |
 | Cota, agente de propostas | ✅ fila automática, evidência conferida, 96% de acerto medido (P1) |

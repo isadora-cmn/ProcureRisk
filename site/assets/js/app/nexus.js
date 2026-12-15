@@ -3,6 +3,7 @@
   const A = window.PRApp, DB = window.PRDados, R = window.PRRegras;
   const e = A.esc, money = n => n == null ? 'Em revisão' : R.formatarBRL(n);
   const name = result => result.recomendacao?.fornecedor || 'Sem recomendação';
+  const ORIGEM = {extrator:'leitura por regras', cota:'lida pela Cota', manual:'digitado'};
   const groupKey = p => p.cnpj?.replace(/\D/g,'') || p.fornecedor?.trim().toLowerCase() || p.id;
   const icon = '<svg width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#829cc9" stroke-width="2"><path d="M20 2 36 11V29L20 38 4 29V11Z M4 11 20 20 36 11 M20 20V38"/></svg>';
 
@@ -78,7 +79,7 @@
         <h3>${status(v)} · ${money(v.D)}</h3>
         <p>${e((v.motivos || []).join(' · '))}</p>
         <p>Preço unitário × ${e(req.quantidade)} + frete · Limite de ${e(req.prazoMaximo)} dias</p>
-        ${Object.entries({preco:'Preço un. (R$)',frete:'Frete (R$)',prazo:'Prazo (dias)',pagamento:'Pagamento',cnpj:'CNPJ'}).map(([k,label])=>`<p><strong>${label}</strong> · ${e(p[k] || '—')} <small>${e(p.origem?.[k])}</small>
+        ${Object.entries({preco:'Preço un. (R$)',frete:'Frete (R$)',prazo:'Prazo (dias)',quantidade:'Quantidade',pagamento:'Pagamento',cnpj:'CNPJ'}).map(([k,label])=>`<p><strong>${label}</strong> · ${e(p[k] || '—')} <small>${e(ORIGEM[p.origem?.[k]] || p.origem?.[k] || '')}</small>
         ${p.evidencias?.[k]?`<button class="evidence" data-key="${k}">“${e(p.evidencias[k])}”</button>`:''}</p>`).join('')}
         ${mid?`<a target="_blank" rel="noopener noreferrer" href="https://mail.google.com/mail/u/0/#all/${mid}">Abrir e-mail no Gmail ↗</a>`:''}
         <button class="btn btn-line" id="ask">Perguntar à Cota</button> <button class="btn btn-grad" id="read">${mid && mail.id.includes(':')?'Ler documento completo':'Ler texto importado'}</button>
@@ -117,7 +118,7 @@
           const i = docs.find(j=>result.propostas[j].id===result.recomendacao?.id) ?? docs.find(j=>result.propostas[j].situacao==="valida") ?? docs[0];
           const p = a.propostas[i], v = result.propostas[i];
           return `<div><button class="leaf" data-i="${i}"><span class="paper">${e((p.texto || '').slice(0,95))}<b>${docs.length>1?docs.length+' docs':/\.pdf$/i.test(p.arquivo)?'PDF':/\.csv$/i.test(p.arquivo)?'CSV':'TXT'}</b></span>
-          <span><strong>${e(p.fornecedor || 'Sem nome')}</strong><em>${money(v.D)}</em><small class="${v.situacao} ${result.recomendacao?.id===v.id?'recommended':''}" >${status(v)}</small>
+          <span><strong>${e(p.fornecedor || 'Sem nome')}</strong><em>${money(v.D)}</em><small class="${v.situacao} ${result.recomendacao?.id===v.id?'recommended':''}" >${status(v)}</small>${p.cota?.estado==='lida'?' <small class="cota">Lida pela Cota</small>':''}
           ${zoom>1.1?`<br>${e(p.prazo || '—')} dias · ${e(p.arquivo)}`:''}</span></button></div>`;
         }).join('') || '<a class="btn btn-grad" href="#/caixa">Importar do Gmail</a>'}</div>`;
       const leaves = find('.leaves');
