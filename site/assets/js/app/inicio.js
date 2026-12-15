@@ -371,7 +371,7 @@
     return { itens: (c.itens || []).filter(function (it) { return !jaImportado(it, lista); }) };
   }
 
-  function abrirDoc(d) { A.ir('#/nexus/' + encodeURIComponent(d.aid) + '/' + encodeURIComponent(d.pid)); }
+  function abrirDoc(d) { A.ir('#/nexus/' + encodeURIComponent(d.aid) + (d.pid ? '/' + encodeURIComponent(d.pid) : '')); }
 
   /* Resposta curta da Cota (sem IA), com a carinha pensando um instante antes. */
   function responderLocal(r, html, docs, depois) {
@@ -399,13 +399,16 @@
       if (PRCotaLocal.afirmativo(q)) { chat.oferta = oferta; return responderLocal(r, '<p>De qual empresa? ' + oferta.docs.map(function (x) { return '<b>' + esc(x.nome) + '</b>'; }).join(', ') + '.</p>'); }
       if (PRCotaLocal.negativo(q)) return responderLocal(r, '<p>Tudo bem! Se precisar, é só pedir.</p>');
     }
-    /* 2. Pergunta vinda da Nexus com a IA ligada: a IA explica e depois a Cota oferece o documento. */
+    /* 2. "Por quê?", "o que falta?", "qual está vigente?": a Cota consulta o motor e responde com links para a árvore. */
+    var exp = PRCotaLocal.explicar(q, ctx);
+    if (exp) return responderLocal(r, exp.html, exp.docs);
+    /* 3. Pergunta vinda da Nexus com a IA ligada: a IA explica e depois a Cota oferece o documento. */
     var ia = chat.ia && chat.ia.disponivel;
-    if (ctx && ia) { r.ia = true; r.docs = [ctx]; return perguntarIA(q, r); }
-    /* 3. Perguntas sobre propostas e e-mails: direto dos dados. */
-    var local = (ctx && PRCotaLocal.proposta(ctx.aid, ctx.pid)) || PRCotaLocal.responder(q, caixaParaCota());
-    if (local) return responderLocal(r, local.html, ctx ? [ctx] : local.docs);
-    /* 4. O resto vai para a IA local. */
+    if (ctx && ctx.pid && ia) { r.ia = true; r.docs = [ctx]; return perguntarIA(q, r); }
+    /* 4. Perguntas sobre propostas e e-mails: direto dos dados. */
+    var local = (ctx && ctx.pid && PRCotaLocal.proposta(ctx.aid, ctx.pid)) || PRCotaLocal.responder(q, caixaParaCota());
+    if (local) return responderLocal(r, local.html, ctx && ctx.pid ? [ctx] : local.docs);
+    /* 5. O resto vai para a IA local. */
     if (ia) { r.ia = true; return perguntarIA(q, r); }
     responderLocal(r, '<p>Essa eu só consigo responder com a IA local ligada' + (window.PR_DEMO ? ', que roda no computador da empresa.' : ' (abra o Ollama).') + '</p>' +
       '<p>Sem ela eu respondo sobre propostas e e-mails, por exemplo: <i>quais valores a ' + esc(exemploFornecedor()) + ' propôs?</i></p>');
@@ -563,9 +566,10 @@
 
   A.telas.inicio = telaInicio;
   A.telas.caixa = telaCaixa;
-  A.perguntarNexus = function (codigo, fornecedor, analiseId, propostaId) {
-    chat.rascunho = 'Quais evidências e riscos justificam a situação de ' + (fornecedor || 'fornecedor sem nome') + ' na requisição ' + (codigo || 'sem código') + '?';
-    chat.contexto = analiseId && propostaId ? { nome: fornecedor || 'proposta', aid: analiseId, pid: propostaId } : null;
+  A.perguntarNexus = function (codigo, fornecedor, analiseId, propostaId, pergunta) {
+    chat.rascunho = pergunta ? pergunta + ' (' + [codigo, fornecedor].filter(Boolean).join(' · ') + ')'
+      : 'Quais evidências e riscos justificam a situação de ' + (fornecedor || 'fornecedor sem nome') + ' na requisição ' + (codigo || 'sem código') + '?';
+    chat.contexto = analiseId ? { nome: fornecedor || codigo || 'proposta', aid: analiseId, pid: propostaId || null } : null;
     A.ir('#/assistente');
   };
   A.telas.assistente = telaAssistente;
