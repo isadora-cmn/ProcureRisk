@@ -190,3 +190,31 @@
 .c3-cmd input { flex: 1 1 280px; min-width: 0; max-width: 520px; }
 .c3-cmd-resp { flex: 1 1 100%; color: #cfd9ef; min-height: 1em; }
 .c3-cmd-resp:empty { display: none; }
+
+/* ---------- menos texto, mais ilustração ---------- */
+.c3-resumo { font-size: 13px; max-width: 520px; cursor: help; }
+.c3-legenda { flex-direction: row; flex-wrap: wrap; gap: 4px 12px; max-width: 46%; bottom: 18px; pointer-events: auto; cursor: help; }
+.c3-painel header p { margin: 0; font-size: 12px; color: var(--c3-mt); }
+.c3-resumo-painel { margin-top: 0; }
+.c3-refbox { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 7px 10px; font-size: 12.5px; cursor: help; }
+.c3-refbox i { width: 10px; height: 10px; border-radius: 2px; background: rgba(127, 216, 255, .25); border: 1px solid #7fd8ff; flex: none; }
+.c3-refbox strong { margin-left: 4px; } .c3-refbox small { margin-left: 6px; color: #9fdcf5; }
+.c3-refbox em { margin-left: auto; font-style: normal; color: var(--c3-mt); font-size: 12px; }
+.c3-opcoes { gap: 8px 10px; }
+.c3-opcoes .c3-cmd { flex: 1 1 320px; grid-column: auto; flex-wrap: nowrap; }
+.c3-opcoes .c3-cmd input { flex: 1 1 auto; max-width: none; }
+.c3-comp { margin-left: 0; }
+.c3-menu { position: relative; }
+.c3-menu summary { list-style: none; cursor: pointer; background: rgba(14, 21, 38, .78); color: var(--c3-tx); border: 1px solid var(--c3-linha2); border-radius: 8px; padding: 6px 10px; font: 500 12.5px Inter, sans-serif; }
+.c3-menu summary::-webkit-details-marker { display: none; }
+.c3-menu summary::after { content: ' ▾'; color: var(--c3-mt); }
+.c3-menu[open] summary { border-color: var(--c3-azul); }
+.c3-menu > div { position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 5; display: flex; flex-direction: column; gap: 8px; padding: 10px; min-width: 210px; background: #0d1424; border: 1px solid var(--c3-linha2); border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+.c3-menu > div button { text-align: left; background: rgba(14, 21, 38, .78); color: var(--c3-tx); border: 1px solid var(--c3-linha2); border-radius: 8px; padding: 6px 10px; font: 500 12.5px Inter, sans-serif; cursor: pointer; }
+.c3-menu > div button:hover { border-color: rgba(157, 184, 255, .6); }
+.c3-menu > div label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; white-space: nowrap; }
+.c3-opcoes .c3-cmd-resp { flex: 1 1 100%; }
+@media (max-width: 980px) {
+  .c3-menu > div { right: auto; left: 0; max-width: calc(100vw - 40px); }
+  .c3-opcoes .c3-cmd { flex-basis: 100%; }
+}

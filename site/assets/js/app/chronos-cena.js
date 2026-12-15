@@ -275,7 +275,7 @@
         var m = 0;
         pts.forEach(function (q) {
           tmp.copy(q).project(camTeste);
-          m = Math.max(m, Math.abs(tmp.x) / 0.80, tmp.y > 0 ? tmp.y / 0.46 : -tmp.y / 0.78);   // topo livre para título e resumo
+          m = Math.max(m, Math.abs(tmp.x) / 0.88, tmp.y > 0 ? tmp.y / 0.60 : -tmp.y / 0.80);   // topo livre para título e resumo curto
         });
         if (!m || !isFinite(m)) break;
         d *= Math.pow(m, 0.9);
@@ -451,11 +451,16 @@
       });
       cands.sort(function (a, b) { return a.prio - b.prio || a.d - b.d; });
       var postos = postosAtuais = [];
+      /* a área do título e do resumo (HUD) conta como ocupada: nenhum rótulo passa por cima dela */
+      var hud = palco.querySelector('.c3-titulo'), base = renderer.domElement.getBoundingClientRect();
+      if (hud) { var hr = hud.getBoundingClientRect(); if (hr.width) postos.push([hr.left - base.left - 6, hr.top - base.top - 6, hr.right - base.left + 6, hr.bottom - base.top + 10]); }
       /* régua primeiro: rótulos pequenos e fixos; os dos nós procuram outro lugar livre */
       reguaPts.forEach(function (r) { colocarExtra({ opcoes: [r.pos], el: r.el, html: esc(r.texto), zero: r.zero }); });
       cands.forEach(function (c) {
         var el = c.n.rotulo, dados = c.n.dados || {};
-        var html = '<b>' + esc(dados.rotulo || '') + '</b>' + (dados.sub ? '<span>' + esc(dados.sub) + '</span>' : '');
+        /* menos texto na cena: o custo aparece só no líder, no selecionado e sob o mouse */
+        var sub = c.n.tipo === 'raiz' ? '' : (dados.lider || c.n.id === selecionado || c.n.id === sobre) ? (dados.subCena || dados.sub) : '';
+        var html = '<b>' + esc(dados.rotulo || '') + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '');
         if (el.__html !== html) { el.innerHTML = html; el.__html = html; }
         el.classList.toggle('lider', !!dados.lider); el.classList.toggle('sel', c.n.id === selecionado); el.classList.toggle('sobre', c.n.id === sobre);
         var bw = el.offsetWidth || 90, bh = el.offsetHeight || 30;

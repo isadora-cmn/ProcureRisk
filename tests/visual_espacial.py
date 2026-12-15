@@ -60,6 +60,7 @@ with sync_playwright() as pw:
 
     # 5. Clicar num evento do registro mostra antes/depois com diferença absoluta e percentual
     n = pg.evaluate("PRTempo.demonstracao().eventos.findIndex(e => e.tipo === 'preco_alterado') + 1")
+    pg.evaluate("document.querySelector('.c3-diario-box').open = true")   # o registro começa recolhido
     pg.click(f'.c3-diario li[data-n="{n}"] button')
     det = pg.inner_text('.c3-painel')
     assert 'R$ 410,00' in det and 'R$ 379,00' in det and '−R$ 31,00' in det and '−7,6%' in det, det
@@ -92,6 +93,7 @@ with sync_playwright() as pw:
     pg.wait_for_selector('.c3-canvas')
     assert pg.inner_text('.c3-selo-demo') == 'Exemplo · dados fictícios'   # exemplo nunca parece dado real
     ult = pg.evaluate('PRChronos.estado().total')
+    pg.evaluate("document.querySelector('.c3-diario-box').open = true")
     pg.click(f'.c3-diario li[data-n="{ult}"] button')
     pg.wait_for_timeout(300)
     assert '<img src=x' in pg.inner_text('.c3-painel'), 'o trecho aparece como texto'
@@ -106,15 +108,16 @@ with sync_playwright() as pw:
     pg.goto(URL + '#/nexus/espacial/demo')
     pg.wait_for_selector('.c3-canvas')
     pg.wait_for_function('PRChronos.estado().cena && PRChronos.estado().cena.nos === 6')
-    resumo = pg.inner_text('.c3-resumo')
+    resumo = pg.inner_text('.c3-resumo-painel')
     assert resumo.startswith('Épsilon Industrial lidera pelo menor custo esperado'), resumo
-    assert resumo in pg.inner_text('.c3-painel')
+    curto = pg.inner_text('.c3-resumo')
+    assert resumo.startswith(curto) and curto.endswith('Beta Instrumentos.'), curto   # topo: só a 1ª frase
     pg.wait_for_function('PRChronos.regua() && PRChronos.regua().marcas.length >= 3')
     rg = pg.evaluate('PRChronos.regua()')
-    assert any(m['y'] == 0 and '1º custo conhecido' in m['texto'] for m in rg['marcas']), rg
+    assert any(m['y'] == 0 and m['texto'].startswith('R$') for m in rg['marcas']), rg
     assert rg['ref'] and rg['ref']['visivel'], rg
     painel = pg.inner_text('.c3-painel').lower()
-    assert 'referência pública' in painel and 'referência, não regra' in painel
+    assert 'referência pública' in painel and 'não é regra' in painel
     ref = pg.evaluate('PRChronos.estado().referencia')
     assert ref == {'D': '1925000', 'mediana': '38500', 'qtd': 50}, ref
     pg.screenshot(path=str(out / '7-regua-referencia.png'))
@@ -141,6 +144,7 @@ with sync_playwright() as pw:
     assert len(j['eventos']) == 8 and j['ficticio'] is True and j['referenciaPublica']['nota'] == 'referência, não regra'
     html = pg.evaluate('PRChronos.relatorioHTML()')
     assert 'Dados fictícios' in html and 'Beta Instrumentos lidera' in html and '<script' not in html
+    pg.click('.c3-menu summary >> text=Exportar')
     with pg.expect_download() as dl:
         pg.click('[data-x=png]')
     assert dl.value.suggested_filename.endswith('-evento-8.png')

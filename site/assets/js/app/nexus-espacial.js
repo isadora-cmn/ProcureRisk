@@ -46,7 +46,7 @@
     for (let y = -LIMITE; y <= LIMITE; y += 50) {
       if (y < lo || y > hi) continue;
       const c = (BigInt(Math.round(Dref)) * BigInt(ESCALA + y) * 2n + BigInt(ESCALA)) / BigInt(2 * ESCALA);
-      out.push({ y, rotulo: y === 0 ? brl(c) + ' · 1º custo conhecido' : brl(c) });
+      out.push({ y, rotulo: brl(c) });   // o zero (1º custo conhecido) tem o tracinho maior
     }
     return out;
   }
@@ -67,7 +67,7 @@
   }
   async function motor3D() {
     if (!window.THREE) await carregar('assets/js/vendor/three/three.min.js?v=158');
-    if (!window.PRChronosCena) await carregar('assets/js/app/chronos-cena.js?v=2');
+    if (!window.PRChronosCena) await carregar('assets/js/app/chronos-cena.js?v=3');
   }
 
   /* ---------- dados da linha do tempo ---------- */
@@ -109,6 +109,7 @@
     const filhos = q.res.propostas.map(p => ({
       id: p.id, rotulo: p.fornecedor, sit: p.situacao, lider: q.lider === p.id, D: p.D == null ? null : Number(p.D),
       sub: (p.D == null ? 'custo em aberto' : brl(p.D)) + ' · ' + (SIT[p.situacao] || p.situacao) + (q.lider === p.id ? ' · líder' : ''),
+      subCena: p.D == null ? 'custo em aberto' : brl(p.D),
       folhas: folhas.get(p.id) || []
     }));
     const lider = q.lider ? q.res.recomendacao.fornecedor : null;
@@ -164,7 +165,7 @@
           <div class="c3-hud c3-topo">
             <div class="c3-titulo"><span class="c3-marca">CHRONOS</span><h2>${e(titulo)}</h2>
               ${demo ? '<span class="c3-selo c3-selo-demo">Demonstração · dados fictícios</span>' : exemplo ? '<span class="c3-selo c3-selo-demo">Exemplo · dados fictícios</span>' : `<span class="c3-selo">Dados deste navegador${reconstr ? ' · parte reconstruída' : ''}</span>`}
-              <p class="c3-resumo" aria-live="polite"></p></div>
+              <p class="c3-resumo"></p></div>
             <label class="sr-only" for="c3-escopo">Escopo</label>
             <select id="c3-escopo" class="c3-select">${opcoes.map(([v, t]) => `<option value="${e(v)}"${v === escopo ? ' selected' : ''}>${e(t)}</option>`).join('')}</select>
           </div>
@@ -174,10 +175,9 @@
             <button type="button" data-cam="girar" aria-pressed="false"${reduzir() ? ' disabled title="Movimento reduzido no sistema"' : ''}>Girar</button>
             <button type="button" data-cam="texto" aria-pressed="false">Versão em texto</button>
           </div>
-          <ul class="c3-hud c3-legenda" aria-label="Legenda">
-            <li><i class="valida"></i>Válida</li><li><i class="pendente"></i>Pendente</li><li><i class="eliminada"></i>Eliminada</li><li><i class="excluida"></i>Excluída</li><li><i class="anel"></i>Líder no momento</li>
-            <li class="c3-leg-nota">Altura: custo direto (régua em R$). Distância do centro: ordem de chegada. Folhas: eventos.</li>
-            <li><i class="ref"></i>Referência pública (não é regra)</li>
+          <ul class="c3-hud c3-legenda" aria-label="Legenda" title="Altura: custo direto (régua em R$; o tracinho maior é o 1º custo conhecido). Distância do centro: ordem de chegada. Bolinhas pequenas: eventos.">
+            <li><i class="valida"></i>Válida</li><li><i class="pendente"></i>Pendente</li><li><i class="eliminada"></i>Eliminada</li><li><i class="excluida"></i>Excluída</li><li><i class="anel"></i>Líder</li><li><i class="ref"></i>Referência</li>
+            <li class="sr-only">Altura: custo direto. Distância do centro: ordem de chegada. Bolinhas pequenas: eventos.</li>
           </ul>
           <div class="c3-2d" hidden></div>
           <div class="c3-aviso" hidden></div>
@@ -201,19 +201,20 @@
           <output class="c3-leitura" aria-live="polite"></output>
         </div>
         <div class="c3-opcoes">
-          <label><input type="checkbox" id="c3-pular" checked> Pular períodos vazios</label>
-          <label>Ir para <input type="datetime-local" id="c3-ir" class="c3-input"></label>
-          <label>Período <input type="date" id="c3-de" class="c3-input" aria-label="Período: de"> a <input type="date" id="c3-ate" class="c3-input" aria-label="Período: até"></label>
-          <span class="c3-comp"><button type="button" data-t="marcarA">Marcar A</button><button type="button" data-t="marcarB">Marcar B</button><button type="button" data-t="comparar" disabled>Comparar A × B</button></span>
-          <span class="c3-export" role="group" aria-label="Exportar este momento"><span>Exportar</span><button type="button" data-x="png">PNG</button><button type="button" data-x="relatorio">Relatório</button><button type="button" data-x="json">JSON</button></span>
+          <form class="c3-cmd" autocomplete="off"><label class="sr-only" for="c3-cmd">Pedir à Cota</label>
+            <input id="c3-cmd" class="c3-input" maxlength="200" placeholder="Pedir à Cota: “quando a ${e(exemploNome(L))} mudou o preço?”" title="Exemplos: mostra quando a ${e(exemploNome(L))} mudou o preço · vai para 08/11 · toca · pausa · compara · volta ao presente">
+            <button type="submit">Ir</button></form>
+          <span class="c3-comp"><button type="button" data-t="marcarA" title="Marcar este momento como A">A</button><button type="button" data-t="marcarB" title="Marcar este momento como B">B</button><button type="button" data-t="comparar" disabled>Comparar</button></span>
+          <details class="c3-menu"><summary>Exportar</summary><div><button type="button" data-x="png">Imagem (PNG)</button><button type="button" data-x="relatorio">Relatório para imprimir</button><button type="button" data-x="json">Dados (JSON)</button></div></details>
+          <details class="c3-menu"><summary>Mais opções</summary><div>
+            <label><input type="checkbox" id="c3-pular" checked> Pular períodos vazios</label>
+            <label>Ir para <input type="datetime-local" id="c3-ir" class="c3-input"></label>
+            <label>Período <input type="date" id="c3-de" class="c3-input" aria-label="Período: de"> a <input type="date" id="c3-ate" class="c3-input" aria-label="Período: até"></label></div></details>
+          <output class="c3-cmd-resp" aria-live="polite"></output>
         </div>
-        <form class="c3-cmd" autocomplete="off"><label for="c3-cmd">Pedir à Cota</label>
-          <input id="c3-cmd" class="c3-input" maxlength="200" placeholder="ex.: mostra quando a ${e(exemploNome(L))} mudou o preço · vai para 08/11 · toca · compara">
-          <button type="submit">Ir</button><output class="c3-cmd-resp" aria-live="polite"></output></form>
       </div>
-      <details class="c3-diario-box" open><summary>Registro de eventos <small>(versão em texto, ${L.N} ${L.N === 1 ? 'evento' : 'eventos'})</small></summary>
-        <div class="c3-diario-topo"><label>Mostrar <select id="c3-filtro" class="select">${FILTROS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
-          <p class="small muted">Cada linha tem a data em que o fato aconteceu e a data em que a plataforma ficou sabendo. O resultado de cada momento usa só o que já era conhecido nele.</p></div>
+      <details class="c3-diario-box"><summary title="Cada linha tem a data em que a plataforma ficou sabendo. O resultado de cada momento usa só o que já era conhecido nele.">Registro de eventos <small>(${L.N})</small></summary>
+        <div class="c3-diario-topo"><label>Mostrar <select id="c3-filtro" class="select">${FILTROS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label></div>
         <ol class="c3-diario">${L.evs.map((ev, i) => `<li data-n="${i + 1}" data-cat="${cat(ev)}"><button type="button"><time>${e(quando(ev.dataConhecimento))}${ev.dataIncerta ? '<abbr title="Hora exata desconhecida: registrado até esta data">*</abbr>' : ''}</time><b>${e(rotuloTipo(ev))}</b><span>${e(frase(ev))}</span></button></li>`).join('')}</ol>
       </details>
       ${L.tipo === 'global' || demo ? '' : `<p class="c3-links"><a href="#/nexus/${encodeURIComponent(L.a.id)}">Árvore da requisição</a><a href="#/analise/${encodeURIComponent(L.a.id)}/3">Comparação</a><a href="#/analise/${encodeURIComponent(L.a.id)}/5">Relatório</a></p>`}
@@ -332,27 +333,24 @@
       }
       const q = L.quadros[s.k], res = q.res;
       const cont = T.SIT.map(k => [k, res.propostas.filter(p => p.situacao === k).length]).filter(x => x[1]);
-      const rank = (res.rankingEconomico || res.rankingBase).slice(0, 8);
-      return `<header><h3>Momento</h3><p>${e(textoMomento())}</p></header>
-        ${demoAviso()}
-        <p class="c3-resumo-painel">${e(resumoAgora())}</p>
-        <div class="c3-rec">${q.lider ? `<span>Recomendação neste momento</span><strong>${e(res.recomendacao.fornecedor)}</strong><em>${res.criterio === 'economico' ? 'menor custo esperado' : 'menor custo direto'}${res.provisoria ? ' · provisória (há pendências)' : ''}</em>` : '<span>Sem recomendação neste momento</span><em>Ainda não há proposta válida.</em>'}</div>
+      const rank = (res.rankingEconomico || res.rankingBase).slice(0, 5);
+      return `<p class="c3-resumo-painel">${e(resumoAgora())}</p>
         <p class="c3-cont">${cont.map(([k, n]) => `<span class="c3-chip ${k}">${n} ${SIT[k].toLowerCase()}${n > 1 ? 's' : ''}</span>`).join('') || '<span class="muted small">Nenhuma proposta conhecida.</span>'}</p>
         ${rank.length ? `<table class="c3-tab"><thead><tr><th>#</th><th>Fornecedor</th><th>${res.rankingEconomico ? 'Custo esperado' : 'Custo direto'}</th></tr></thead><tbody>${rank.map((p, i) => `<tr${p.id === q.lider ? ' class="lider"' : ''}><td>${i + 1}</td><td><button type="button" data-forn="${e(p.id)}">${e(p.fornecedor)}</button></td><td class="num">${brl(res.rankingEconomico ? p.E : p.D)}</td></tr>`).join('')}</tbody></table>` : ''}
         ${painelRef(q)}
-        ${q.evento ? `<button type="button" class="c3-link" data-ev="${s.k}">Ver o evento que levou a este momento →</button>` : ''}`;
+        ${q.evento ? `<button type="button" class="c3-link" data-ev="${s.k}">O que mudou aqui →</button>` : ''}`;
     }
     /* Referência pública: só informa. Nunca entra no ranking nem na recomendação (constituição). */
     function painelRef(q) {
       if (L.ref) {
         const lid = q.lider ? q.res.recomendacao : null, dif = lid ? lid.D - L.ref.D : null;
-        return `<div class="c3-refbox"><h4>Referência pública <small>referência, não regra</small></h4>
-          <p><strong>${brl(L.ref.D)}</strong> = mediana ${brl(L.ref.mediana)} × ${e(String(L.ref.qtd))} un. <small>(${e(L.ref.fonte)}; sem frete)</small></p>
-          ${dif !== null ? `<p class="small">O custo direto do líder (${brl(lid.D)}) está ${dif === 0n ? 'igual à referência' : brl(dif < 0n ? -dif : dif) + (dif > 0n ? ' acima' : ' abaixo') + ' da referência'}.</p>` : ''}</div>`;
+        const det = 'Mediana ' + brl(L.ref.mediana) + ' × ' + L.ref.qtd + ' un. (' + L.ref.fonte + '; sem frete). Referência, não regra: não muda o ranking.';
+        return `<p class="c3-refbox" title="${e(det)}"><i aria-hidden="true"></i><span>Referência pública <strong>${brl(L.ref.D)}</strong><small>não é regra</small></span>
+          ${dif !== null ? `<em>líder ${dif === 0n ? 'igual' : brl(dif < 0n ? -dif : dif) + (dif > 0n ? ' acima' : ' abaixo')}</em>` : ''}</p>`;
       }
       return L.refNota ? `<p class="small muted c3-refnota">${e(L.refNota)}</p>` : '';
     }
-    function demoAviso() { return L.tipo === 'demo' ? '<p class="c3-demo-aviso">Demonstração: nomes, preços e datas são fictícios e não estão salvos em lugar nenhum.</p>' : ''; }
+    function demoAviso() { return ''; }   // o selo "dados fictícios" fica sempre visível no topo da cena
     function painelEvento(n) {
       const ev = L.evs[n - 1]; if (!ev) return painelMomento();
       const q = L.tipo === 'global' ? null : L.quadros[n];
@@ -450,7 +448,8 @@
         if (s.painel.modo === 'momento' || s.painel.modo === 'forn') desenharPainel();
       }
       leitura.textContent = textoMomento();
-      $('.c3-resumo').textContent = resumoAgora();
+      const r = resumoAgora(), curto = r.split(/(?<=\.)\s/)[0];
+      const el = $('.c3-resumo'); el.textContent = curto; el.title = r;
       desenharTrilha();
     }
 
