@@ -72,7 +72,8 @@
     if (p.arquivo === 'entrada manual') return { tipo: 'manual' };
     return { tipo: 'arquivo', arquivo: p.arquivo || null };
   }
-  function dataRecebimento(p) { return p && p.origemEmail ? isoOuNulo(p.origemEmail.data) : null; }
+  /* Data em que a proposta chegou: a do e-mail ou, nos exemplos fictícios, a data marcada no exemplo (recebidaEm). */
+  function dataRecebimento(p) { return !p ? null : p.origemEmail ? isoOuNulo(p.origemEmail.data) : isoOuNulo(p.recebidaEm); }
 
   /* ---------- diferença entre dois estados salvos -> eventos (função pura) ---------- */
   function diferencas(antes, depois, quando, ctx) {
@@ -102,8 +103,12 @@
       var q = mapaAntes[p.id];
       if (!q) {
         var rec = dataRecebimento(p);
-        ev({ tipo: 'proposta_recebida', alvo: 'proposta', propostaId: p.id, fornecedor: p.fornecedor || null,
-          depois: estadoProposta(p), dataEfetiva: rec, fonte: fonteDe(p), evidencia: clonar(p.evidencias) });
+        /* Só na demonstração e nos exemplos fictícios a data de chegada também é a data de conhecimento
+           (a história é simulada). Com dados reais, a plataforma ficou sabendo quando salvou. */
+        var o = { tipo: 'proposta_recebida', alvo: 'proposta', propostaId: p.id, fornecedor: p.fornecedor || null,
+          depois: estadoProposta(p), dataEfetiva: rec, fonte: fonteDe(p), evidencia: clonar(p.evidencias) };
+        if (rec && base.origem === 'demonstracao' && rec <= quando) o.dataConhecimento = rec;
+        ev(o);
         return;
       }
       CAMPOS.forEach(function (c) {
@@ -170,14 +175,51 @@
     }
     var quando = isoOuNulo(depois.atualizadaEm) || new Date().toISOString();
     var autor = global.PRApp && global.PRApp.usuario && global.PRApp.usuario.nome ? String(global.PRApp.usuario.nome) : 'usuário local';
-    novos = novos.concat(diferencas(antes, depois, quando, { autor: autor }));  // objetos completos: e-mail, evidências e origem dos campos
+    novos = novos.concat(diferencas(antes, depois, quando, { autor: autor, origem: depois.exemplo ? 'demonstracao' : 'registrado' }));  // objetos completos: e-mail, evidências e origem dos campos
     if (!novos.length) return [];
     var seq = lista.length ? lista[lista.length - 1].seq + 1 : 1;
     novos.forEach(function (e) { e.seq = seq; e.id = depois.id + '#' + seq; seq++; });
     log[depois.id] = lista.concat(novos);
     gravarLog(log);
+    agendarSincronia();
     return novos;
   }
+
+  /* ---------- cópia no PostgreSQL (SPEC-004, melhoria 4) ----------
+     Só quando a plataforma está aberta pelo servidor local. Sem servidor, sem login ou sem banco,
+     nada acontece e o registro local continua valendo. Cada análise guarda até qual seq já foi enviada. */
+  var CHAVE_SYNC = 'procurerisk.eventos.sync.v1', timerSync = 0, sincronizando = false;
+  function podeSincronizar() {
+    return !!(global.fetch && global.location && /^https?:$/.test(global.location.protocol) && !global.PR_DEMO);
+  }
+  function agendarSincronia(ms) {
+    if (!podeSincronizar()) return;
+    clearTimeout(timerSync);
+    timerSync = setTimeout(sincronizar, ms === undefined ? 1500 : ms);
+  }
+  function sincronizar() {
+    if (sincronizando || !podeSincronizar()) return Promise.resolve(0);
+    var log = lerLogBruto(); if (!log) return Promise.resolve(0);
+    var marcas; try { marcas = JSON.parse(localStorage.getItem(CHAVE_SYNC)) || {}; } catch (e) { marcas = {}; }
+    var lote = [];
+    Object.keys(log).forEach(function (id) {
+      (log[id] || []).forEach(function (e) { if (e.seq > (marcas[id] || 0) && lote.length < 50) lote.push(e); });
+    });
+    if (!lote.length) return Promise.resolve(0);
+    sincronizando = true;
+    return fetch('api/eventos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ eventos: lote }) })
+      .then(function (r) {
+        if (!r.ok) return 0;
+        lote.forEach(function (e) { marcas[e.analiseId] = Math.max(marcas[e.analiseId] || 0, e.seq); });
+        try { localStorage.setItem(CHAVE_SYNC, JSON.stringify(marcas)); } catch (e) { /* sem espaço: tenta de novo depois */ }
+        sincronizando = false;
+        agendarSincronia(200);   // ainda pode haver mais eventos na fila
+        return lote.length;
+      })
+      .catch(function () { return 0; })
+      .then(function (n) { sincronizando = false; return n; });
+  }
+  agendarSincronia(4000);
 
   /* Liga o registro ao salvamento existente sem mudar quem chama (acréscimo puro). */
   if (DB && !DB.__tempo) {
@@ -442,11 +484,67 @@
     return { analise: est, eventos: evs };
   }
 
+  /* ---------- resumo em uma frase (determinístico: só lê os quadros, nada é inventado) ---------- */
+  function diaHora(iso) {
+    var d = new Date(iso); if (isNaN(d)) return '';
+    var z = function (n) { return (n < 10 ? '0' : '') + n; };
+    return z(d.getDate()) + '/' + z(d.getMonth() + 1) + ' às ' + z(d.getHours()) + 'h' + (d.getMinutes() ? z(d.getMinutes()) : '');
+  }
+  function causa(ev) {
+    var f = ev.fornecedor || 'uma proposta';
+    switch (ev.tipo) {
+      case 'proposta_recebida': return 'chegou a proposta de ' + f;
+      case 'preco_alterado': return f + ' mudou o preço';
+      case 'campo_alterado': case 'campo_preenchido': return 'o ' + (NOME_CAMPO[ev.campo] || ev.campo) + ' de ' + f + ' foi atualizado';
+      case 'proposta_revisada': return 'o comprador revisou a proposta de ' + f;
+      case 'proposta_excluida': return f + ' foi excluída da comparação';
+      case 'proposta_reincluida': return f + ' voltou para a comparação';
+      case 'proposta_removida': return 'a proposta de ' + f + ' foi removida';
+      case 'risco_informado': case 'risco_alterado': return 'entrou a premissa de risco de ' + f;
+      case 'requisicao_alterada': return 'a requisição mudou (' + (NOME_CAMPO[ev.campo] || ev.campo) + ')';
+      default: return (TIPOS[ev.tipo] || [ev.tipo])[0].toLowerCase();
+    }
+  }
+  function resumo(quadros, k) {
+    if (!quadros || !quadros.length) return '';
+    if (k === undefined || k === null) k = quadros.length - 1;
+    var q = quadros[Math.max(0, Math.min(quadros.length - 1, k))], res = q.res;
+    if (!q.k) return 'Antes do primeiro evento: nada conhecido ainda.';
+    var n = res.propostas.length;
+    if (!n) return 'Requisição aberta; nenhuma proposta recebida até este momento.';
+    var mudou = 0, desde = null;
+    for (var i = 1; i <= q.k; i++) {
+      if (quadros[i].lider === quadros[i - 1].lider) continue;
+      if (quadros[i - 1].lider && quadros[i].lider) mudou++;
+      if (quadros[i].lider) desde = quadros[i];
+    }
+    if (!q.lider) {
+      var partes = [];
+      if (res.pendentes.length) partes.push(res.pendentes.length + (res.pendentes.length > 1 ? ' pendentes' : ' pendente'));
+      if (res.eliminadas.length) partes.push(res.eliminadas.length + (res.eliminadas.length > 1 ? ' eliminadas' : ' eliminada'));
+      if (res.excluidas.length) partes.push(res.excluidas.length + (res.excluidas.length > 1 ? ' excluídas' : ' excluída'));
+      return 'Sem recomendação: ' + n + (n > 1 ? ' propostas conhecidas' : ' proposta conhecida') + ' e nenhuma válida ainda' + (partes.length ? ' (' + partes.join(', ') + ')' : '') + '.';
+    }
+    var eco = res.criterio === 'economico', rank = eco ? res.rankingEconomico : res.rankingBase;
+    var val = function (p) { return eco ? p.E : p.D; };
+    var lider = rank[0], seg = rank[1];
+    var txt = lider.fornecedor + ' lidera pelo ' + (eco ? 'menor custo esperado' : 'menor custo direto') + ' (' + R.formatarBRL(val(lider)) + ')';
+    if (seg) {
+      var dif = val(seg) - val(lider);
+      txt += dif > 0n ? ', ' + R.formatarBRL(dif) + ' à frente de ' + seg.fornecedor : ', empatada com ' + seg.fornecedor;
+    }
+    txt += '.';
+    if (desde && desde.evento) txt += ' Assumiu a liderança em ' + diaHora(desde.evento.dataConhecimento) + ', quando ' + causa(desde.evento);
+    txt += mudou ? (desde ? '; ' : ' ') + 'a recomendação mudou ' + mudou + (mudou > 1 ? ' vezes.' : ' vez.') : (desde ? '.' : '');
+    if (res.provisoria) txt += ' Provisória: ainda há propostas pendentes.';
+    return txt;
+  }
+
   global.PRTempo = {
     CHAVE: CHAVE, TIPOS: TIPOS, NOME_CAMPO: NOME_CAMPO, SIT: SIT,
     diferencas: diferencas, registrarMudanca: registrarMudanca, registrados: registrados,
     eventosDe: eventosDe, eventosGlobais: eventosGlobais, estadoAte: estadoAte, estadoEm: estadoEm,
     linhaDoTempo: linhaDoTempo, relevante: relevante, comparar: comparar, diferencaValor: diferencaValor,
-    estadoAnalise: estadoAnalise, demonstracao: demonstracao
+    estadoAnalise: estadoAnalise, demonstracao: demonstracao, resumo: resumo, causa: causa, sincronizar: sincronizar
   };
 })(window);

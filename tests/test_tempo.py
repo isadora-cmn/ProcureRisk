@@ -225,3 +225,40 @@ def test_registro_com_falha_nunca_impede_salvar(pagina):
     """)
     assert r == ["6", "{corrompido"], "salva a análise e não sobrescreve o registro ilegível"
     assert pagina.erros == []
+
+
+# ---------- SPEC-004: melhorias do Chronos ----------
+
+def test_resumo_em_uma_frase_segue_o_motor_de_regras(pagina):
+    r = js(pagina, """
+      const d = PRTempo.demonstracao(), q = PRTempo.linhaDoTempo(d.eventos);
+      return {ini: PRTempo.resumo(q, 0), um: PRTempo.resumo(q, 1), fim: PRTempo.resumo(q), dois: PRTempo.resumo(q, 2)};
+    """)
+    assert r["ini"].startswith("Antes do primeiro evento")
+    assert "nenhuma proposta" in r["um"]
+    assert r["dois"].startswith("Sem recomendação") and "1 pendente" in r["dois"]
+    fim = r["fim"]
+    assert fim.startswith("Épsilon Industrial lidera pelo menor custo esperado (R$ 19.600,00)")
+    assert "R$ 250,00 à frente de Beta Instrumentos" in fim
+    assert "quando o comprador revisou a proposta de Épsilon Industrial" in fim
+    assert "mudou 4 vezes" in fim
+
+
+def test_exemplo_tem_datas_diferentes_e_fica_marcado_como_ficticio(pagina):
+    r = js(pagina, """
+      localStorage.removeItem(PRTempo.CHAVE);
+      PRApp.abrirExemplo('prd');
+      const a = PRDados.listarAnalises()[0];
+      const evs = PRTempo.eventosDe(a);
+      const rec = evs.filter(e => e.tipo === 'proposta_recebida');
+      return {exemplo: a.exemplo, criada: a.criadaEm, agora: new Date().toISOString(),
+              datas: rec.map(e => e.dataConhecimento), efetivas: rec.map(e => e.dataEfetiva),
+              origens: [...new Set(evs.map(e => e.origem))], tipos: evs.map(e => e.tipo)};
+    """)
+    assert r["exemplo"] == "prd"
+    datas = r["datas"]
+    assert len(datas) == 3 and len(set(datas)) == 3 and datas == sorted(datas)
+    assert datas == r["efetivas"]
+    assert r["criada"] < datas[0] < r["agora"]
+    assert r["origens"] == ["demonstracao"]
+    assert r["tipos"][0] == "requisicao_criada"

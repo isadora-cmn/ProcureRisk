@@ -35,6 +35,28 @@
     return [sim.length ? sim.map(c => T.NOME_CAMPO[c] || c).join(', ') + ' ✓' : '', outros.map(c => (T.NOME_CAMPO[c] || c) + ': ' + valorTexto(c, d[c])).join('; ')].filter(Boolean).join(' · ');
   };
   let sessao = null;   // estado da tela aberta (uma por vez)
+  const ESCALA = 700, LIMITE = 150;   // mesma escala de altura da cena (chronos-cena.js)
+  const semAcento = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+  /* Régua de preço: valores em R$ para alturas redondas, em centavos inteiros (D = Dref × (700 + y) / 700). */
+  function marcasRegua(Dref, ys) {
+    if (Dref == null || Dref <= 0) return [];
+    const lo = Math.max(-LIMITE, Math.min(0, ...ys) - 25), hi = Math.min(LIMITE, Math.max(0, ...ys) + 25);
+    const out = [];
+    for (let y = -LIMITE; y <= LIMITE; y += 50) {
+      if (y < lo || y > hi) continue;
+      const c = (BigInt(Math.round(Dref)) * BigInt(ESCALA + y) * 2n + BigInt(ESCALA)) / BigInt(2 * ESCALA);
+      out.push({ y, rotulo: y === 0 ? brl(c) + ' · 1º custo conhecido' : brl(c) });
+    }
+    return out;
+  }
+  const alturaDe = (D, Dref) => D == null || Dref == null || Dref <= 0 ? 0 : Math.max(-LIMITE, Math.min(LIMITE, (Number(D) - Dref) / Dref * ESCALA));
+  /* Mediana em centavos inteiros (par: média dos dois do meio, meio centavo arredonda para cima). */
+  function medianaCentavos(lista) {
+    const v = lista.slice().sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)), m = Math.floor(v.length / 2);
+    if (!v.length) return null;
+    return v.length % 2 ? v[m] : (v[m - 1] + v[m] + 1n) / 2n;
+  }
 
   function carregar(src) {
     return new Promise((ok, falha) => {
@@ -45,7 +67,7 @@
   }
   async function motor3D() {
     if (!window.THREE) await carregar('assets/js/vendor/three/three.min.js?v=158');
-    if (!window.PRChronosCena) await carregar('assets/js/app/chronos-cena.js?v=1');
+    if (!window.PRChronosCena) await carregar('assets/js/app/chronos-cena.js?v=2');
   }
 
   /* ---------- dados da linha do tempo ---------- */
@@ -93,9 +115,15 @@
     return { id: chaveRaiz, rotulo: a.requisicao.codigo || 'Requisição', sub: a.requisicao.item || '', lider: lider,
       filhos, folhas: folhas.get(chaveRaiz) || [], Dref: Dref(quadros, k), total: filhos.length };
   }
+  function comReguaERef(g, ref) {
+    const ys = g.filhos.filter(f => f.D != null).map(f => alturaDe(f.D, g.Dref));
+    if (ref && g.Dref) { g.referencia = { D: Number(ref.D), rotulo: ref.rotulo, sub: ref.sub }; ys.push(alturaDe(ref.D, g.Dref)); }
+    g.regua = marcasRegua(g.Dref, ys);
+    return g;
+  }
   function modelo(L, k) {
     if (L.tipo !== 'global') {
-      const g = grupoDe(L.a, L.evs, L.quadros, k, 'raiz:' + L.a.id);
+      const g = comReguaERef(grupoDe(L.a, L.evs, L.quadros, k, 'raiz:' + L.a.id), L.ref);
       return { global: false, raiz: { id: 'raiz:' + L.a.id, rotulo: g.rotulo, sub: g.sub }, grupos: [g] };
     }
     const ks = ksGlobal(L, k), grupos = [];
@@ -128,13 +156,15 @@
     const titulo = L.tipo === 'global' ? 'Todas as requisições' : (L.a.requisicao.codigo || 'Requisição') + (L.a.requisicao.item ? ' · ' + L.a.requisicao.item : '');
     const opcoes = [['todas', 'Todas as requisições (Chronos global)']].concat(todas.map(b => [b.id, (b.requisicao.codigo || b.id) + ' · ' + (b.requisicao.item || 'sem item')])).concat([['demo', 'Demonstração (dados fictícios)']]);
     const reconstr = L.evs.some(x => x.origem === 'reconstruido');
+    const exemplo = L.tipo === 'uma' && !!L.a.exemplo;
 
     A.view.innerHTML = `<section class="nx c3${demo ? ' c3-demo' : ''}">${H.barra('espacial')}
       <div class="c3-quadro">
         <div class="c3-palco" tabindex="0" role="application" aria-label="Cena 3D da cotação. Arraste para girar, Shift ou botão direito para mover, roda para aproximar; setas e + ou − também funcionam. Clique num nó para ver os detalhes.">
           <div class="c3-hud c3-topo">
             <div class="c3-titulo"><span class="c3-marca">CHRONOS</span><h2>${e(titulo)}</h2>
-              ${demo ? '<span class="c3-selo c3-selo-demo">Demonstração · dados fictícios</span>' : `<span class="c3-selo">Dados deste navegador${reconstr ? ' · parte reconstruída' : ''}</span>`}</div>
+              ${demo ? '<span class="c3-selo c3-selo-demo">Demonstração · dados fictícios</span>' : exemplo ? '<span class="c3-selo c3-selo-demo">Exemplo · dados fictícios</span>' : `<span class="c3-selo">Dados deste navegador${reconstr ? ' · parte reconstruída' : ''}</span>`}
+              <p class="c3-resumo" aria-live="polite"></p></div>
             <label class="sr-only" for="c3-escopo">Escopo</label>
             <select id="c3-escopo" class="c3-select">${opcoes.map(([v, t]) => `<option value="${e(v)}"${v === escopo ? ' selected' : ''}>${e(t)}</option>`).join('')}</select>
           </div>
@@ -146,7 +176,8 @@
           </div>
           <ul class="c3-hud c3-legenda" aria-label="Legenda">
             <li><i class="valida"></i>Válida</li><li><i class="pendente"></i>Pendente</li><li><i class="eliminada"></i>Eliminada</li><li><i class="excluida"></i>Excluída</li><li><i class="anel"></i>Líder no momento</li>
-            <li class="c3-leg-nota">Altura: custo direto. Distância do centro: ordem de chegada. Folhas: eventos.</li>
+            <li class="c3-leg-nota">Altura: custo direto (régua em R$). Distância do centro: ordem de chegada. Folhas: eventos.</li>
+            <li><i class="ref"></i>Referência pública (não é regra)</li>
           </ul>
           <div class="c3-2d" hidden></div>
           <div class="c3-aviso" hidden></div>
@@ -174,7 +205,11 @@
           <label>Ir para <input type="datetime-local" id="c3-ir" class="c3-input"></label>
           <label>Período <input type="date" id="c3-de" class="c3-input" aria-label="Período: de"> a <input type="date" id="c3-ate" class="c3-input" aria-label="Período: até"></label>
           <span class="c3-comp"><button type="button" data-t="marcarA">Marcar A</button><button type="button" data-t="marcarB">Marcar B</button><button type="button" data-t="comparar" disabled>Comparar A × B</button></span>
+          <span class="c3-export" role="group" aria-label="Exportar este momento"><span>Exportar</span><button type="button" data-x="png">PNG</button><button type="button" data-x="relatorio">Relatório</button><button type="button" data-x="json">JSON</button></span>
         </div>
+        <form class="c3-cmd" autocomplete="off"><label for="c3-cmd">Pedir à Cota</label>
+          <input id="c3-cmd" class="c3-input" maxlength="200" placeholder="ex.: mostra quando a ${e(exemploNome(L))} mudou o preço · vai para 08/11 · toca · compara">
+          <button type="submit">Ir</button><output class="c3-cmd-resp" aria-live="polite"></output></form>
       </div>
       <details class="c3-diario-box" open><summary>Registro de eventos <small>(versão em texto, ${L.N} ${L.N === 1 ? 'evento' : 'eventos'})</small></summary>
         <div class="c3-diario-topo"><label>Mostrar <select id="c3-filtro" class="select">${FILTROS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
@@ -185,6 +220,11 @@
     </section>`;
     H.ligar(A.view);
     sessao = iniciar(L, escopo);
+  }
+
+  function exemploNome(L) {
+    const ev = L.evs.find(x => x.fornecedor);
+    return ev ? ev.fornecedor.split(' ')[0] : 'Alfa';
   }
 
   function frase(ev) {
@@ -248,6 +288,11 @@
       trilha.setAttribute('aria-valuenow', String(s.k));
       trilha.setAttribute('aria-valuetext', textoMomento());
     }
+    function resumoAgora() {
+      if (L.tipo !== 'global') return T.resumo(L.quadros, s.k);
+      const ks = ksGlobal(L, s.k), comRec = L.partes.filter((p, ai) => ks[ai] && p.quadros[ks[ai]].lider).length, existem = ks.filter(Boolean).length;
+      return existem + (existem === 1 ? ' requisição' : ' requisições') + ' neste momento; ' + comRec + ' com recomendação.';
+    }
     function textoMomento() {
       if (!s.k) return 'Antes do primeiro evento';
       const ev = L.evs[s.k - 1];
@@ -290,10 +335,22 @@
       const rank = (res.rankingEconomico || res.rankingBase).slice(0, 8);
       return `<header><h3>Momento</h3><p>${e(textoMomento())}</p></header>
         ${demoAviso()}
+        <p class="c3-resumo-painel">${e(resumoAgora())}</p>
         <div class="c3-rec">${q.lider ? `<span>Recomendação neste momento</span><strong>${e(res.recomendacao.fornecedor)}</strong><em>${res.criterio === 'economico' ? 'menor custo esperado' : 'menor custo direto'}${res.provisoria ? ' · provisória (há pendências)' : ''}</em>` : '<span>Sem recomendação neste momento</span><em>Ainda não há proposta válida.</em>'}</div>
         <p class="c3-cont">${cont.map(([k, n]) => `<span class="c3-chip ${k}">${n} ${SIT[k].toLowerCase()}${n > 1 ? 's' : ''}</span>`).join('') || '<span class="muted small">Nenhuma proposta conhecida.</span>'}</p>
         ${rank.length ? `<table class="c3-tab"><thead><tr><th>#</th><th>Fornecedor</th><th>${res.rankingEconomico ? 'Custo esperado' : 'Custo direto'}</th></tr></thead><tbody>${rank.map((p, i) => `<tr${p.id === q.lider ? ' class="lider"' : ''}><td>${i + 1}</td><td><button type="button" data-forn="${e(p.id)}">${e(p.fornecedor)}</button></td><td class="num">${brl(res.rankingEconomico ? p.E : p.D)}</td></tr>`).join('')}</tbody></table>` : ''}
+        ${painelRef(q)}
         ${q.evento ? `<button type="button" class="c3-link" data-ev="${s.k}">Ver o evento que levou a este momento →</button>` : ''}`;
+    }
+    /* Referência pública: só informa. Nunca entra no ranking nem na recomendação (constituição). */
+    function painelRef(q) {
+      if (L.ref) {
+        const lid = q.lider ? q.res.recomendacao : null, dif = lid ? lid.D - L.ref.D : null;
+        return `<div class="c3-refbox"><h4>Referência pública <small>referência, não regra</small></h4>
+          <p><strong>${brl(L.ref.D)}</strong> = mediana ${brl(L.ref.mediana)} × ${e(String(L.ref.qtd))} un. <small>(${e(L.ref.fonte)}; sem frete)</small></p>
+          ${dif !== null ? `<p class="small">O custo direto do líder (${brl(lid.D)}) está ${dif === 0n ? 'igual à referência' : brl(dif < 0n ? -dif : dif) + (dif > 0n ? ' acima' : ' abaixo') + ' da referência'}.</p>` : ''}</div>`;
+      }
+      return L.refNota ? `<p class="small muted c3-refnota">${e(L.refNota)}</p>` : '';
     }
     function demoAviso() { return L.tipo === 'demo' ? '<p class="c3-demo-aviso">Demonstração: nomes, preços e datas são fictícios e não estão salvos em lugar nenhum.</p>' : ''; }
     function painelEvento(n) {
@@ -393,6 +450,7 @@
         if (s.painel.modo === 'momento' || s.painel.modo === 'forn') desenharPainel();
       }
       leitura.textContent = textoMomento();
+      $('.c3-resumo').textContent = resumoAgora();
       desenharTrilha();
     }
 
@@ -438,8 +496,9 @@
 
     /* ---------- ligações ---------- */
     root.addEventListener('click', ev => {
-      const t = ev.target.closest('[data-t],[data-cam],[data-ev],[data-ir],[data-forn],.c3-fechar,.c3-diario li button');
+      const t = ev.target.closest('[data-t],[data-cam],[data-ev],[data-ir],[data-forn],[data-x],.c3-fechar,.c3-diario li button');
       if (!t) return;
+      if (t.dataset.x) { exportar(t.dataset.x); return; }
       if (t.matches('.c3-fechar')) { s.painel = { modo: 'momento' }; if (s.cena) s.cena.selecionar(null); return desenharPainel(); }
       if (t.dataset.ev) { s.painel = { modo: 'evento', n: +t.dataset.ev }; return desenharPainel(); }
       if (t.dataset.ir) { parar(); ir(+t.dataset.ir); s.painel = { modo: 'evento', n: +t.dataset.ir }; return desenharPainel(); }
@@ -480,6 +539,141 @@
     const periodo = () => { s.de = $('#c3-de').value || null; s.ate = $('#c3-ate').value || null; const ex = eixo(); parar(); ir(Math.max(ex.k0, Math.min(ex.k1, s.k)), { forcar: true }); };
     $('#c3-de').onchange = periodo; $('#c3-ate').onchange = periodo;
     $('#c3-filtro').onchange = ev => { const f = ev.target.value; diario.querySelectorAll('li').forEach(li => { li.hidden = !!f && li.dataset.cat !== f; }); };
+
+    /* ---------- exportar (PNG, relatório para imprimir, JSON) ---------- */
+    const tituloTela = () => L.tipo === 'global' ? 'Todas as requisições' : (L.a.requisicao.codigo || 'Requisição') + (L.a.requisicao.item ? ' · ' + L.a.requisicao.item : '');
+    const ficticio = () => L.tipo === 'demo' || (L.tipo === 'uma' && !!L.a.exemplo);
+    function baixar(nome, url) { const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); }
+    const nomeArquivo = ext => 'chronos-' + semAcento(L.tipo === 'global' ? 'todas' : (L.a.requisicao.codigo || 'requisicao')).replace(/[^a-z0-9]+/g, '-') + '-evento-' + s.k + '.' + ext;
+    function dadosJSON() {
+      return { geradoEm: new Date().toISOString(), requisicao: tituloTela(), escopo, ficticio: ficticio(), momento: { evento: s.k, total: L.N, texto: textoMomento() },
+        resumo: resumoAgora(), versaoRegras: R.VERSAO_REGRAS, referenciaPublica: L.ref ? { valor: L.ref.D.toString(), mediana: L.ref.mediana.toString(), quantidade: L.ref.qtd, fonte: L.ref.fonte, unidade: 'centavos', nota: 'referência, não regra' } : null,
+        eventos: L.evs.slice(0, s.k) };
+    }
+    function relatorioHTML() {
+      const q = quadroDe(L, s.k), res = q && q.res, rank = res ? (res.rankingEconomico || res.rankingBase) : [];
+      const evs = L.evs.slice(0, s.k);
+      const comp = L.tipo !== 'global' && s.A !== null && s.B !== null ? T.comparar(L.quadros[Math.min(s.A, s.B)], L.quadros[Math.max(s.A, s.B)]) : null;
+      return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${e('Chronos · ' + tituloTela())}</title>
+        <style>body{font:14px/1.45 system-ui,sans-serif;color:#111;margin:28px;max-width:900px}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:22px 0 6px;border-bottom:1px solid #ccc}
+        table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e3e3e3;padding:4px 6px;text-align:left;vertical-align:top}.num{text-align:right;white-space:nowrap}.selo{display:inline-block;border:1px solid #b55;color:#b55;padding:1px 6px;border-radius:4px;font-size:12px}
+        .muted{color:#666}@media print{body{margin:10mm}}</style></head><body>
+        <h1>Chronos · ${e(tituloTela())}</h1>
+        <p class="muted">${e(textoMomento())} · gerado em ${e(new Date().toLocaleString('pt-BR'))} · regras ${e(R.VERSAO_REGRAS)}</p>
+        ${ficticio() ? '<p><span class="selo">Dados fictícios</span></p>' : ''}
+        <h2>Resumo</h2><p>${e(resumoAgora())}</p>
+        ${rank.length ? `<h2>Ranking neste momento</h2><table><thead><tr><th>#</th><th>Fornecedor</th><th class="num">${res.rankingEconomico ? 'Custo esperado' : 'Custo direto'}</th></tr></thead><tbody>${rank.map((p, i) => `<tr><td>${i + 1}</td><td>${e(p.fornecedor)}</td><td class="num">${brl(res.rankingEconomico ? p.E : p.D)}</td></tr>`).join('')}</tbody></table>` : ''}
+        ${L.ref ? `<h2>Referência pública (referência, não regra)</h2><p>${brl(L.ref.D)} = mediana ${brl(L.ref.mediana)} × ${e(String(L.ref.qtd))} un. (${e(L.ref.fonte)}; sem frete)</p>` : ''}
+        ${comp ? `<h2>A × B</h2><p>Recomendação: ${e(comp.lider.aNome || 'nenhuma')} → ${e(comp.lider.bNome || 'nenhuma')}</p><ul>${comp.adicionadas.map(x => `<li>Chegou: ${e(x.nome)}</li>`).join('')}${comp.removidas.map(x => `<li>Saiu: ${e(x.nome)}</li>`).join('')}${comp.mudancas.map(m => `<li>${e(m.nome)}: ${m.campos.map(c => e(c.nome + ' ' + valorTexto(c.campo, c.antes) + ' → ' + valorTexto(c.campo, c.depois))).join('; ') || 'situação ou posição mudou'}</li>`).join('')}</ul>` : ''}
+        <h2>Eventos até este momento (${evs.length})</h2><table><thead><tr><th>Conhecido em</th><th>Evento</th><th>Detalhe</th><th>Origem</th></tr></thead><tbody>
+        ${evs.map(ev => `<tr><td>${e(quando(ev.dataConhecimento))}${ev.dataIncerta ? '*' : ''}</td><td>${e(rotuloTipo(ev))}</td><td>${e(frase(ev))}</td><td>${e(ev.origem || '')}</td></tr>`).join('')}</tbody></table>
+        <p class="muted">* hora exata desconhecida. O resultado de cada momento usa só o que já era conhecido nele. A IA não calcula nada neste relatório.</p></body></html>`;
+    }
+    function exportar(tipo) {
+      if (tipo === 'json') { const url = URL.createObjectURL(new Blob([JSON.stringify(dadosJSON(), null, 2)], { type: 'application/json' })); baixar(nomeArquivo('json'), url); setTimeout(() => URL.revokeObjectURL(url), 2000); return true; }
+      if (tipo === 'png') {
+        if (!s.cena || s.texto) { avisoCmd('O PNG sai da cena 3D: desligue a versão em texto.'); return false; }
+        baixar(nomeArquivo('png'), s.cena.capturar([tituloTela() + (ficticio() ? ' · dados fictícios' : ''), textoMomento(), resumoAgora()]));
+        return true;
+      }
+      if (tipo === 'relatorio') {
+        const html = relatorioHTML(), w = window.open('', '_blank');
+        if (w) { w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(() => { try { w.print(); } catch (x) { /* janela fechada */ } }, 400); }
+        else { const url = URL.createObjectURL(new Blob([html], { type: 'text/html' })); baixar(nomeArquivo('html'), url); setTimeout(() => URL.revokeObjectURL(url), 2000); }
+        return true;
+      }
+      return false;
+    }
+
+    /* ---------- comandos da Cota (só navegação) ---------- */
+    const C = window.PRChronosComandos;
+    const nomesL = () => [...new Set(L.evs.map(ev => ev.fornecedor).filter(Boolean))];
+    const anoL = () => { const u = L.evs[L.N - 1]; return u ? new Date(u.dataConhecimento).getFullYear() : undefined; };
+    function avisoCmd(t) { $('.c3-cmd-resp').textContent = t; }
+    function buscar(cmd) {
+      const alvo = semAcento(cmd.fornecedor);
+      const mesmo = ev => semAcento(ev.fornecedor) === alvo;
+      if (cmd.tipo === 'lider') {
+        if (L.tipo === 'global') return [];
+        return L.quadros.filter(q => q.k && q.lider && q.lider !== L.quadros[q.k - 1].lider && semAcento(q.res.recomendacao.fornecedor) === alvo).map(q => q.k);
+      }
+      return L.evs.map((ev, i) => [ev, i + 1]).filter(([ev]) => {
+        if (!mesmo(ev)) return false;
+        if (cmd.tipo === 'preco_alterado') {
+          if (ev.tipo !== 'preco_alterado') return false;
+          if (!cmd.sentido) return true;
+          const d = T.diferencaValor('preco', ev.antes, ev.depois);
+          return d && (cmd.sentido < 0 ? d.dif < 0n : d.dif > 0n);
+        }
+        if (cmd.tipo === 'campo') return (ev.tipo === 'campo_alterado' || ev.tipo === 'campo_preenchido') && ev.campo === cmd.campo;
+        if (cmd.tipo === 'risco') return ev.tipo === 'risco_informado' || ev.tipo === 'risco_alterado';
+        return ev.tipo === cmd.tipo;
+      }).map(([, n]) => n);
+    }
+    function executar(cmd) {
+      if (!cmd) return 'Não entendi. Exemplos: "mostra quando a ' + exemploNome(L) + ' mudou o preço", "vai para 08/11", "toca", "pausa", "compara".';
+      switch (cmd.acao) {
+        case 'buscar': {
+          const achados = buscar(cmd);
+          if (!achados.length) return 'Não encontrei o momento em que ' + cmd.frase + ' nesta linha do tempo.';
+          const n = achados[0];
+          parar(); ir(n); s.painel = { modo: 'evento', n }; desenharPainel();
+          return 'Evento ' + n + ' de ' + L.N + ': ' + cmd.frase + ' (' + quando(L.evs[n - 1].dataConhecimento) + ').' + (achados.length > 1 ? ' Aconteceu ' + achados.length + ' vezes; mostrando a primeira.' : '');
+        }
+        case 'irPara': { parar(); ir(T.estadoEm(L.evs, cmd.quando).k); return textoMomento() + '.'; }
+        case 'comparar': {
+          let a, b;
+          if (cmd.de && cmd.ate) { a = T.estadoEm(L.evs, cmd.de).k; b = T.estadoEm(L.evs, cmd.ate).k; }
+          else if (s.A !== null && s.B !== null) { a = s.A; b = s.B; }
+          else { a = 0; b = s.k || L.N; }
+          api.comparar(a, b);
+          return 'Comparando o evento ' + Math.min(a, b) + ' com o evento ' + Math.max(a, b) + '.';
+        }
+        case 'presente': api.presente(); return 'De volta ao presente: ' + textoMomento() + '.';
+        case 'tocar': api.tocar(); return 'Reproduzindo.';
+        case 'pausar': api.pausar(); return 'Pausado em: ' + textoMomento() + '.';
+        case 'velocidade': return api.velocidade(cmd.v) ? 'Velocidade ' + String(cmd.v).replace('.', ',') + '×.' : 'Velocidades possíveis: 0,5×, 1×, 2×, 5× e 10×.';
+        case 'relevante': cmd.dir > 0 ? api.proximoRelevante() : api.anteriorRelevante(); return textoMomento() + '.';
+        case 'passo': parar(); ir(s.k + cmd.dir); return textoMomento() + '.';
+        case 'evento': api.evento(cmd.n); return textoMomento() + '.';
+        case 'abrir': return 'O Chronos já está aberto. ' + resumoAgora();
+      }
+      return 'Não entendi.';
+    }
+    function comando(texto) {
+      const cmd = C ? C.interpretar(texto, { naTela: true, nomes: nomesL(), ano: anoL() }) : null;
+      const msg = executar(cmd);
+      avisoCmd(msg);
+      return msg;
+    }
+    $('.c3-cmd').addEventListener('submit', ev => { ev.preventDefault(); const i = $('#c3-cmd'); comando(i.value); });
+
+    /* ---------- referência pública (Compras.gov.br pelo servidor local; na demonstração, fictícia) ---------- */
+    function carregarReferencia() {
+      if (L.tipo === 'global') return;
+      const qtd = R.parseInteiro(L.a.requisicao.quantidade);
+      if (L.tipo === 'demo') {
+        L.ref = { D: 38500n * BigInt(qtd), mediana: 38500n, qtd, n: 12, fonte: 'valor fictício da demonstração', rotulo: 'Referência fictícia ' + brl(38500n * BigInt(qtd)), sub: 'não é regra' };
+        return;
+      }
+      const catmat = String(L.a.requisicao.catmat || '').replace(/\D/g, '');
+      if (!catmat) { L.refNota = 'Sem código CATMAT na requisição: sem referência de preço público.'; return; }
+      if (!qtd) { L.refNota = 'Sem quantidade na requisição: sem referência de preço público.'; return; }
+      if (!window.PRFontes) return;
+      L.refNota = 'Buscando preço público de referência…';
+      window.PRFontes.consultarPrecos(catmat).then(r => {
+        const cents = (r.compras || []).map(c => typeof c.preco === 'number' && c.preco > 0 ? BigInt(Math.round(c.preco * 100)) : null).filter(c => c !== null);
+        const med = medianaCentavos(cents);
+        if (med === null) { L.refNota = 'Nenhuma compra pública com preço para o CATMAT ' + catmat + '.'; }
+        else {
+          L.ref = { D: med * BigInt(qtd), mediana: med, qtd, n: cents.length, fonte: 'mediana de ' + cents.length + ' compras públicas, CATMAT ' + catmat,
+            rotulo: 'Referência pública ' + brl(med * BigInt(qtd)), sub: 'mediana × ' + qtd + ' un. · não é regra' };
+          L.refNota = null;
+        }
+      }).catch(err => { L.refNota = 'Referência de preço público indisponível agora' + (err && err.semServidor ? ' (abra pelo servidor local).' : '.'); })
+        .then(() => { if (!root.isConnected) return; atualizarCena(false, s.k); if (s.painel.modo === 'momento') desenharPainel(); });
+    }
+    carregarReferencia();
 
     /* trilha: clicar, arrastar e teclado */
     function posDoMouse(ev) {
@@ -532,7 +726,11 @@
       proximoRelevante: () => { parar(); relevante(1); return s.k; }, anteriorRelevante: () => { parar(); relevante(-1); return s.k; },
       presente: () => { parar(); ir(L.N); return s.k; },
       comparar: (a, b) => { s.A = Math.max(0, Math.min(L.N, +a)); s.B = Math.max(0, Math.min(L.N, +b)); s.painel = { modo: 'comparar' }; botoes(); desenharTrilha(); desenharPainel(); return true; },
-      estado: () => ({ k: s.k, total: L.N, tocando: s.tocando, momento: textoMomento(), escopo, cena: s.cena ? s.cena.estatisticas() : null })
+      estado: () => ({ k: s.k, total: L.N, tocando: s.tocando, momento: textoMomento(), escopo, resumo: resumoAgora(), painel: s.painel.modo,
+        referencia: L.ref ? { D: L.ref.D.toString(), mediana: L.ref.mediana.toString(), qtd: L.ref.qtd } : null, refNota: L.refNota || null,
+        cena: s.cena ? s.cena.estatisticas() : null }),
+      comando, exportar, dadosJSON: () => dadosJSON(), relatorioHTML: () => relatorioHTML(),
+      regua: () => (s.cena ? s.cena._regua() : null)
     };
     window.PRChronos = api;
 
@@ -549,6 +747,9 @@
 
     ir(L.N, { forcar: true, semPulso: true });
     desenharPainel();
+    /* comando deixado pela Cota antes de abrir o Chronos */
+    const pendente = C && C.retirar();
+    if (pendente) avisoCmd(executar(pendente));
     return { fechar };
   }
 

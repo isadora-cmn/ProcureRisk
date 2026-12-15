@@ -44,7 +44,7 @@
   function analisar(a) { const k = a.id + '|' + a.atualizadaEm; if (!cache.has(k)) cache.set(k, R.analisar(a)); return cache.get(k); }
   const chaveForn = p => palavras(p.fornecedor).join(' ') || (p.cnpj || '').replace(/\D/g, '') || p.id;
   const chaveItem = r => palavras(r.item).join(' ') || '—';
-  function dataDe(a, p) { const d = new Date((p.origemEmail && p.origemEmail.data) || a.criadaEm); return isNaN(d) ? new Date(a.criadaEm) : d; }
+  function dataDe(a, p) { const d = new Date((p.origemEmail && p.origemEmail.data) || p.recebidaEm || a.criadaEm); return isNaN(d) ? new Date(a.criadaEm) : d; }
   const dataReq = a => new Date(a.criadaEm);
 
   function cotacoes(lim) {

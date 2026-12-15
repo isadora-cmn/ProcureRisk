@@ -136,7 +136,17 @@
     var a = DB.novaAnalise();
     a.requisicao = JSON.parse(JSON.stringify(ex.requisicao));
     a.requisicao.requisitos = (a.requisicao.requisitos || []).map(function (r) { return Object.assign({}, r); });
-    ex.emails.forEach(function (e) { adicionarProposta(a, e.texto, e.arquivo); });
+    /* Datas fictícias de chegada (dias antes de hoje), para a história do exemplo não ficar toda no mesmo minuto. */
+    var noPassado = function (dias, hora) { var d = new Date(); d.setDate(d.getDate() - dias); d.setHours(hora, 0, 0, 0); return d.toISOString(); };
+    var chegadas = ex.chegadas || {};
+    var maisAntigo = Math.max.apply(null, [0].concat(Object.keys(chegadas).map(function (k) { return chegadas[k][0]; })));
+    a.exemplo = chave;
+    a.criadaEm = noPassado(maisAntigo + 1, 8);
+    ex.emails.forEach(function (e) {
+      adicionarProposta(a, e.texto, e.arquivo);
+      var c = chegadas[e.arquivo];
+      if (c) a.propostas[a.propostas.length - 1].recebidaEm = noPassado(c[0], c[1]);
+    });
     a.propostas.forEach(function (p) {
       var rk = ex.riscos[p.fornecedor];
       if (rk) a.riscos[p.id] = Object.assign({}, rk);

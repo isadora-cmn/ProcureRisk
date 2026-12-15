@@ -39,7 +39,7 @@ from cotacao import acesso  # noqa: E402
 SESSOES = acesso.Sessoes()
 COOKIE = "pr_sessao"
 PROTEGIDAS = ("/app.html",)                       # páginas que só abrem com login
-API_PROTEGIDA = ("/api/gmail/", "/api/ia/", "/api/precos", "/api/catalogo")
+API_PROTEGIDA = ("/api/gmail/", "/api/ia/", "/api/precos", "/api/catalogo", "/api/eventos")
 LOCAIS = ("localhost", "127.0.0.1")
 API = "https://dadosabertos.compras.gov.br"
 ROTAS = {
@@ -184,6 +184,11 @@ class Manipulador(SimpleHTTPRequestHandler):
             return self.json(200, st)
         if partes.path.startswith("/api/gmail/"):
             return self.rota_gmail(partes)
+        if partes.path == "/api/eventos":
+            analise = urllib.parse.parse_qs(partes.query).get("analise", [""])[0]
+            if not analise or len(analise) > 100:
+                return self.json(400, {"erro": "Informe a análise."})
+            return self.rota_eventos(lambda m, c: {"eventos": m.listar(c, analise)})
         if partes.path in ROTAS:
             codigo = urllib.parse.parse_qs(partes.query).get("codigo", [""])[0]
             if not codigo.isdigit() or len(codigo) > 10:
@@ -204,7 +209,7 @@ class Manipulador(SimpleHTTPRequestHandler):
             tam = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             tam = -1
-        limite = LIMITE_IA if partes.path in ("/api/ia/perguntar", "/api/ia/ler") else 400_000 if partes.path == "/api/auth/foto" else 10_000
+        limite = LIMITE_IA if partes.path in ("/api/ia/perguntar", "/api/ia/ler") else 400_000 if partes.path in ("/api/auth/foto", "/api/eventos") else 10_000
         if not 0 <= tam <= limite:
             self.close_connection = True
             resto = min(tam, 4_000_000)  # descarta o corpo antes de responder (no Windows, senão a conexão cai)
@@ -215,7 +220,7 @@ class Manipulador(SimpleHTTPRequestHandler):
                 resto -= len(lido)
             return self.json(413, {"erro": "Pedido grande demais."})
         bruto = self.rfile.read(tam)  # lê antes de responder (no Windows, responder antes derruba a conexão)
-        if not partes.path.startswith("/api/auth/") and partes.path not in ("/api/ia/perguntar", "/api/ia/ler"):
+        if not partes.path.startswith("/api/auth/") and partes.path not in ("/api/ia/perguntar", "/api/ia/ler", "/api/eventos"):
             return self.json(404, {"erro": "Rota desconhecida."})
         if not self.origem_local():
             return self.json(403, {"erro": "Acesso permitido só a partir deste computador."})
@@ -232,6 +237,10 @@ class Manipulador(SimpleHTTPRequestHandler):
             if not self.usuario():
                 return self.json(401, {"erro": "Sua sessão terminou. Entre de novo.", "login": True})
             return self.rota_ler(dados)
+        if partes.path == "/api/eventos":
+            if not self.usuario():
+                return self.json(401, {"erro": "Sua sessão terminou. Entre de novo.", "login": True})
+            return self.rota_eventos(lambda m, c: {"gravados": m.gravar(c, dados.get("eventos"))})
         if partes.path == "/api/ia/perguntar":
             if not self.usuario():
                 return self.json(401, {"erro": "Sua sessão terminou. Entre de novo.", "login": True})
@@ -285,6 +294,22 @@ class Manipulador(SimpleHTTPRequestHandler):
         except acesso.ErroAcesso as e:
             return self.json(400, {"erro": str(e)})
         return self.json(404, {"erro": "Rota desconhecida."})
+
+    def rota_eventos(self, acao) -> None:
+        """Registro de eventos do Chronos no PostgreSQL (cotacao/eventos.py). Sem banco, responde 503
+        e o navegador segue só com o registro local."""
+        from cotacao import banco, eventos
+        try:
+            if not banco.url(obrigatoria=False):
+                return self.json(503, {"erro": "Banco não configurado.", "semBanco": True})
+            with banco.conectar() as conexao:
+                return self.json(200, acao(eventos, conexao))
+        except eventos.EventoInvalido as e:
+            return self.json(400, {"erro": str(e)})
+        except banco.ErroBanco as e:
+            return self.json(503, {"erro": str(e), "semBanco": True})
+        except Exception:  # noqa: BLE001 - ex.: migração 008 não aplicada
+            return self.json(503, {"erro": "Não foi possível usar o registro de eventos no banco. Rode: python -m cotacao.banco migrar", "semBanco": True})
 
     def rota_ler(self, dados: dict) -> None:
         """Agente de propostas: a Cota lê UM e-mail e devolve os campos com o trecho de origem.

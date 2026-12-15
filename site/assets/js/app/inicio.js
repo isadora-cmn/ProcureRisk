@@ -402,6 +402,16 @@
     /* 2. Pergunta vinda da Nexus com a IA ligada: a IA explica e depois a Cota oferece o documento. */
     var ia = chat.ia && chat.ia.disponivel;
     if (ctx && ia) { r.ia = true; r.docs = [ctx]; return perguntarIA(q, r); }
+    /* 3a. Pedidos de navegação no Chronos ("mostra quando a Alfa baixou o preço", "vai para 08/11"):
+       a Cota só abre o Chronos e deixa o comando para ele executar. Nada é salvo nem alterado. */
+    var CC = window.PRChronosComandos;
+    var cmd = !ctx && CC ? CC.interpretar(q, { nomes: CC.nomesConhecidos() }) : null;
+    if (cmd) {
+      var escopo = CC.escopoPara(cmd);
+      CC.guardar(cmd);
+      return responderLocal(r, '<p>Abrindo o Chronos' + (escopo === 'demo' ? ' da demonstração (dados fictícios)' : '') + ' para <b>' + esc(cmd.frase) + '</b>…</p>', [],
+        function () { A.ir('#/nexus/espacial/' + encodeURIComponent(escopo)); });
+    }
     /* 3. Perguntas sobre propostas e e-mails: direto dos dados. */
     var local = (ctx && PRCotaLocal.proposta(ctx.aid, ctx.pid)) || PRCotaLocal.responder(q, caixaParaCota());
     if (local) return responderLocal(r, local.html, ctx ? [ctx] : local.docs);

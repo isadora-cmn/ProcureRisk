@@ -90,13 +90,73 @@ with sync_playwright() as pw:
       PRDados.salvarAnalise(a); }""")
     pg.goto(URL + '#/nexus/espacial')
     pg.wait_for_selector('.c3-canvas')
-    assert pg.locator('.c3-selo-demo').count() == 0
+    assert pg.inner_text('.c3-selo-demo') == 'Exemplo · dados fictícios'   # exemplo nunca parece dado real
     ult = pg.evaluate('PRChronos.estado().total')
     pg.click(f'.c3-diario li[data-n="{ult}"] button')
     pg.wait_for_timeout(300)
     assert '<img src=x' in pg.inner_text('.c3-painel'), 'o trecho aparece como texto'
     assert pg.evaluate('window.__xss') == 0
     pg.screenshot(path=str(out / '4-prd.png'))
+
+    # 8b. SPEC-004: o filme do exemplo tem datas diferentes (não fica tudo no mesmo minuto)
+    datas = pg.evaluate("[...document.querySelectorAll('.c3-diario li time')].map(t => t.textContent)")
+    assert len(set(datas)) >= 3, datas
+
+    # 11. SPEC-004: resumo, régua em R$, referência, comandos e exportação (demonstração)
+    pg.goto(URL + '#/nexus/espacial/demo')
+    pg.wait_for_selector('.c3-canvas')
+    pg.wait_for_function('PRChronos.estado().cena && PRChronos.estado().cena.nos === 6')
+    resumo = pg.inner_text('.c3-resumo')
+    assert resumo.startswith('Épsilon Industrial lidera pelo menor custo esperado'), resumo
+    assert resumo in pg.inner_text('.c3-painel')
+    pg.wait_for_function('PRChronos.regua() && PRChronos.regua().marcas.length >= 3')
+    rg = pg.evaluate('PRChronos.regua()')
+    assert any(m['y'] == 0 and '1º custo conhecido' in m['texto'] for m in rg['marcas']), rg
+    assert rg['ref'] and rg['ref']['visivel'], rg
+    painel = pg.inner_text('.c3-painel').lower()
+    assert 'referência pública' in painel and 'referência, não regra' in painel
+    ref = pg.evaluate('PRChronos.estado().referencia')
+    assert ref == {'D': '1925000', 'mediana': '38500', 'qtd': 50}, ref
+    pg.screenshot(path=str(out / '7-regua-referencia.png'))
+    # comandos digitados no próprio Chronos (só navegação)
+    antes = pg.evaluate("localStorage.getItem('procurerisk.analises.v1')")
+    pg.fill('#c3-cmd', 'mostra quando a Alfa baixou o preço'); pg.click('.c3-cmd button')
+    st = estado(); assert st['painel'] == 'evento', st
+    assert 'Alfa Medição baixou o preço' in pg.inner_text('.c3-cmd-resp')
+    assert 'preço alterado' in pg.inner_text('.c3-painel').lower()
+    pg.fill('#c3-cmd', 'vai para 05/11/2026'); pg.click('.c3-cmd button')
+    k5 = estado()['k']; assert 0 < k5 < 19, k5
+    pg.fill('#c3-cmd', 'quando a Épsilon assumiu a liderança?'); pg.click('.c3-cmd button')
+    assert 'Épsilon Industrial assumiu a liderança' in pg.inner_text('.c3-cmd-resp')
+    pg.fill('#c3-cmd', 'compara'); pg.click('.c3-cmd button')
+    assert estado()['painel'] == 'comparar'
+    pg.fill('#c3-cmd', 'volta ao presente'); pg.click('.c3-cmd button')
+    assert estado()['k'] == 19
+    pg.fill('#c3-cmd', 'blablabla'); pg.click('.c3-cmd button')
+    assert 'Não entendi' in pg.inner_text('.c3-cmd-resp')
+    assert pg.evaluate("localStorage.getItem('procurerisk.analises.v1')") == antes, 'comandos não mudam dados'
+    # exportar: JSON até o momento, relatório escapado, PNG com a cena
+    pg.evaluate("PRChronos.evento(8)")
+    j = pg.evaluate('PRChronos.dadosJSON()')
+    assert len(j['eventos']) == 8 and j['ficticio'] is True and j['referenciaPublica']['nota'] == 'referência, não regra'
+    html = pg.evaluate('PRChronos.relatorioHTML()')
+    assert 'Dados fictícios' in html and 'Beta Instrumentos lidera' in html and '<script' not in html
+    with pg.expect_download() as dl:
+        pg.click('[data-x=png]')
+    assert dl.value.suggested_filename.endswith('-evento-8.png')
+    with pg.expect_download() as dl:
+        pg.click('[data-x=json]')
+    assert dl.value.suggested_filename.endswith('.json')
+
+    # 12. SPEC-004: na conversa com a Cota, o pedido abre o Chronos já no momento certo
+    pg.goto(URL + '#/assistente')
+    pg.wait_for_selector('#chat-q')
+    pg.fill('#chat-q', 'mostra quando a Alfa Medição baixou o preço')
+    pg.press('#chat-q', 'Enter')
+    pg.wait_for_selector('.c3-canvas')
+    pg.wait_for_function("location.hash.indexOf('#/nexus/espacial/demo') === 0")
+    assert 'baixou o preço' in pg.inner_text('.c3-cmd-resp')
+    assert estado()['painel'] == 'evento'
 
     # 9. Chronos global e limpeza da GPU ao sair
     pg.goto(URL + '#/nexus/espacial/todas')

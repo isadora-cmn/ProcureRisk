@@ -7,7 +7,9 @@
    - altura: custo direto em relação ao primeiro custo conhecido da requisição (mais alto = mais caro);
      sem custo conhecido o nó fica no plano, translúcido;
    - folhas pequenas em volta de um nó: eventos já conhecidos daquela proposta;
-   - raio luminoso curto: de onde veio a mudança (caixa de entrada ou comprador), como no Gource.
+   - raio luminoso curto: de onde veio a mudança (caixa de entrada ou comprador), como no Gource;
+   - régua vertical com valores em R$ (a tela manda os valores; a cena só põe na altura certa);
+   - disco translúcido: preço de referência pública × quantidade (referência, nunca regra).
    Desempenho: desenha só quando algo se move; para quando a aba ou o palco somem; libera a GPU ao sair. */
 (function (global) {
   'use strict';
@@ -16,7 +18,7 @@
   var COR = {
     fundo: 0x0a0f1c, plano: 0x2a3a5c, aresta: 0x6c7fa6, haste: 0x3b4d72,
     raiz: 0x9db8ff, valida: 0x41c1ae, pendente: 0xe0aa52, eliminada: 0xc95f72, excluida: 0x6b7385,
-    lider: 0xf5f8ff, sel: 0x5b9bff,
+    lider: 0xf5f8ff, sel: 0x5b9bff, regua: 0x8ea3cc, ref: 0x7fd8ff,
     cat: { requisicao: 0x9db8ff, proposta: 0xe8eefc, campo: 0x7f9cd6, preco: 0xf0c060, revisao: 0x41c1ae, risco: 0xd9788a, decisao: 0xb79cff }
   };
   var tem = function (x) { return x !== undefined && x !== null; };
@@ -37,6 +39,7 @@
     var camadaRotulos = document.createElement('div');
     camadaRotulos.className = 'c3-rotulos';
     palco.appendChild(camadaRotulos);
+    var ESCALA = 700, LIMITE = 150;   // altura = (D − Dref) / Dref × ESCALA, limitada a ±LIMITE
 
     var cena = new THREE.Scene();
     cena.fog = new THREE.Fog(COR.fundo, 900, 2600);
@@ -69,7 +72,16 @@
       var l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: cor, transparent: true, opacity: opac, depthWrite: false }));
       l.frustumCulled = false; cena.add(l); return l;
     }
-    var arestas = linhas(COR.aresta, 0.42), hastes = linhas(COR.haste, 0.30);
+    var arestas = linhas(COR.aresta, 0.42), hastes = linhas(COR.haste, 0.30), regua = linhas(COR.regua, 0.55);
+    var rotRegua = [], reguaPts = [];
+    /* referência pública: disco quase transparente com borda, na altura do valor de referência */
+    var refDisco = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshBasicMaterial({ color: COR.ref, transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false }));
+    var refBorda = new THREE.Mesh(new THREE.RingGeometry(0.985, 1, 128), new THREE.MeshBasicMaterial({ color: COR.ref, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false }));
+    refDisco.rotation.x = refBorda.rotation.x = -Math.PI / 2;
+    refDisco.visible = refBorda.visible = false;
+    cena.add(refDisco); cena.add(refBorda);
+    var rotRef = document.createElement('div'); rotRef.className = 'c3-rot c3-ref'; rotRef.style.opacity = '0';
+    var refPonto = null, refOpcoes = [], postosAtuais = [];
 
     /* folhas: malha instanciada (milhares sem custo de um objeto por folha) */
     var folhas = null, capFolhas = 0;
@@ -124,7 +136,7 @@
     /* ---------- layout determinístico ---------- */
     function alturaCusto(D, Dref) {
       if (!tem(D) || !tem(Dref) || Dref <= 0) return 0;
-      return Math.max(-150, Math.min(150, (D - Dref) / Dref * 700));
+      return Math.max(-LIMITE, Math.min(LIMITE, (D - Dref) / Dref * ESCALA));
     }
     function posicionar(m) {
       var centros = [];
@@ -188,6 +200,43 @@
         ai.malha.position.set(-raioMax * 1.0, 120, -raioMax * 0.25); ac.malha.position.set(-raioMax * 0.25, 120, -raioMax * 1.0);
         ai.malha.visible = ac.malha.visible = true;
       } else Object.keys(ancoras).forEach(function (k) { ancoras[k].malha.visible = false; });
+      reguaERef(global ? null : m.grupos[0]);
+    }
+
+    /* régua de preço e referência pública (só no modo de uma requisição) */
+    function reguaERef(g) {
+      var pa = regua.geometry.attributes.position.array, i = 0;
+      reguaPts = [];
+      var ang = 0.75 - Math.PI / 2, ux = Math.cos(ang), uz = Math.sin(ang), R0 = raioMax * 1.25 + 40;   // longe dos nós: rótulos não brigam
+      var bx = ux * R0, bz = uz * R0, tx = -uz, tz = ux;   // base da régua e direção dos tracinhos
+      var marcas = g && tem(g.Dref) && g.regua ? g.regua : [];
+      while (rotRegua.length < marcas.length) { var d = document.createElement('div'); d.className = 'c3-rot c3-regua'; camadaRotulos.appendChild(d); rotRegua.push(d); }
+      rotRegua.forEach(function (el, j) { if (j >= marcas.length) el.style.opacity = '0'; });
+      if (marcas.length) {
+        var ys = marcas.map(function (mk) { return mk.y; }), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+        pa[i++] = bx; pa[i++] = y0; pa[i++] = bz; pa[i++] = bx; pa[i++] = y1; pa[i++] = bz;
+        marcas.forEach(function (mk, j) {
+          var meio = mk.y === 0 ? 10 : 5;
+          pa[i++] = bx - tx * meio; pa[i++] = mk.y; pa[i++] = bz - tz * meio; pa[i++] = bx + tx * meio; pa[i++] = mk.y; pa[i++] = bz + tz * meio;
+          reguaPts.push({ pos: new THREE.Vector3(bx + tx * 12, mk.y, bz + tz * 12), el: rotRegua[j], texto: mk.rotulo, zero: mk.y === 0 });
+        });
+      }
+      regua.geometry.setDrawRange(0, i / 3); regua.geometry.attributes.position.needsUpdate = true;
+      var ref = g && tem(g.Dref) && g.referencia && tem(g.referencia.D) ? g.referencia : null;
+      refDisco.visible = refBorda.visible = !!ref;
+      refPonto = null;
+      if (ref) {
+        var bruto = (ref.D - g.Dref) / g.Dref * ESCALA, y = Math.max(-LIMITE, Math.min(LIMITE, bruto));
+        var raioRef = raioMax + 22;
+        refDisco.position.set(0, y, 0); refBorda.position.set(0, y, 0);
+        refDisco.scale.setScalar(raioRef); refBorda.scale.setScalar(raioRef);
+        if (!rotRef.parentNode) camadaRotulos.appendChild(rotRef);
+        var html = '<b>' + esc(ref.rotulo || 'Referência pública') + '</b>' + (ref.sub || Math.abs(bruto) > LIMITE ? '<span>' + esc((ref.sub || '') + (Math.abs(bruto) > LIMITE ? (ref.sub ? ' · ' : '') + 'fora da escala: desenhada na borda' : '')) + '</span>' : '');
+        if (rotRef.__html !== html) { rotRef.innerHTML = html; rotRef.__html = html; }
+        /* pontos da borda onde o rótulo pode ficar; o primeiro sem colisão vence */
+        refPonto = new THREE.Vector3(Math.cos(0.75 + Math.PI / 2) * raioRef, y, Math.sin(0.75 + Math.PI / 2) * raioRef);
+        refOpcoes = [0.75 + Math.PI / 2, 0.75 + 1.0, 0.75 + 0.45, 0.75 - 0.45, 0.75 - 1.0, 0.75 - Math.PI / 2].map(function (a) { return new THREE.Vector3(Math.cos(a) * raioRef * 1.12, y, Math.sin(a) * raioRef * 1.12); });
+      }
     }
 
     /* ---------- câmera orbital própria (arrastar, roda, teclado) ---------- */
@@ -213,6 +262,8 @@
       function ponto(v, folga) { [-1, 1].forEach(function (sy) { var q = v.clone(); q.y += sy * folga; pts.push(q); min.min(q); max.max(q); }); }
       nos.forEach(function (n) { if (n.vivo) ponto(n.alvo, n.alvoEscala * 2.2); });
       Object.keys(ancoras).forEach(function (k) { var a = ancoras[k].malha; if (a.visible) ponto(a.position, 14); });
+      reguaPts.forEach(function (r) { ponto(r.pos, 4); });
+      if (refPonto) ponto(refPonto, 6);
       if (!pts.length) return;
       var centro = min.clone().add(max).multiplyScalar(0.5);
       camTeste.copy(camera);
@@ -224,7 +275,7 @@
         var m = 0;
         pts.forEach(function (q) {
           tmp.copy(q).project(camTeste);
-          m = Math.max(m, Math.abs(tmp.x) / 0.80, tmp.y > 0 ? tmp.y / 0.62 : -tmp.y / 0.78);
+          m = Math.max(m, Math.abs(tmp.x) / 0.80, tmp.y > 0 ? tmp.y / 0.46 : -tmp.y / 0.78);   // topo livre para título e resumo
         });
         if (!m || !isFinite(m)) break;
         d *= Math.pow(m, 0.9);
@@ -399,7 +450,9 @@
         cands.push({ n: n, x: (tmp.x + 1) / 2 * w, y: (1 - tmp.y) / 2 * h, prio: prio, d: d, r: raioTela });
       });
       cands.sort(function (a, b) { return a.prio - b.prio || a.d - b.d; });
-      var postos = [];
+      var postos = postosAtuais = [];
+      /* régua primeiro: rótulos pequenos e fixos; os dos nós procuram outro lugar livre */
+      reguaPts.forEach(function (r) { colocarExtra({ opcoes: [r.pos], el: r.el, html: esc(r.texto), zero: r.zero }); });
       cands.forEach(function (c) {
         var el = c.n.rotulo, dados = c.n.dados || {};
         var html = '<b>' + esc(dados.rotulo || '') + '</b>' + (dados.sub ? '<span>' + esc(dados.sub) + '</span>' : '');
@@ -429,6 +482,51 @@
         a.rotulo.style.transform = 'translate(' + rx.toFixed(1) + 'px,' + ry.toFixed(1) + 'px)';
         a.rotulo.style.opacity = '0.8';
       });
+      /* régua e referência: menor prioridade, somem se baterem em outro rótulo */
+      if (refPonto) colocarExtra({ opcoes: refOpcoes, el: rotRef, html: null, ref: true });
+    }
+    /* Rótulo da régua ou da referência no primeiro lugar livre (postos = caixas já ocupadas). */
+    function colocarExtra(x) {
+      var w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight, postos = postosAtuais;
+      (function () {
+        if (x.html !== null && x.el.__html !== x.html) { x.el.innerHTML = x.html; x.el.__html = x.html; }
+        x.el.classList.toggle('zero', !!x.zero);
+        var bw = x.el.offsetWidth || 70, bh = x.el.offsetHeight || 14, livre = null;
+        for (var oi = 0; oi < x.opcoes.length && !livre; oi++) {
+          tmp.copy(x.opcoes[oi]).project(camera);
+          if (tmp.z > 1 || Math.abs(tmp.x) > 0.98 || Math.abs(tmp.y) > 0.98) continue;
+          var rx = (tmp.x + 1) / 2 * w + (x.ref ? -bw / 2 : 4), ry = (1 - tmp.y) / 2 * h - bh / 2 - (x.ref ? bh * 0.6 : 0);
+          if (!postos.some(function (p) { return rx < p[2] && rx + bw > p[0] && ry < p[3] && ry + bh > p[1]; })) livre = [rx, ry];
+        }
+        if (!livre) { x.el.style.opacity = '0'; return; }
+        postos.push([livre[0] - 2, livre[1] - 1, livre[0] + bw + 2, livre[1] + bh + 1]);
+        x.el.style.transform = 'translate(' + livre[0].toFixed(1) + 'px,' + livre[1].toFixed(1) + 'px)';
+        x.el.style.opacity = '1';
+      })();
+    }
+
+    /* Imagem da cena com os rótulos visíveis e um rodapé (para exportar em PNG). */
+    function capturar(rodape) {
+      renderer.render(cena, camera); rotulos();
+      var src = renderer.domElement, w = src.clientWidth, h = src.clientHeight, linhasRod = (rodape || []).filter(Boolean);
+      var c = document.createElement('canvas'), dpr = Math.min(global.devicePixelRatio || 1, 2), extra = linhasRod.length ? 18 * linhasRod.length + 16 : 0;
+      c.width = Math.round(w * dpr); c.height = Math.round((h + extra) * dpr);
+      var g = c.getContext('2d'); g.scale(dpr, dpr);
+      g.fillStyle = '#0a0f1c'; g.fillRect(0, 0, w, h + extra);
+      g.drawImage(src, 0, 0, w, h);
+      var base = camadaRotulos.getBoundingClientRect();
+      camadaRotulos.querySelectorAll('.c3-rot').forEach(function (el) {
+        if (el.style.opacity === '0' || !el.textContent) return;
+        var r = el.getBoundingClientRect(), x = r.left - base.left, y = r.top - base.top;
+        g.fillStyle = 'rgba(10,15,28,0.72)'; g.fillRect(x, y, r.width, r.height);
+        var b = el.querySelector('b'), sp = el.querySelector('span');
+        g.fillStyle = '#eef3ff'; g.font = '600 12px system-ui, sans-serif'; g.textBaseline = 'top';
+        g.fillText(b ? b.textContent : el.textContent, x + 4, y + 2, r.width - 6);
+        if (sp) { g.fillStyle = '#aab8d6'; g.font = '11px system-ui, sans-serif'; g.fillText(sp.textContent, x + 4, y + 17, r.width - 6); }
+      });
+      g.fillStyle = '#c9d4ee'; g.font = '12px system-ui, sans-serif'; g.textBaseline = 'top';
+      linhasRod.forEach(function (t, i) { g.fillText(String(t), 10, h + 8 + i * 18, w - 20); });
+      return c.toDataURL('image/png');
     }
     function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
@@ -485,6 +583,8 @@
       girar: function (liga) { girar = !!liga && !reduzir; acordar(); return girar; },
       redimensionar: redimensionar,
       destruir: destruir,
+      capturar: capturar,
+      _regua: function () { return { marcas: reguaPts.map(function (r) { return { y: r.pos.y, texto: r.texto }; }), ref: refPonto ? { y: refPonto.y, visivel: refDisco.visible } : null }; },
       estatisticas: function () {
         return { fps: fps, nos: nos.size, folhas: folhas ? folhas.count : 0, chamadas: renderer.info.render.calls, geometrias: renderer.info.memory.geometries, rodando: rodando };
       },
@@ -497,5 +597,5 @@
     catch (e) { return false; }
   }
 
-  global.PRChronosCena = { criar: criar, suportaWebGL: suportaWebGL, COR: COR };
+  global.PRChronosCena = { criar: criar, suportaWebGL: suportaWebGL, COR: COR, ESCALA: 700, LIMITE: 150 };
 })(window);
