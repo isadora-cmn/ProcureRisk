@@ -50,7 +50,7 @@ with sync_playwright() as pw:
     page.set_viewport_size({'width':1496,'height':1051})
     page.click('.nx footer a[href$="/3"]')
     snap('comparacao')
-    page.click('[data-tab=caixa]')
+    page.evaluate("location.hash='#/caixa'")
     page.evaluate("""() => {
       const fetchOld = window.fetch;
       window.fetch = (url,opts)=>url.includes('/gmail/varrer')?Promise.resolve(Response.json({propostas:Array.from({length:6},(_,i)=>({id:'abcdef'+i+':1',assunto:'Proposta comercial REQ-001',remetente:'Empresa '+i+' <compras@example.org>',data:'2026-12-14T15:00:00Z',arquivo:'proposta.txt',texto:'Fornecedor Teste '+i+'\\n100 sensores R$ 25,00 cada, frete grátis, entrega em 10 dias.'}))})):url.includes('/gmail/original')?Promise.resolve(new Response('Texto integral do anexo')):fetchOld(url,opts);
@@ -59,7 +59,7 @@ with sync_playwright() as pw:
     page.wait_for_selector('[data-act=caixa-importar]')
     snap('caixa')
     page.locator('[data-act=caixa-importar]').first.click()
-    page.click('[data-tab=nexus]')
+    page.click('.voltar-geral a'); page.click('[data-tab=nexus]')
     page.wait_for_selector('.leaf')
     page.locator('.leaf').last.click()
     page.click('#read')
@@ -82,7 +82,14 @@ with sync_playwright() as pw:
     page.locator('[data-doc]:enabled').click()
     assert page.locator('[data-doc]:disabled').get_attribute('data-doc')==other
     page.click('#ask')
-    page.wait_for_selector('#nexus-pergunta')
-    assert 'REQ-001' in page.inner_text('#nexus-pergunta')
+    page.wait_for_selector('#chat-q')
+    assert 'REQ-001' in page.input_value('#chat-q')
+    page.press('#chat-q', 'Enter')
+    page.wait_for_selector('.oferta-doc')
+    snap('cota-nexus')
+    page.fill('#chat-q', 'sim')
+    page.press('#chat-q', 'Enter')
+    page.wait_for_selector('.nx dialog[open]')
+    assert '/nexus/' in page.evaluate('location.hash')
     assert not errors, errors
     browser.close()

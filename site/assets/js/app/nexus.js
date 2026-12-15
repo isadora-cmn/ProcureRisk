@@ -87,7 +87,7 @@
       dialog.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>details(+b.dataset.doc));
       const pre = find('pre'), text = p.texto || 'Sem texto disponível.';
       pre.textContent = text;
-      find('#ask').onclick = () => A.perguntarNexus(req.codigo,p.fornecedor);
+      find('#ask').onclick = () => { dialog.close(); A.perguntarNexus(req.codigo,p.fornecedor,a.id,p.id); };
       find('#read').onclick = () => {
         if (mid && mail.id.includes(':')) original(p,find('.original'));
         else { pre.parentElement.open = true; pre.scrollIntoView({block:'nearest'}); }
@@ -163,5 +163,9 @@
     controls[4].onclick = ()=>document.fullscreenElement?document.exitFullscreen():nx.requestFullscreen?.();
     find('#summary').onclick = summary;
     draw();
+    /* #/nexus/ANALISE/PROPOSTA: a Cota mandou abrir o documento desta proposta. */
+    const alvo = decodeURIComponent((location.hash.split('/')[3] || ''));
+    const k = alvo ? a.propostas.findIndex(p=>p.id===alvo) : -1;
+    if (k >= 0) { details(k); find('#read').click(); }
   };
 })();

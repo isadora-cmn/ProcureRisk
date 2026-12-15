@@ -58,6 +58,7 @@
       var on = alvo === r.nome || (alvo === 'requisicoes' && (r.nome === 'analise' || r.nome === 'analises')) || (alvo === 'inicio' && r.nome === 'painel');
       if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
     });
+    document.body.classList.toggle('pagina-solo', r.nome === 'caixa');   // a caixa abre como página própria, sem o menu
     acoesEl.innerHTML = '';
     if (r.nome === 'nova') {
       var a = DB.novaAnalise(); DB.salvarAnalise(a);
