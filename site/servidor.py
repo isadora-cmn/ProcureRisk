@@ -271,7 +271,7 @@ class Manipulador(SimpleHTTPRequestHandler):
                 return caiu
 
             for ev in a.responder(str(dados.get("pergunta") or ""), historico=lista("historico"),
-                                  analises=lista("analises"), modo=str(dados.get("modo") or "guiado"), parar=parar):
+                                  analises=lista("analises"), modo=str(dados.get("modo") or "direto"), parar=parar):
                 try:
                     self.wfile.write(json.dumps(ev, ensure_ascii=False).encode() + b"\n")
                     self.wfile.flush()

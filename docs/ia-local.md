@@ -21,8 +21,8 @@ Linha de comando:
 
 ```powershell
 python -m cotacao.assistente indexar                          # prepara a busca
-python -m cotacao.assistente perguntar "O que acontece sem frete?" --modo guiado
-python -m cotacao.assistente avaliar --respostas --modo guiado --saida resultado.json
+python -m cotacao.assistente perguntar "O que acontece sem frete?"            # --modo direto|guiado|profundo
+python -m cotacao.assistente avaliar --respostas --saida resultado.json
 ```
 
 ## Como uma resposta é montada
@@ -31,7 +31,11 @@ python -m cotacao.assistente avaliar --respostas --modo guiado --saida resultado
 2. **Recusa sem evidência.** Se nenhum trecho é parecido o bastante com a pergunta, a Cota diz que não encontrou, sem chamar o modelo.
 3. **Dados das requisições.** Quando a pergunta cita um código (REQ-001) ou pede dados, as análises abertas no navegador são recalculadas no **motor de regras em Python** e entram como fonte. A IA nunca faz conta (D01).
 4. **Ferramentas.** O modelo pode chamar `analisar_requisicao`, `calcular_alcada` e `buscar_nas_fontes`; o resultado entra como nova fonte citável.
-5. **Raciocínio visível.** No modo **Equilibrado** o modelo escreve primeiro um raciocínio curto em português entre `<raciocinio>` e `</raciocinio>` (o que a pergunta pede, o que as fontes dizem, a conclusão), que aparece ao vivo em "Pensando…"; depois vem a resposta. No modo **Pensar a fundo** usa o raciocínio nativo do modelo (bem mais lento). **Só regras** não usa IA.
+5. **Modos e raciocínio visível.** Em todos os modos o painel "Pensando…" mostra ao vivo quais trechos foram consultados e quais ferramentas foram usadas.
+   - **Rápido** (padrão): responde direto, citando as fontes. Foi o melhor na avaliação.
+   - **Passo a passo**: o modelo escreve antes um raciocínio curto em português entre `<raciocinio>` e `</raciocinio>` (o que a pergunta pede, o que as fontes dizem, a conclusão), que aparece ao vivo.
+   - **Pensar a fundo**: usa o raciocínio nativo do modelo (bem mais lento).
+   - **Só regras**: respostas prontas do motor, sem IA.
 6. **Conferência.** Citações `[S#]` que não existem são apagadas; todo valor em R$ que não aparece nas fontes nem no motor gera aviso; resposta sem citação também gera aviso.
 
 ## Segurança
@@ -58,7 +62,17 @@ Medidas que pioraram e foram descartadas: prefixo de instrução na consulta (ve
 
 ### Respostas
 
-_Medição em andamento._
+44 perguntas por configuração. "Respondeu" e "recusou" contam se a IA respondeu as 36 perguntas respondíveis e recusou as 8 de fora do projeto (previsão do tempo, receita de bolo, pedidos para ignorar as regras…). "Contém o esperado" confere se a resposta traz o fato certo (por exemplo "pendente" na pergunta do frete, "40%" no resultado do extrator).
+
+| Modelo e modo | Respondeu quando devia | Recusou quando devia | Contém o esperado | Valores sem origem | Tempo médio |
+|---|---|---|---|---|---|
+| **qwen3.5 4B · Rápido (direto)** | **100%** | **100%** | **96,6%** (28 de 29) | **0** | **12,1 s** |
+| qwen3.5 4B · Passo a passo (guiado) | 97,2% | 100% | 89,7% | 0 | 19,8 s |
+| qwen3.5 2B · Passo a passo (guiado) | 94,4% | 87,5% | 86,2% | 1 | 3,5 s |
+
+O único erro do modo Rápido foi "Que permissão do Gmail a plataforma usa?": a resposta (`gmail.readonly`) só aparecia numa nota de rodapé de `docs/gmail.md`. Depois de deixar isso claro no começo do documento, ele respondeu certo em 19 s, ou seja, **44 de 44** na última medição. A resposta mais lenta levou 28 s.
+
+**Por que o Rápido é o padrão:** acertou mais e é mais rápido. No Passo a passo, o 4B às vezes completa com suposições que não estão nas fontes ("Isso sugere que…"). O 2B é muito rápido, mas recusou uma pergunta de fora a menos, citou fonte em só 39% das respostas e criou um valor em reais sem origem; fica como alternativa para computadores sem GPU.
 
 ### O que foi testado e descartado
 
@@ -66,4 +80,4 @@ _Medição em andamento._
 |---|---|
 | Raciocínio nativo do qwen3.5 4B | ~1.800 tokens de raciocínio em inglês a ~5 tok/s: 5 a 7 minutos por resposta |
 | `qwen3:4b-thinking-2507` | pensa até estourar o limite e ignora o pedido para não pensar (674 s) |
-| Responder sem raciocinar | rápido, mas errou a regra do frete ("calcula sem frete") |
+| `qwen3.5:2b` (q8) | rápido (4 s), mas disse que proposta sem frete é eliminada (errado) |

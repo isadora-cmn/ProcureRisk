@@ -162,7 +162,7 @@ A revisão dos dados extraídos é interativa no terminal. `--confirmar-tudo` fa
 ```bash
 python -m pip install -r requirements.txt   # só o pytest
 python -m pip install pypdf                  # para os testes de PDF
-python -m pytest                            # 183 testes: CA01–CA21, CLI, PDF, CSV, Gmail, login, alertas, estudo de caso, 80 ofertas, injeção, logs, IA com dublês
+python -m pytest                            # 184 testes: CA01–CA21, CLI, PDF, CSV, Gmail, login, alertas, estudo de caso, 80 ofertas, injeção, logs, IA com dublês
 ```
 
 ### IA e agentes (P1–P7)
@@ -294,7 +294,7 @@ ProcureRisk/
 | Protótipo clicável desktop | ✅ Aula 04 |
 | Site institucional | ✅ |
 | Plataforma web com dados públicos | ✅ |
-| Testes de aceite | ✅ 22/22 no navegador · 183 no pytest |
+| Testes de aceite | ✅ 22/22 no navegador · 184 no pytest |
 | CLI em Python (Tech Design) | ✅ `python -m cotacao` |
 | IA e agentes (P1–P7) | ✅ implementados na CLI · 🧪 extração com IA ainda sem medição real (P1) |
 | Login e contas | ✅ sessões no servidor, papéis, bloqueio por tentativas |

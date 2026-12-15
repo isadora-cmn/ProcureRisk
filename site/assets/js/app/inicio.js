@@ -326,7 +326,7 @@
     var boasVindas = { corpo: '<p>Oi! Eu sou a <b>Cota</b>. Respondo sobre as suas requisições e sobre as regras do ProcureRisk, sempre citando de onde tirei a informação.</p><p>Os números vêm do motor de regras, nunca de mim.</p>', fontes: [] };
     var h = '<section class="panel"><div class="chat" id="chat">' + [boasVindas].concat(chat.msgs).map(function (m, i) { return htmlMsg(m, i - 1); }).join('') + '</div></section>';
     var modos = ia ? '<div class="modos-ia" role="radiogroup" aria-label="Modo de resposta">' +
-      [['guiado', 'Equilibrado', 'Pensa em poucas linhas e responde (~40 s)'], ['profundo', 'Pensar a fundo', 'Raciocínio completo do modelo, bem mais lento'], ['regras', 'Só regras', 'Respostas prontas do motor, instantâneas']].map(function (x) {
+      [['direto', 'Rápido', 'Responde citando as fontes (~15 s)'], ['guiado', 'Passo a passo', 'Escreve um raciocínio curto antes de responder (~20 a 45 s)'], ['profundo', 'Pensar a fundo', 'Raciocínio completo do modelo, bem mais lento'], ['regras', 'Só regras', 'Respostas prontas do motor, instantâneas']].map(function (x) {
         return '<button type="button" role="radio" aria-checked="' + (chat.modo === x[0]) + '" class="chip chip-btn' + (chat.modo === x[0] ? ' ativo' : '') + '" data-act="chat-modo" data-modo="' + x[0] + '" title="' + x[2] + '">' + x[1] + '</button>';
       }).join('') + '</div>' : '';
     h += '<section class="panel">' + modos + '<div class="sugestoes-chat">' + PERGUNTAS.map(function (p) { return '<button class="chip chip-btn" type="button" data-act="chat-sugestao">' + esc(p) + '</button>'; }).join('') + '</div>' +
@@ -431,7 +431,7 @@
   /* Liga a IA local se o servidor e o Ollama estiverem de pé. */
   fetch('/api/ia/status', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
     chat.ia = d;
-    if (d.disponivel && chat.modo === 'regras' && !chat.msgs.length) chat.modo = 'guiado';
+    if (d.disponivel && chat.modo === 'regras' && !chat.msgs.length) chat.modo = 'direto';
     if (location.hash.indexOf('#/assistente') === 0 && !chat.ocupado) A.rerender();
   }).catch(function () { chat.ia = { disponivel: false }; });
 

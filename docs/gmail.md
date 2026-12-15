@@ -1,5 +1,7 @@
 # Receber propostas pelo Gmail
 
+**Permissão usada:** só o escopo `gmail.readonly` do Google (somente leitura). A plataforma lê os e-mails e anexos, mas não envia, não apaga e não altera nada na caixa.
+
 A plataforma lê o Gmail **só para leitura**, de dois jeitos, no passo **Propostas**:
 
 1. **Varredura por período** (principal). Você escolhe as datas, e opcionalmente uma palavra-chave, e clica em **Varrer Gmail**. O sistema procura na caixa de entrada os e-mails que parecem orçamento: PDF anexo, ou as palavras orçamento, cotação, proposta, proforma. Ele lê os documentos e mostra uma lista com o que extraiu (fornecedor, preço, frete, prazo). Os que têm preço já vêm marcados; você confere e clica em **Importar selecionadas**. O que já foi importado aparece como "já importada".

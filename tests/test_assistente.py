@@ -128,7 +128,7 @@ FIM = {"message": {"content": ""}, "done": True, "eval_count": 10, "eval_duratio
 def test_modo_guiado_separa_pensamento_da_resposta(modelo_falso):
     roteiro, pedidos, idx = modelo_falso
     roteiro.append([_msg("<racioc"), _msg("inio>Pede o frete.</ra"), _msg("ciocinio>\nFica **pendente** [S1]."), FIM])
-    evs = list(ia.responder("O que acontece se o fornecedor não informar o frete?", idx=idx))
+    evs = list(ia.responder("O que acontece se o fornecedor não informar o frete?", modo="guiado", idx=idx))
     assert evs[0]["tipo"] == "fontes" and evs[0]["fontes"]
     assert "".join(e["texto"] for e in evs if e["tipo"] == "pensamento") == "Pede o frete."
     fim = evs[-1]
@@ -265,3 +265,11 @@ def test_erro_no_meio_do_fluxo_vira_evento_de_erro(modelo_falso):
     roteiro.append([{"error": "sem memória"}])
     evs = list(ia.responder("O que acontece se o fornecedor não informar o frete?", modo="direto", idx=idx))
     assert evs[-1]["tipo"] == "erro" and "sem memória" in evs[-1]["texto"]
+
+
+def test_modo_padrao_e_direto(modelo_falso):
+    roteiro, pedidos, idx = modelo_falso
+    roteiro.append([_msg("Fica pendente [S1]."), FIM])
+    evs = list(ia.responder("O que acontece se o fornecedor não informar o frete?", idx=idx))
+    assert evs[-1]["modo"] == "direto" and pedidos[0]["think"] is False
+    assert "<raciocinio>" not in pedidos[0]["messages"][0]["content"]
