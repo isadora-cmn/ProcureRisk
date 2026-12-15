@@ -216,6 +216,7 @@ Bases de teste: [30 e-mails anotados](exemplos/corpus), [estudo de caso](docs/es
 | <img src="docs/identidade/icone-pessoas.png" width="28" alt=""> | [PRD](docs/prd.md) · [Tech Design](docs/design.md) | Requisitos, critérios de aceite e arquitetura |
 | <img src="docs/identidade/icone-ia.png" width="28" alt=""> | [IA local](docs/ia-local.md) · [Propostas de IA](docs/propostas-ia.md) | A Cota, as medições e os agentes P1–P7 |
 | <img src="site/assets/img/logo-simbolo.png" width="28" alt=""> | [Gmail](docs/gmail.md) · [Dados públicos](docs/publicas.md) | Integrações e fontes reais |
+| 🗄️ | [Banco de dados](docs/banco/README.md) · [Dicionário de dados](docs/banco/dicionario-de-dados.md) | PostgreSQL, DER, robô de coleta, LGPD e segurança |
 
 <a id="regras"></a>
 <details>
@@ -242,6 +243,24 @@ Bases de teste: [30 e-mails anotados](exemplos/corpus), [estudo de caso](docs/es
 | [BrasilAPI · CNPJ](https://brasilapi.com.br/) | Situação cadastral, atividade, porte e município. Os sócios não são exibidos |
 
 Para testar: CATMAT `464619` (termo-higrômetro) e `255181` (pirômetro). Os dados públicos são **referência, nunca regra**: não mudam o ranking (D08).
+
+O **robô de coleta** grava esses dados no banco, com a fonte e a data de cada registro ([Banco de dados](#banco)).
+
+</details>
+
+<a id="banco"></a>
+<details>
+<summary><b>🗄️ Banco de dados e robô de coleta</b></summary>
+
+Banco **PostgreSQL** opcional, com 11 tabelas: requisições, propostas, riscos e decisões, mais os dados públicos reais trazidos pelo **robô de coleta** (preços do Compras.gov.br e fornecedores da BrasilAPI). Cada dado guarda a fonte e a data, e nenhum CPF, sócio, telefone ou e-mail pessoal é gravado.
+
+```bash
+pip install -e ".[banco]"                 # e DATABASE_URL no .env
+python -m cotacao.banco migrar            # cria as tabelas
+python -m cotacao.coleta precos 464619    # roda o robô de coleta
+```
+
+DER, dicionário de dados, privacidade e segurança em [`docs/banco`](docs/banco/README.md). Responsável: Isadora.
 
 </details>
 
@@ -289,6 +308,7 @@ ProcureRisk/
 │   └── assets/js/app/  # regras.js · extrator.js · agente.js (Cota) · nexus.js · app.js · inicio.js
 ├── tests/              # pytest (198) e teste visual do Nexus
 ├── exemplos/           # PRD, corpus de 30 e-mails, estudo de caso, 80 ofertas, 15 propostas públicas
+├── banco/migracoes/    # esquema do banco PostgreSQL, em migrações SQL numeradas
 ├── docs/               # PDF, mapa da plataforma, PRD, Tech Design, IA local, identidade, imagens
 └── vercel.json         # publicação da demo (pasta site/)
 ```
@@ -303,6 +323,6 @@ ProcureRisk/
 
 **Alessandra Vaz** · [@vaz-123ale](https://github.com/vaz-123ale) &nbsp;|&nbsp; **Isadora** · [@isadora-cmn](https://github.com/isadora-cmn)
 
-<sub>Projeto da disciplina Especificar e Construir com IA. O módulo Cotação Certa reúne a contribuição de Isadora.<br>Repositório privado para desenvolvimento acadêmico da dupla e avaliação pelo professor. Não divulgar sem autorização das autoras.</sub>
+<sub>Projeto da disciplina Especificar e Construir com IA. O módulo Cotação Certa e o banco de dados reúnem a contribuição de Isadora.<br>Repositório privado para desenvolvimento acadêmico da dupla e avaliação pelo professor. Não divulgar sem autorização das autoras.</sub>
 
 </div>
