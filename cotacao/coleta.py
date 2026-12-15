@@ -106,7 +106,14 @@ class PrecoPublico:
 
 
 def url_precos(catmat: str, pagina: int) -> str:
-    consulta = urllib.parse.urlencode({"pagina": pagina, "tamanhoPagina": TAMANHO_PAGINA, "codigoItemCatalogo": catmat})
+    """Mesmos parâmetros de site/servidor.py e cotacao/fontes.py: a API atual exige tipo e codigo.
+
+    O manual em PDF ainda mostra codigoItemCatalogo, mas a documentação viva
+    (dadosabertos.compras.gov.br/v3/api-docs) pede tipo=codigoItemCatalogo e codigo=<CATMAT>;
+    sem eles a API responde 404.
+    """
+    consulta = urllib.parse.urlencode({"pagina": pagina, "tamanhoPagina": TAMANHO_PAGINA,
+                                       "tipo": "codigoItemCatalogo", "codigo": catmat})
     return f"{COMPRAS}/modulo-pesquisa-preco/1_consultarMaterial?{consulta}"
 
 

@@ -50,10 +50,26 @@ def http_fixo(resposta):
 
 # ---------- leitura das fontes: sempre rodam ----------
 
-def test_consulta_usa_o_parametro_do_manual():
+def test_consulta_usa_os_parametros_da_api_atual():
+    """A API atual exige tipo e codigo (sem eles responde 404), como já faz site/servidor.py."""
     consulta = urllib.parse.parse_qs(urllib.parse.urlsplit(coleta.url_precos(CATMAT, 2)).query)
-    assert consulta["codigoItemCatalogo"] == [CATMAT]
+    assert consulta["tipo"] == ["codigoItemCatalogo"]
+    assert consulta["codigo"] == [CATMAT]
     assert consulta["pagina"] == ["2"]
+    assert "codigoItemCatalogo" not in consulta
+
+
+def test_consulta_igual_a_da_plataforma():
+    from cotacao import fontes
+    capturada = []
+
+    def http(url, cabecalhos):
+        capturada.append(url)
+        return {"resultado": [{"precoUnitario": 10}]}
+    fontes.precos_publicos(CATMAT, http=http)
+    plataforma = urllib.parse.parse_qs(urllib.parse.urlsplit(capturada[0]).query)
+    coleta_q = urllib.parse.parse_qs(urllib.parse.urlsplit(coleta.url_precos(CATMAT, 1)).query)
+    assert {k: plataforma[k] for k in ("tipo", "codigo")} == {k: coleta_q[k] for k in ("tipo", "codigo")}
 
 
 def test_le_os_campos_da_compra():
