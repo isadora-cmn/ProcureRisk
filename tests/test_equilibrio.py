@@ -2,6 +2,8 @@
 import pytest
 
 from cotacao.equilibrio import ponto_equilibrio
+from cotacao.pricing import formatar_brl
+from cotacao.risk import custo_esperado
 
 
 # T01: pré-condições (spec §5)
@@ -23,9 +25,6 @@ def test_rejeita_D_negativo_e_p_fora_do_intervalo():
 
 
 # T02: caso principal (CA-01.x)
-from cotacao.pricing import formatar_brl  # noqa: E402
-from cotacao.risk import custo_esperado  # noqa: E402
-
 A = ("A", 1_000_000, 300_000)  # D = R$ 10.000,00, p = 0,30
 B = ("B", 1_200_000, 50_000)   # D = R$ 12.000,00, p = 0,05
 

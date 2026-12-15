@@ -42,7 +42,7 @@
 
 ### Fase 3: Refatoração e auditoria de conformidade
 
-- [ ] **T05: Refatoração e auditoria contra a SPEC-001 e a constituição**
+- [x] **T05: Refatoração e auditoria contra a SPEC-001 e a constituição**
   - **Arquivos:** `cotacao/equilibrio.py`, `tests/test_equilibrio.py`
   - **Ação:** conferir que não há `float`, que a função é pura e que cada critério tem teste (tabela do `plan.md` §4). Remover duplicação.
   - **Verificação final:** `python -m pytest -q` (a suíte inteira verde) e `git status -s` limpo após o commit.
