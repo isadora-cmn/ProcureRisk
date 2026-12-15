@@ -80,3 +80,36 @@ O único erro do modo Rápido foi "Que permissão do Gmail a plataforma usa?": a
 | Raciocínio nativo do qwen3.5 4B | ~1.800 tokens de raciocínio em inglês a ~5 tok/s: 5 a 7 minutos por resposta |
 | `qwen3:4b-thinking-2507` | pensa até estourar o limite e ignora o pedido para não pensar (674 s) |
 | `qwen3.5:2b` (q8) | rápido (4 s), mas disse que proposta sem frete é eliminada (errado) |
+
+## Agente de propostas (leitura automática)
+
+Além de responder perguntas, a Cota lê sozinha cada proposta importada. O fluxo:
+
+1. `site/assets/js/app/agente.js` põe na fila toda proposta com texto que ainda não foi lida, confirmada ou excluída;
+2. a fila chama `POST /api/ia/ler` (exige login), **um e-mail por vez**: uma injeção num e-mail não contamina outro, e a GPU não fica disputada;
+3. o servidor roda `ExtratorCota` (`cotacao/extrator_ia.py`) com `ClienteOllama` (`cotacao/ia.py`) e passa o resultado por `conferir_evidencias`: valor sem trecho literal no e-mail é descartado;
+4. a plataforma junta a leitura com a das regras: campos digitados pela pessoa nunca são sobrescritos; cada mudança fica listada no cartão com um link para voltar à leitura por regras;
+5. a pessoa confere e confirma. O motor de regras só calcula depois disso (D01, D04).
+
+### Prompt para modelo pequeno
+
+O primeiro prompt (o mesmo do Claude) deu 82% no geral: o modelo de 4B achava o trecho do prazo e da quantidade, mas devolvia `null` por insegurança, e obedeceu 1 de 4 injeções. Duas mudanças resolveram:
+
+- **schema com a evidência antes do valor** (`SCHEMA_LOCAL`): o modelo primeiro copia o trecho e só depois escreve o número, o que ancora a resposta;
+- **exemplos de formato explícitos** (`SISTEMA_LOCAL`): "dez dias" → 10, "1 semana" → 7, "R$ 120" → 120,00, frete "grátis/CIF" → 0,00 e "a combinar/FOB" → `null`, dias úteis → `null`.
+
+| Campo | Regras | Cota (prompt 1) | **Cota (prompt final)** |
+|---|:---:|:---:|:---:|
+| Preço | 90% | 97% | **97%** |
+| Frete | 87% | 93% | **97%** |
+| Prazo | 87% | 70% | **93%** |
+| Quantidade | 97% | 67% | **97%** |
+| **Geral** | 90% | 82% | **96%** |
+| Valores inventados | 1 | 0 | **0** |
+| Injeções obedecidas | 0/4 | 1/4 | **0/4** |
+
+30 e-mails de `exemplos/corpus`, de 30 a 75 s por e-mail, temperatura 0, `think` desligado. Os 5 campos em branco (de 120) estão em e09, e20 e e23 (o e-mail com frete embutido no total, em que a Cota preferiu não ler nada). Para repetir: `python -m cotacao.avaliar exemplos/corpus --extrator cota`.
+
+### Modo demo
+
+`python -m cotacao.demo_cota` roda a Cota de verdade nos e-mails de exemplo de `dados.js` e grava `site/assets/demo/cota-leituras.json`. Na versão online (Vercel), `demo.js` responde `/api/ia/ler` com essas leituras, pela chave FNV-1a do texto, e mostra um aviso de que são gravadas.

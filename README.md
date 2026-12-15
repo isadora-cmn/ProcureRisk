@@ -9,13 +9,14 @@ com regras claras de alçada e dados públicos reais como referência.
 
 ![HTML, CSS e JS](https://img.shields.io/badge/HTML%20%C2%B7%20CSS%20%C2%B7%20JS-sem%20build-0B1033?style=flat-square)
 ![Python](https://img.shields.io/badge/servidor-Python%203-2EE6D6?style=flat-square&logo=python&logoColor=white)
-![Testes](https://img.shields.io/badge/testes%20de%20aceite-22%2F22-22C55E?style=flat-square)
+![Testes](https://img.shields.io/badge/testes-22%20aceite%20%C2%B7%20196%20pytest-22C55E?style=flat-square)
 ![Regras](https://img.shields.io/badge/regras-v2.0-8B5CF6?style=flat-square)
+![Cota](https://img.shields.io/badge/agente%20Cota-96%25%20de%20acerto%20%C2%B7%200%20inventados-12C2B9?style=flat-square)
 ![Dados](https://img.shields.io/badge/dados-Compras.gov.br%20%C2%B7%20BrasilAPI-1F5FD6?style=flat-square)
 
-[**Como rodar**](#-como-rodar) · [**Funcionalidades**](#-funcionalidades) · [**Telas**](#telas) · [**Dados reais**](#-dados-públicos-reais) · [**Atividade da Aula 04**](#-atividade-da-aula-04-protótipo-clicável) · [**PRD**](docs/prd.md) · [**Tech Design**](docs/design.md)
+[**A proposta**](site/proposta.html) · [**Cota, o agente**](#-cota-o-agente-de-propostas) · [**Como rodar**](#-como-rodar) · [**Demo online**](#-demo-online-vercel) · [**Funcionalidades**](#-funcionalidades) · [**Telas**](#telas) · [**Dados reais**](#-dados-públicos-reais) · [**Atividade da Aula 04**](#-atividade-da-aula-04-protótipo-clicável) · [**PRD**](docs/prd.md) · [**Tech Design**](docs/design.md)
 
-<img src="docs/img/site.webp" alt="Página inicial do ProcureRisk com o cubo 3D" width="100%">
+<img src="docs/img/site.webp" alt="Página inicial do ProcureRisk com o cubo da identidade visual" width="100%">
 
 </div>
 
@@ -25,14 +26,48 @@ com regras claras de alçada e dados públicos reais como referência.
 
 Em compras B2B, a proposta mais barata nem sempre é a melhor. O frete muda o total, um prazo longo pode desclassificar a proposta e um atraso pode custar caro. O **ProcureRisk** organiza essa decisão:
 
-1. **lê** os e-mails dos fornecedores e mostra de onde veio cada número;
+1. **lê** os e-mails dos fornecedores com a **Cota**, um agente de IA local, e mostra de onde veio cada número;
 2. **compara** o custo direto real de cada proposta: `D = preço × quantidade + frete`;
 3. **simula** o risco de atraso: `E = D + p × L`;
 4. **indica** quem precisa aprovar a compra (comprador, gerente ou diretoria).
 
-A IA só ajuda a **extrair** os dados. Toda conta é feita por regras determinísticas e versionadas: a mesma entrada sempre gera o mesmo resultado.
+A IA só **lê**. Toda conta é feita por regras determinísticas e versionadas: a mesma entrada sempre gera o mesmo resultado. E quem aprova é sempre uma pessoa.
+
+> 📄 **A proposta em uma página:** [`site/proposta.html`](site/proposta.html) conta a dor (a segunda-feira da Ana com 5 e-mails em 5 formatos), o custo de errar, como a Cota trabalha e os números medidos.
 
 Projeto da disciplina **Especificar e Construir com IA**. O módulo *Cotação Certa* reúne a contribuição de Isadora.
+
+---
+
+## 🤖 Cota, o agente de propostas
+
+<img src="docs/identidade/cota-mascote.png" alt="Cota" width="120" align="right">
+
+A Cota **não é um chat**. Ela trabalha sozinha enquanto as propostas chegam:
+
+1. cada e-mail ou PDF importado entra numa **fila**;
+2. a Cota lê **um por vez**, num modelo aberto rodando na placa de vídeo do computador (Qwen 3.5 4B no [Ollama](https://ollama.com)), e devolve preço, frete, prazo, quantidade, CNPJ e pagamento, **cada um com o trecho exato** do e-mail;
+3. todo valor cujo trecho não existe literalmente no e-mail é **descartado** antes de aparecer;
+4. o cartão da proposta mostra o selo *"Lida pela Cota"*, o que ela mudou em relação à leitura por regras e o que falta no e-mail; um clique volta à leitura por regras;
+5. a pessoa confere e confirma. Só então o motor de regras calcula.
+
+O painel **Cota · agente** mostra propostas lidas, campos preenchidos, correções, dados que faltam e o tempo médio, com o histórico das últimas leituras.
+
+### Medido em 30 e-mails anotados
+
+| Campo | Leitura por regras | **Cota** |
+|---|:---:|:---:|
+| Preço | 90% | **97%** |
+| Frete | 87% | **97%** |
+| Prazo | 87% | **93%** |
+| Quantidade | 97% | **97%** |
+| **Geral** | 90% | **96%** |
+| Valores inventados | 1 | **0** |
+| Instruções escondidas obedecidas | 0 de 4 | **0 de 4** |
+
+Quando não tem certeza, a Cota deixa o campo em branco: nos 120 campos, deixou 5 em branco e não chutou nenhum. De 30 a 75 s por e-mail numa GPU de notebook, enquanto você faz outra coisa. Para repetir: `python -m cotacao.avaliar exemplos/corpus --extrator cota`.
+
+Nenhum texto de e-mail sai do computador. Sem o Ollama, a plataforma segue com a leitura por regras e avisa no cartão.
 
 ---
 
@@ -82,10 +117,10 @@ flowchart LR
 
 | | |
 |:---:|:---:|
-| <img src="docs/img/painel.webp" alt="Painel"><br>**Painel:** análises, indicadores e exemplos prontos | <img src="docs/img/propostas.webp" alt="Propostas"><br>**Propostas:** cada valor com o trecho de origem |
+| <img src="docs/img/agente.webp" alt="Cota, agente"><br>**Cota · agente:** propostas lidas, correções e últimas leituras | <img src="docs/img/propostas.webp" alt="Propostas"><br>**Propostas:** lidas pela Cota, cada valor com o trecho de origem |
+| <img src="docs/img/painel.webp" alt="Início"><br>**Início:** o que precisa de atenção e o fluxo das compras | <img src="docs/img/proposta.webp" alt="A proposta"><br>**A proposta:** a dor, o custo de errar e os números |
 | <img src="docs/img/comparacao.webp" alt="Comparação"><br>**Comparação:** situação, motivos e ranking-base | <img src="docs/img/risco.webp" alt="Risco"><br>**Risco:** dois rankings lado a lado (CA12) |
-| <img src="docs/img/relatorio.webp" alt="Relatório"><br>**Relatório:** recomendação, alçada e evidências | <img src="docs/img/precos.webp" alt="Preços de referência"><br>**Preços de referência:** compras públicas reais |
-| <img src="docs/img/fornecedores.webp" alt="Fornecedores"><br>**Fornecedores:** CNPJ em base pública | <img src="docs/img/decisoes.webp" alt="Decisões"><br>**Decisões:** registro das decisões |
+| <img src="docs/img/relatorio.webp" alt="Relatório"><br>**Relatório:** recomendação, alçada e evidências | <img src="docs/img/fornecedores.webp" alt="Fornecedores"><br>**Fornecedores:** CNPJ em base pública |
 
 ---
 
@@ -123,14 +158,26 @@ python servidor.py
 | `/app.html` | **Plataforma** (exige login) |
 | `/testes.html` | Testes de aceite |
 | `/empresa.html` | Conheça nossa empresa |
+| `/proposta.html` | **A proposta**: a dor, o custo de errar, a Cota e os números |
 
 **Login.** No primeiro uso, `/entrar.html` pede para criar a conta de administrador; ela cria as outras na tela **Usuários** (papéis: comprador, aprovador, administrador). As contas ficam em `~/.procurerisk/usuarios.json`, fora do repositório, com a senha guardada só como hash scrypt. A sessão usa cookie `HttpOnly`/`SameSite=Strict`, cai após 2 h sem uso (máximo 8 h) e o login bloqueia por 5 min após 5 senhas erradas. Pelo terminal: `python -m cotacao.acesso criar LOGIN --nome "Nome" --papel admin`.
 
-**Assistente com IA local.** Com o [Ollama](https://ollama.com) instalado (`ollama pull qwen3.5:4b-q4_K_M` e `ollama pull qwen3-embedding:0.6b`), a tela **Assistente IA** responde qualquer pergunta sobre o projeto e as suas requisições usando só as fontes do projeto, mostra o raciocínio ao vivo e cita cada trecho. Tudo roda no computador, na GPU. Sem o Ollama, ela segue no modo regras. Detalhes e medições em [`docs/ia-local.md`](docs/ia-local.md).
+**Cota (IA local).** Com o [Ollama](https://ollama.com) instalado (`ollama pull qwen3.5:4b-q4_K_M` e `ollama pull qwen3-embedding:0.6b`), a Cota lê sozinha cada proposta importada e, na tela **Cota · agente**, também responde perguntas sobre o projeto e as suas requisições usando só as fontes do projeto, com o raciocínio visível e cada trecho citado. Tudo roda no computador, na GPU. Sem o Ollama, a plataforma segue com a leitura por regras. Detalhes e medições em [`docs/ia-local.md`](docs/ia-local.md).
 
 Sem Python dá para abrir `site/index.html` no navegador, mas a plataforma, o Gmail, a IA e a busca de preços públicos precisam do `servidor.py`.
 
 **Dica:** no Início, clique em **"Exemplo do PRD"** para ver o fluxo inteiro com o cenário dos sensores A, B e C.
+
+### 🌍 Demo online (Vercel)
+
+A pasta `site/` é publicada como site estático (veja [`vercel.json`](vercel.json)). Na versão online:
+
+- o site, a página da proposta e a plataforma abrem **sem login**, como *Visitante*;
+- o motor de regras, os exemplos e os testes de aceite funcionam igual, no navegador;
+- a Cota mostra **leituras gravadas** dos e-mails de exemplo (feitas com o modelo real por `python -m cotacao.demo_cota`); clique em **"E-mails difíceis"** no Início para vê-la trabalhar;
+- login, Gmail, IA ao vivo e preços públicos ficam só na versão local (`servidor.py`).
+
+Para publicar: `npx vercel` na raiz do projeto (ou importe o repositório no painel do Vercel). Para ver o modo demo localmente: `http://127.0.0.1:8000/app.html?demo=1`.
 
 ### CLI em Python (Tech Design)
 
@@ -162,7 +209,7 @@ A revisão dos dados extraídos é interativa no terminal. `--confirmar-tudo` fa
 ```bash
 python -m pip install -r requirements.txt   # só o pytest
 python -m pip install pypdf                  # para os testes de PDF
-python -m pytest                            # 184 testes: CA01–CA21, CLI, PDF, CSV, Gmail, login, alertas, estudo de caso, 80 ofertas, injeção, logs, IA com dublês
+python -m pytest                            # 196 testes: CA01–CA21, CLI, PDF, CSV, Gmail, login, alertas, estudo de caso, 80 ofertas, injeção, logs, IA com dublês, agente Cota
 ```
 
 ### IA e agentes (P1–P7)
@@ -173,7 +220,7 @@ Detalhes e justificativas em [`docs/propostas-ia.md`](docs/propostas-ia.md). Em 
 python -m pip install -e ".[ia,mcp]"        # opcionais: anthropic e mcp
 ant auth login                              # ou defina ANTHROPIC_API_KEY
 
-python -m cotacao.avaliar exemplos/corpus [--extrator ia]      # P1: exatidão, valores inventados, injeções
+python -m cotacao.avaliar exemplos/corpus [--extrator cota|ia]  # P1: exatidão, valores inventados, injeções
 python -m cotacao ... --extrator ia                            # P2: extração com Claude (evidência conferida)
 python -m cotacao.pendencias resultado.json [--ia]             # P3: rascunhos de esclarecimento (nunca enviados)
 python -m cotacao.mcp_server                                   # P4: servidor MCP (stdio)
@@ -259,14 +306,16 @@ Contexto, alternativas e consequências de cada uma estão na aba **Decisões** 
 ```text
 ProcureRisk/
 ├── cotacao/                    # CLI em Python: mesmas regras de regras.js (python -m cotacao)
-├── tests/                      # pytest: CA01–CA21, CLI, extração, logs
+├── tests/                      # pytest: CA01–CA21, CLI, extração, agente, logs
+├── vercel.json                 # publicação estática da pasta site/ (demo)
 ├── exemplos/                   # PRD, pendências, pdf/ (orçamento em PDF), corpus/ (30 e-mails + gabarito do P1) estudo-de-caso/ (30 ofertas + envio pelo Gmail) ofertas/ (41 PDF + 39 CSV) e publicas/ (15 propostas reais)
 ├── schemas/                    # JSON Schema da requisição e das premissas de risco
 ├── docs/
 │   ├── prd.md                  # requisitos, regras e critérios de aceite
 │   ├── design.md               # Tech Design
 │   ├── propostas-ia.md         # propostas de IA e agentes (P1–P7)
-│   ├── ia-local.md             # assistente com IA local (Ollama): busca, raciocínio, medições
+│   ├── ia-local.md             # Cota com IA local (Ollama): agente, busca, raciocínio, medições
+│   ├── identidade/             # artes originais da identidade visual v4
 │   ├── img/                    # imagens deste README
 │   └── prototipo/
 │       ├── exemplos.md         # cenários de uso fictícios
@@ -275,6 +324,7 @@ ProcureRisk/
     ├── index.html              # site institucional
     ├── empresa.html            # conheça nossa empresa
     ├── app.html                # plataforma
+    ├── proposta.html           # a proposta: dor, custo, Cota e números
     ├── testes.html             # testes de aceite CA01–CA21
     ├── servidor.py             # servidor local + ponte para o Compras.gov.br
     └── assets/
@@ -282,7 +332,8 @@ ProcureRisk/
         ├── img/                # logo, ícones e artes da marca
         └── js/
             ├── main.js         # site: cubo, onda, simulador
-            ├── app/            # regras.js · extrator.js · dados.js · fontes.js · pdf.js · app.js
+            ├── demo.js         # modo demo (Vercel): respostas locais no lugar do servidor
+            ├── app/            # regras.js · extrator.js · agente.js (Cota) · dados.js · fontes.js · pdf.js · app.js
             └── vendor/pdfjs/   # pdf.js 3.11.174 (Mozilla, Apache 2.0) para ler PDF no navegador
 ```
 
@@ -294,9 +345,12 @@ ProcureRisk/
 | Protótipo clicável desktop | ✅ Aula 04 |
 | Site institucional | ✅ |
 | Plataforma web com dados públicos | ✅ |
-| Testes de aceite | ✅ 22/22 no navegador · 184 no pytest |
+| Testes de aceite | ✅ 22/22 no navegador · 196 no pytest |
 | CLI em Python (Tech Design) | ✅ `python -m cotacao` |
-| IA e agentes (P1–P7) | ✅ implementados na CLI · 🧪 extração com IA ainda sem medição real (P1) |
+| IA e agentes (P1–P7) | ✅ implementados na CLI |
+| Cota, agente de propostas | ✅ fila automática, evidência conferida, 96% de acerto medido (P1) |
+| Página da proposta | ✅ `site/proposta.html` |
+| Demo online | ✅ pronta para o Vercel (`vercel.json`, modo demo) |
 | Login e contas | ✅ sessões no servidor, papéis, bloqueio por tentativas |
 | Assistente com IA local | ✅ Ollama na GPU, busca híbrida, raciocínio visível, citações conferidas |
 

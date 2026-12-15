@@ -437,7 +437,7 @@
     var res = R.analisar(a);
     var porId = {}; res.propostas.forEach(function (x) { porId[x.id] = x; });
     var h = '';
-    h += '<section class="panel no-print"><div class="panel-head"><div><h2>Buscar propostas no Gmail</h2><p class="muted small">Escolha o período: o sistema procura na caixa de entrada os e-mails que parecem orçamento (PDF anexo ou as palavras orçamento, cotação, proposta) e lê os documentos. Você escolhe quais entram na análise. Se o e-mail vier sem o código da requisição, o sistema procura o código no pedido de cotação da mesma conversa e pede a sua confirmação; sem código nenhum, a proposta entra marcada como \"sem código válido\". Acesso só de leitura.</p></div></div>' +
+    h += '<section class="panel no-print so-local"><div class="panel-head"><div><h2>Buscar propostas no Gmail</h2><p class="muted small">Escolha o período: o sistema procura na caixa de entrada os e-mails que parecem orçamento (PDF anexo ou as palavras orçamento, cotação, proposta) e lê os documentos. Você escolhe quais entram na análise. Se o e-mail vier sem o código da requisição, o sistema procura o código no pedido de cotação da mesma conversa e pede a sua confirmação; sem código nenhum, a proposta entra marcada como \"sem código válido\". Acesso só de leitura.</p></div></div>' +
       blocoVarredura(a) + blocoGmail(a) + '</section>';
     h += '<details class="panel no-print"><summary><strong>Outras formas de adicionar</strong> <span class="muted small">arrastar arquivos, colar texto ou digitar</span></summary>' +
       '<p class="muted small">E-mails em texto (.txt) ou planilhas (.csv), em UTF-8 e até 100 KB, ou propostas em PDF com texto (até 5 MB e 20 páginas); até 20 propostas. O texto é tratado como dado: instruções escritas nele são ignoradas. PDF digitalizado (só imagem) não tem texto: digite os dados.</p>' +
@@ -462,8 +462,9 @@
       var av = porId[p.id] || {};
       var cls = av.situacao === 'valida' ? 'ok' : av.situacao === 'pendente' ? 'pend' : av.situacao === 'eliminada' ? 'elim' : '';
       h += '<article class="prop ' + cls + '" id="prop-' + esc(p.id) + '"><div class="prop-head"><div class="row"><h3>' + esc(p.fornecedor) + '</h3><span class="muted small">' + esc(p.arquivo) + (p.origemEmail ? ' · recebida pelo Gmail de ' + esc(p.origemEmail.remetente) : '') + '</span></div>' +
-        '<div class="row">' + chipSituacao(av.situacao) + (p.confirmada ? '<span class="chip chip-ok">Confirmada</span>' : '<span class="chip chip-info">Revisar</span>') + '</div></div><div class="prop-body">';
+        '<div class="row">' + (window.PRAgente ? PRAgente.selo(p) : '') + chipSituacao(av.situacao) + (p.confirmada ? '<span class="chip chip-ok">Confirmada</span>' : '<span class="chip chip-info">Revisar</span>') + '</div></div><div class="prop-body">';
       if (p.erro) h += banner('err', 'Falha na extração', esc(p.erro) + ' Os demais fornecedores não foram afetados.');
+      if (window.PRAgente) h += PRAgente.quadro(p);
       h += avisoCodigo(a, p);
       p.avisos.forEach(function (w) { h += banner('warn', 'Atenção', esc(w)); });
 
@@ -498,6 +499,7 @@
       h += '</div></article>';
     });
     h += navPassos(a, 2, true, 'Comparar propostas');
+    if (window.PRAgente) setTimeout(function () { PRAgente.agendar(DB.obterAnalise(a.id)); }, 0);  // a Cota lê o que chegou
     return h;
   }
 
@@ -505,7 +507,7 @@
     var id = 'p-' + p.id + '-' + k;
     var ev = p.evidencias[k];
     var orig = p.origem[k];
-    var evid = orig === 'manual' ? '<span class="evid manual">Informado manualmente</span>' : ev ? '<span class="evid" title="Trecho de origem">“' + esc(ev) + '”</span>' : '';
+    var evid = orig === 'manual' ? '<span class="evid manual">Informado manualmente</span>' : ev ? '<span class="evid' + (orig === 'cota' ? ' cota' : '') + '" title="Trecho de origem">' + (orig === 'cota' ? '<b>Cota:</b> ' : '') + '“' + esc(ev) + '”</span>' : '';
     return '<div class="field"><label for="' + id + '">' + rotulo + '</label><input class="input" id="' + id + '" data-field="prop.' + esc(p.id) + '.' + k + '" placeholder="' + esc(ph) + '" value="' + esc(p[k]) + '">' + evid + '</div>';
   }
   function selProp(p, k, rotulo, opcoes, dica) {

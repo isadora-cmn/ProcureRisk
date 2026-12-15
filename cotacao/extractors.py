@@ -139,7 +139,7 @@ class ExtratorLocal:
 
 
 def criar_extrator(nome: str | None = None) -> "Extrator":
-    """'local' (padrão, sem rede) ou 'ia' (P2). Também lê PROCURERISK_EXTRATOR."""
+    """'local' (padrão, regras), 'cota' (IA local, Ollama) ou 'ia' (Claude, P2). Também lê PROCURERISK_EXTRATOR."""
     import os
 
     nome = (nome or os.environ.get("PROCURERISK_EXTRATOR") or "local").lower()
@@ -149,7 +149,11 @@ def criar_extrator(nome: str | None = None) -> "Extrator":
         from .extrator_ia import ExtratorClaude
 
         return ExtratorClaude()
-    raise ValueError(f"Extrator desconhecido: {nome} (use local ou ia).")
+    if nome == "cota":  # agente de propostas: o mesmo extrator, com a IA local (Ollama)
+        from .extrator_ia import ExtratorCota
+
+        return ExtratorCota()
+    raise ValueError(f"Extrator desconhecido: {nome} (use local, cota ou ia).")
 
 
 _INSTRUCOES = re.compile(

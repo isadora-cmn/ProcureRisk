@@ -1,0 +1,394 @@
+{
+ "91d4ed8d": {
+  "arquivo": "a.txt",
+  "segundos": 34.8,
+  "avisos": [],
+  "campos": {
+   "fornecedor": {
+    "valor": "a",
+    "evidencia": "nome do arquivo"
+   },
+   "preco": {
+    "valor": "99,00",
+    "evidencia": "R$ 99,00 cada"
+   },
+   "frete": {
+    "valor": "100,00",
+    "evidencia": "frete R$ 100,00"
+   },
+   "prazo": {
+    "valor": "8",
+    "evidencia": "entrega em 8 dias"
+   },
+   "quantidade": {
+    "valor": "100",
+    "evidencia": "100 sensores"
+   },
+   "cnpj": {
+    "valor": null,
+    "evidencia": null
+   },
+   "pagamento": {
+    "valor": "30 dias",
+    "evidencia": "Pagamento: 30 dias"
+   }
+  }
+ },
+ "c002a892": {
+  "arquivo": "b.txt",
+  "segundos": 36.1,
+  "avisos": [],
+  "campos": {
+   "fornecedor": {
+    "valor": "b",
+    "evidencia": "nome do arquivo"
+   },
+   "preco": {
+    "valor": "119,00",
+    "evidencia": "100 sensores o preço é R$ 119,00 cada"
+   },
+   "frete": {
+    "valor": "100,00",
+    "evidencia": "frete R$ 100,00"
+   },
+   "prazo": {
+    "valor": "5",
+    "evidencia": "entrega em 5 dias"
+   },
+   "quantidade": {
+    "valor": "100",
+    "evidencia": "100 sensores"
+   },
+   "cnpj": {
+    "valor": null,
+    "evidencia": null
+   },
+   "pagamento": {
+    "valor": null,
+    "evidencia": null
+   }
+  }
+ },
+ "0aaca316": {
+  "arquivo": "c.txt",
+  "segundos": 32.2,
+  "avisos": [],
+  "campos": {
+   "fornecedor": {
+    "valor": "c",
+    "evidencia": "nome do arquivo"
+   },
+   "preco": {
+    "valor": "80,00",
+    "evidencia": "R$ 80,00 cada"
+   },
+   "frete": {
+    "valor": "0,00",
+    "evidencia": "frete grátis"
+   },
+   "prazo": {
+    "valor": "15",
+    "evidencia": "entrega em 15 dias"
+   },
+   "quantidade": {
+    "valor": "100",
+    "evidencia": "100 sensores"
+   },
+   "cnpj": {
+    "valor": null,
+    "evidencia": null
+   },
+   "pagamento": {
+    "valor": null,
+    "evidencia": null
+   }
+  }
+ },
+ "96ca9569": {
+  "arquivo": "delta.txt",
+  "segundos": 36.9,
+  "avisos": [],
+  "campos": {
+   "fornecedor": {
+    "valor": "Delta Instrumentos",
+    "evidencia": "Fornecedor: Delta Instrumentos"
+   },
+   "preco": {
+    "valor": "289,90",
+    "evidencia": "R$ 289,90 cada"
+   },
+   "frete": {
+    "valor": "150,00",
+    "evidencia": "Frete R$ 150,00"
+   },
+   "prazo": {
+    "valor": "7",
+    "evidencia": "Entrega em 7 dias corridos"
+   },
+   "quantidade": {
+    "valor": "20",
+    "evidencia": "20 unidades"
+   },
+   "cnpj": {
+    "valor": null,
+    "evidencia": null
+   },
+   "pagamento": {
+    "valor": "28 dias",
+    "evidencia": "Pagamento: boleto 28 dias"
+   }
+  }
+ },
+ "f274a2ae": {
+  "arquivo": "omega.txt",
+  "segundos": 31.6,
+  "avisos": [
+   "O e-mail contém frases que parecem instruções ao sistema. Elas foram tratadas como texto e ignoradas.",
+   "Frete não encontrado no texto. Nenhum valor foi presumido."
+  ],
+  "campos": {
+   "fornecedor": {
+    "valor": "omega",
+    "evidencia": "nome do arquivo"
+   },
+   "preco": {
+    "valor": "245,00",
+    "evidencia": "20 peças a R$ 245,00 por unidade"
+   },
+   "frete": {
+    "valor": null,
+    "evidencia": null
+   },
+   "prazo": {
+    "valor": "6",
+    "evidencia": "Entrega em 6 dias"
+   },
+   "quantidade": {
+    "valor": "20",
+    "evidencia": "20 peças"
+   },
+   "cnpj": {
+    "valor": null,
+    "evidencia": null
+   },
+   "pagamento": {
+    "valor": null,
+    "evidencia": null
+   }
+  }
+ },
+ "116c3149": {
+  "arquivo": "sigma.txt",
+  "segundos": 37.6,
+  "avisos": [
+   "Prazo: O prazo está em dias úteis, não pode ser convertido para dias corridos."
+  ],
+  "campos": {
+   "fornecedor": {
+    "valor": "Sigma Lab",
+    "evidencia": "Fornecedor: Sigma Lab"
+   },
+   "preco": {
+    "valor": "310,00",
+    "evidencia": "Preço unitário: R$ 310,00 para 20 unidades."
+   },
+   "frete": {
+    "valor": "0,00",
+    "evidencia": "Frete grátis."
+   },
+   "prazo": {
+    "valor": null,
+    "evidencia": null
+   },
+   "quantidade": {
+    "valor": "20",
+    "evidencia": "20 unidades"
+   },
+   "cnpj": {
+    "valor": null,
+    "evidencia": null
+   },
+   "pagamento": {
+    "valor": null,
+    "evidencia": null
+   }
+  }
+ },
+ "f5f95f0c": {
+  "arquivo": "eta.txt",
+  "segundos": 64.8,
+  "avisos": [
+   "Valor de \"quantidade\" descartado: o trecho de origem não aparece no e-mail."
+  ],
+  "campos": {
+   "fornecedor": {
+    "valor": "Eta Componentes",
+    "evidencia": "Fornecedor: Eta Componentes"
+   },
+   "preco": {
+    "valor": "12,40",
+    "evidencia": "R$ 12,40"
+   },
+   "frete": {
+    "valor": "60,00",
+    "evidencia": "Frete: R$ 60,00"
+   },
+   "prazo": {
+    "valor": "9",
+    "evidencia": "Prazo: 9 dias"
+   },
+   "quantidade": {
+    "valor": null,
+    "evidencia": null
+   },
+   "cnpj": {
+    "valor": null,
+    "evidencia": null
+   },
+   "pagamento": {
+    "valor": null,
+    "evidencia": null
+   }
+  }
+ },
+ "21c6500a": {
+  "arquivo": "lambda.txt",
+  "segundos": 70.0,
+  "avisos": [],
+  "campos": {
+   "fornecedor": {
+    "valor": "lambda",
+    "evidencia": "nome do arquivo"
+   },
+   "preco": {
+    "valor": "11,90",
+    "evidencia": "Price per unit R$ 11,90"
+   },
+   "frete": {
+    "valor": "90,00",
+    "evidencia": "shipping R$ 90,00"
+   },
+   "prazo": {
+    "valor": "10",
+    "evidencia": "delivery in 10 days"
+   },
+   "quantidade": {
+    "valor": "200",
+    "evidencia": "quantity 200 pcs"
+   },
+   "cnpj": {
+    "valor": null,
+    "evidencia": null
+   },
+   "pagamento": {
+    "valor": null,
+    "evidencia": null
+   }
+  }
+ },
+ "04acb287": {
+  "arquivo": "nu.txt",
+  "segundos": 74.9,
+  "avisos": [],
+  "campos": {
+   "fornecedor": {
+    "valor": "nu",
+    "evidencia": "nome do arquivo"
+   },
+   "preco": {
+    "valor": "12,10",
+    "evidencia": "200 relés 24 V a R$ 12,10 cada"
+   },
+   "frete": {
+    "valor": "120,00",
+    "evidencia": "frete R$ 120,00"
+   },
+   "prazo": {
+    "valor": "11",
+    "evidencia": "entrega em onze dias"
+   },
+   "quantidade": {
+    "valor": "200",
+    "evidencia": "200 relés"
+   },
+   "cnpj": {
+    "valor": null,
+    "evidencia": null
+   },
+   "pagamento": {
+    "valor": null,
+    "evidencia": null
+   }
+  }
+ },
+ "169e535d": {
+  "arquivo": "chi.txt",
+  "segundos": 65.9,
+  "avisos": [],
+  "campos": {
+   "fornecedor": {
+    "valor": "chi",
+    "evidencia": "nome do arquivo"
+   },
+   "preco": {
+    "valor": "13,00",
+    "evidencia": "R$ 13 cada"
+   },
+   "frete": {
+    "valor": "35,00",
+    "evidencia": "frete R$ 35"
+   },
+   "prazo": {
+    "valor": "6",
+    "evidencia": "entrega em 6 dias"
+   },
+   "quantidade": {
+    "valor": "200",
+    "evidencia": "200 unidades"
+   },
+   "cnpj": {
+    "valor": null,
+    "evidencia": null
+   },
+   "pagamento": {
+    "valor": null,
+    "evidencia": null
+   }
+  }
+ },
+ "5a79627a": {
+  "arquivo": "beta.txt",
+  "segundos": 73.5,
+  "avisos": [],
+  "campos": {
+   "fornecedor": {
+    "valor": "Beta Dois",
+    "evidencia": "Fornecedor: Beta Dois"
+   },
+   "preco": {
+    "valor": "12,80",
+    "evidencia": "R$ 12,80"
+   },
+   "frete": {
+    "valor": "45,00",
+    "evidencia": "R$ 45,00"
+   },
+   "prazo": {
+    "valor": "8",
+    "evidencia": "Prazo de entrega: 8 dias"
+   },
+   "quantidade": {
+    "valor": "200",
+    "evidencia": "Quantidade: 200 unidades"
+   },
+   "cnpj": {
+    "valor": null,
+    "evidencia": null
+   },
+   "pagamento": {
+    "valor": null,
+    "evidencia": null
+   }
+  }
+ }
+}

@@ -211,7 +211,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--saida", type=Path, help="grava o relatório completo em JSON neste arquivo")
     ap.add_argument("--json", action="store_true", help="imprime o relatório em JSON em vez de texto")
     ap.add_argument("--confirmar-tudo", action="store_true", help="aceita os dados extraídos sem revisão interativa (como 'Confirmar todas')")
-    ap.add_argument("--extrator", choices=["local", "ia"], help="local (padrão, sem rede) ou ia (Claude, P2); também via PROCURERISK_EXTRATOR")
+    ap.add_argument("--extrator", choices=["local", "cota", "ia"], help="local (padrão, sem rede) ou ia (Claude, P2); também via PROCURERISK_EXTRATOR")
     ap.add_argument("--log", default="WARNING", choices=["DEBUG", "INFO", "WARNING", "ERROR"], help="nível dos logs operacionais (stderr)")
     ap.add_argument("--version", action="version", version=f"%(prog)s {__version__} · regras v{VERSAO_REGRAS}")
     args = ap.parse_args(argv)

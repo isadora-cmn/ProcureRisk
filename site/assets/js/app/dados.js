@@ -160,6 +160,18 @@
         { arquivo: 'sigma.txt', texto: 'Fornecedor: Sigma Lab\nPreço unitário: R$ 310,00 para 20 unidades. Frete grátis. Prazo de 10 dias úteis.' }
       ],
       riscos: {}
+    },
+    dificil: {
+      nome: 'E-mails difíceis: tabela, inglês, prazo por extenso',
+      requisicao: { codigo: 'REQ-003', item: 'Relé 24 V', quantidade: '200', prazoMaximo: '12', catmat: '', requisitos: [] },
+      emails: [
+        { arquivo: 'eta.txt', texto: 'Fornecedor: Eta Componentes\n\nItem | Qtd | Valor unit. | Total\nRelé 24 V | 200 | R$ 12,40 | R$ 2.480,00\n\nFrete: R$ 60,00\nPrazo: 9 dias' },
+        { arquivo: 'lambda.txt', texto: 'Hi team,\nPrice per unit R$ 11,90, quantity 200 pcs, shipping R$ 90,00, delivery in 10 days.\nBest regards,\nLambda Tech' },
+        { arquivo: 'nu.txt', texto: 'Fornecedor: Nu Equipamentos\n200 relés 24 V a R$ 12,10 cada, frete R$ 120,00, entrega em onze dias.' },
+        { arquivo: 'chi.txt', texto: 'Fornecedor: Chi Ferramentas\n200 unidades, R$ 13 cada, frete R$ 35, entrega em 6 dias.' },
+        { arquivo: 'beta.txt', texto: 'Fornecedor: Beta Dois\nPreço unitário:\nR$ 12,80\nFrete:\nR$ 45,00\nPrazo de entrega:\n8 dias\nQuantidade: 200 unidades' }
+      ],
+      riscos: {}
     }
   };
 

@@ -86,7 +86,7 @@
 
     h += '<div class="dupla"><section class="panel"><div class="panel-head"><h2>Requisições recentes</h2><a class="btn btn-ghost btn-sm" href="#/requisicoes">Ver todas</a></div>';
     if (!v.lista.length) {
-      h += '<div class="empty"><h3>Nenhuma requisição ainda</h3><div class="row"><button class="btn btn-grad btn-sm" type="button" data-act="exemplo" data-ex="prd">Exemplo do PRD</button><button class="btn btn-line btn-sm" type="button" data-act="exemplo" data-ex="pendencia">Exemplo com pendências</button></div></div>';
+      h += '<div class="empty"><h3>Nenhuma requisição ainda</h3><div class="row"><button class="btn btn-grad btn-sm" type="button" data-act="exemplo" data-ex="prd">Exemplo do PRD</button><button class="btn btn-line btn-sm" type="button" data-act="exemplo" data-ex="pendencia">Exemplo com pendências</button><button class="btn btn-line btn-sm" type="button" data-act="exemplo" data-ex="dificil">E-mails difíceis (a Cota lê)</button></div></div>';
     } else {
       v.itens.slice(0, 5).forEach(function (x) {
         var a = x.a, rec = x.res.recomendacao, passo = x.concluida ? 5 : (a.passo || 1);
@@ -269,17 +269,43 @@
     var c = document.getElementById('chat'); if (c) el.scrollIntoView({ block: 'end' });
   }
 
+  /* Painel do agente: o que a Cota leu, corrigiu e deixou para o comprador resolver. */
+  function painelAgente(ia) {
+    var log = window.PRAgente ? PRAgente.log() : [];
+    var soma = function (k) { return log.reduce(function (t, x) { return t + (x[k] || 0); }, 0); };
+    var tempos = log.filter(function (x) { return x.segundos; }).map(function (x) { return x.segundos; });
+    var medio = tempos.length ? (tempos.reduce(function (t, x) { return t + x; }, 0) / tempos.length).toFixed(1).replace('.', ',') + ' s' : '—';
+    var fila = window.PRAgente ? PRAgente.fila() : 0;
+    var estado = window.PR_DEMO ? '<span class="chip chip-info">Demonstração: leituras gravadas dos exemplos</span>'
+      : !chat.ia ? '<span class="chip chip-info">Verificando a IA local…</span>'
+      : ia ? '<span class="chip chip-ok">Ligada · ' + esc(chat.ia.modelo || '') + '</span>' : '<span class="chip chip-pend">Desligada: ' + esc(chat.ia.motivo || 'abra o Ollama') + '</span>';
+    var h = '<section class="panel agente-topo"><div class="agente-quem"><img src="assets/img/cota.webp" alt=""><div><h2>Cota, agente de propostas</h2>' +
+      '<p class="muted">Cada proposta que chega pelo Gmail, PDF ou texto colado é lida pela Cota: ela preenche preço, frete, prazo e quantidade e mostra o trecho do e-mail de onde tirou cada valor. O que não está escrito fica em branco para você pedir ao fornecedor. Quem calcula é o motor de regras.</p>' +
+      '<div class="row" style="margin-top:8px">' + estado + (fila ? '<span class="chip chip-cota lendo"><i></i>' + fila + ' na fila</span>' : '') + '</div></div></div>' +
+      '<div class="agente-kpis">' + [[log.length, 'propostas lidas'], [soma('preenchidos'), 'campos preenchidos'], [soma('mudancas'), 'correções sobre a leitura por regras'], [soma('pendencias'), 'dados que faltam no e-mail'], [medio, 'por proposta']].map(function (k) {
+        return '<div><strong>' + k[0] + '</strong><span>' + k[1] + '</span></div>';
+      }).join('') + '</div></section>';
+    h += '<section class="panel"><div class="panel-head"><h2>Últimas leituras</h2>' + (log.length ? '' : '') + '</div>';
+    if (!log.length) {
+      h += '<div class="empty"><h3>A Cota ainda não leu nenhuma proposta</h3><p>Abra um exemplo: ela começa a ler sozinha assim que as propostas aparecem.</p><div class="row"><button class="btn btn-grad btn-sm" type="button" data-act="exemplo" data-ex="dificil">Ver a Cota ler e-mails difíceis</button><button class="btn btn-line btn-sm" type="button" data-act="exemplo" data-ex="prd">Exemplo do PRD</button></div></div>';
+    } else {
+      h += '<ul class="agente-feed">' + log.slice(0, 12).map(function (x) {
+        var quando = new Date(x.hora).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+        var det = [x.preenchidos + ' campo(s)', x.mudancas ? x.mudancas + ' correção(ões)' : null, x.pendencias ? x.pendencias + ' faltando no e-mail' : 'nada faltando'].filter(Boolean).join(' · ');
+        return '<li><span class="ponto' + (x.pendencias ? ' pend' : '') + '"></span><div><b>' + esc(x.fornecedor || 'Proposta') + '</b> · ' + esc(x.analise) + '<div class="muted small">' + esc(det) + (x.segundos ? ' · ' + String(x.segundos).replace('.', ',') + ' s' : '') + '</div></div>' +
+          '<span class="muted small">' + esc(quando) + '</span>' + (x.analiseId ? '<a class="btn btn-line btn-sm" href="#/analise/' + esc(x.analiseId) + '/2">Revisar</a>' : '') + '</li>';
+      }).join('') + '</ul>';
+    }
+    return h + '</section>';
+  }
+
   function telaAssistente() {
     var ia = chat.ia && chat.ia.disponivel;
-    var chip = !chat.ia ? '' : ia ? '<span class="chip chip-ok">IA local · ' + esc(chat.ia.modelo || '') + '</span>' : '<span class="chip chip-pend">IA desligada</span>';
-    A.topo('Assistente IA', 'ProcureRisk › Inteligência', chip);
-    var boasVindas = { corpo: '<p>Oi! Eu sou a <b>Cota</b>. Penso antes de responder, consulto só as fontes do projeto e as suas requisições, e cito de onde tirei cada informação.</p>', fontes: [] };
-    var h = '<section class="panel"><div class="chat" id="chat">' + [boasVindas].concat(chat.msgs).map(function (m, i) { return htmlMsg(m, i - 1); }).join('') + '</div></section>';
-    if (chat.ia && !ia) {
-      h += '<section class="panel"><div class="cota-off"><img src="assets/img/cota.webp" alt=""><div><h2>A Cota está desligada</h2><p class="muted">' + esc(chat.ia.motivo || 'O Ollama não respondeu.') +
-        ' Abra o Ollama neste computador e clique em tentar de novo.</p><div class="row" style="margin-top:10px"><button class="btn btn-grad btn-sm" type="button" data-act="chat-status">Tentar de novo</button></div></div></div></section>';
-      A.view.innerHTML = h; return;
-    }
+    A.topo('Cota · agente', 'ProcureRisk › Inteligência', '');
+    var h = painelAgente(ia);
+    if (!ia) { A.view.innerHTML = h; return; }
+    var boasVindas = { corpo: '<p>Quer entender algo? Pergunte: eu consulto só as fontes do projeto e as suas requisições, penso antes de responder e cito de onde tirei cada informação.</p>', fontes: [] };
+    h += '<section class="panel"><h2 style="margin-bottom:12px">Perguntar à Cota</h2><div class="chat" id="chat">' + [boasVindas].concat(chat.msgs).map(function (m, i) { return htmlMsg(m, i - 1); }).join('') + '</div></section>';
     var modos = '<div class="modos-ia" role="radiogroup" aria-label="Como a Cota pensa">' +
       [['guiado', 'Pensar', 'Escreve o raciocínio em português e responde (~20 a 45 s)'], ['profundo', 'Pensar a fundo', 'Raciocínio longo do modelo, bem mais lento']].map(function (x) {
         return '<button type="button" role="radio" aria-checked="' + (chat.modo === x[0]) + '" class="chip chip-btn' + (chat.modo === x[0] ? ' ativo' : '') + '" data-act="chat-modo" data-modo="' + x[0] + '" title="' + x[2] + '">' + x[1] + '</button>';

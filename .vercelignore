@@ -1,0 +1,12 @@
+# No Vercel vai só o site estático (modo demonstração). Servidor, dados e testes ficam fora.
+.venv
+cotacao
+tests
+exemplos
+schemas
+site/servidor.py
+site/__pycache__
+**/__pycache__
+*.py
+pyproject.toml
+requirements.txt

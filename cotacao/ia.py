@@ -84,6 +84,58 @@ class ClienteClaude:
         return self._chamar(sistema, usuario, max_tokens, None)
 
 
+class ClienteOllama:
+    """O mesmo contrato do ClienteClaude, com um modelo rodando neste computador (Ollama).
+
+    Nada sai da máquina. A saída estruturada usa o `format` do Ollama, que obriga o modelo
+    a seguir o JSON Schema; o raciocínio nativo fica desligado (temperatura 0, resposta direta).
+    """
+
+    def __init__(self, modelo: str | None = None, url: str | None = None, timeout: float | None = None):
+        self.modelo = modelo or os.environ.get("PROCURERISK_IA_MODELO") or "qwen3.5:4b-q4_K_M"
+        self.url = (url or os.environ.get("OLLAMA_HOST") or "http://127.0.0.1:11434").rstrip("/")
+        if not self.url.startswith("http"):
+            self.url = "http://" + self.url
+        self.timeout = timeout or float(os.environ.get("PROCURERISK_IA_TIMEOUT_S", "180"))
+
+    def _chamar(self, sistema: str, usuario: str, max_tokens: int, formato: dict | None) -> str:
+        import urllib.error
+        import urllib.request
+
+        corpo: dict = {"model": self.modelo, "stream": False, "think": False, "keep_alive": "30m",
+                       "messages": [{"role": "system", "content": sistema}, {"role": "user", "content": usuario}],
+                       "options": {"temperature": 0, "num_ctx": 8192, "num_predict": max_tokens}}
+        if formato:
+            corpo["format"] = formato
+        req = urllib.request.Request(self.url + "/api/chat", data=json.dumps(corpo).encode(),
+                                     headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                dados = json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            raise ErroIA(f"A IA local respondeu com erro {e.code}.") from e
+        except (urllib.error.URLError, OSError) as e:
+            raise ErroIA("A IA local (Ollama) não está rodando neste computador.") from e
+        except ValueError as e:
+            raise ErroIA("A IA local devolveu uma resposta ilegível.") from e
+        if dados.get("done_reason") == "length":
+            raise ErroIA("A resposta foi cortada pelo limite de tamanho.")
+        texto = (dados.get("message") or {}).get("content")
+        if not texto:
+            raise ErroIA("A IA local não devolveu texto.")
+        return texto
+
+    def json(self, sistema: str, usuario: str, schema: dict, max_tokens: int = 1500) -> dict:
+        texto = self._chamar(sistema, usuario, max_tokens, schema)
+        try:
+            return json.loads(texto)
+        except json.JSONDecodeError as e:
+            raise ErroIA("A resposta não é um JSON válido.") from e
+
+    def texto(self, sistema: str, usuario: str, max_tokens: int = 1500) -> str:
+        return self._chamar(sistema, usuario, max_tokens, None)
+
+
 def criar_cliente() -> Cliente:
     return ClienteClaude()
 

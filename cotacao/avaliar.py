@@ -161,7 +161,7 @@ def texto_relatorio(rel: Relatorio) -> str:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m cotacao.avaliar", description="Avalia um extrator no corpus anotado (P1).")
     ap.add_argument("corpus", type=Path, help="pasta com emails/*.txt e gabarito.json")
-    ap.add_argument("--extrator", choices=["local", "ia"], help="local (padrão) ou ia")
+    ap.add_argument("--extrator", choices=["local", "cota", "ia"], help="local (padrão) ou ia")
     ap.add_argument("--json", action="store_true", help="imprime o resultado em JSON")
     ap.add_argument("--exigir-zero-inventados", action="store_true", help="sai com código 1 se houver valor inventado (para CI)")
     args = ap.parse_args(argv)

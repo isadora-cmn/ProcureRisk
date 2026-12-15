@@ -204,7 +204,7 @@ class Manipulador(SimpleHTTPRequestHandler):
             tam = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             tam = -1
-        limite = LIMITE_IA if partes.path == "/api/ia/perguntar" else 400_000 if partes.path == "/api/auth/foto" else 10_000
+        limite = LIMITE_IA if partes.path in ("/api/ia/perguntar", "/api/ia/ler") else 400_000 if partes.path == "/api/auth/foto" else 10_000
         if not 0 <= tam <= limite:
             self.close_connection = True
             resto = min(tam, 4_000_000)  # descarta o corpo antes de responder (no Windows, senão a conexão cai)
@@ -215,7 +215,7 @@ class Manipulador(SimpleHTTPRequestHandler):
                 resto -= len(lido)
             return self.json(413, {"erro": "Pedido grande demais."})
         bruto = self.rfile.read(tam)  # lê antes de responder (no Windows, responder antes derruba a conexão)
-        if not partes.path.startswith("/api/auth/") and partes.path != "/api/ia/perguntar":
+        if not partes.path.startswith("/api/auth/") and partes.path not in ("/api/ia/perguntar", "/api/ia/ler"):
             return self.json(404, {"erro": "Rota desconhecida."})
         if not self.origem_local():
             return self.json(403, {"erro": "Acesso permitido só a partir deste computador."})
@@ -228,6 +228,10 @@ class Manipulador(SimpleHTTPRequestHandler):
         except ValueError:
             return self.json(400, {"erro": "JSON inválido."})
         txt = lambda k: str(dados.get(k) or "")  # noqa: E731
+        if partes.path == "/api/ia/ler":
+            if not self.usuario():
+                return self.json(401, {"erro": "Sua sessão terminou. Entre de novo.", "login": True})
+            return self.rota_ler(dados)
         if partes.path == "/api/ia/perguntar":
             if not self.usuario():
                 return self.json(401, {"erro": "Sua sessão terminou. Entre de novo.", "login": True})
@@ -281,6 +285,30 @@ class Manipulador(SimpleHTTPRequestHandler):
         except acesso.ErroAcesso as e:
             return self.json(400, {"erro": str(e)})
         return self.json(404, {"erro": "Rota desconhecida."})
+
+    def rota_ler(self, dados: dict) -> None:
+        """Agente de propostas: a Cota lê UM e-mail e devolve os campos com o trecho de origem.
+
+        Cada e-mail é lido sozinho (uma injeção num e-mail não afeta outro) e todo valor sem
+        trecho literal no e-mail é descartado (conferir_evidencias). Sem a IA local, responde
+        {"ok": false, "offline": true} e a plataforma fica com a leitura por regras.
+        """
+        from cotacao.extractors import FalhaExtracao, conferir_evidencias
+        from cotacao.extrator_ia import ExtratorCota
+        texto, arquivo = str(dados.get("texto") or ""), str(dados.get("arquivo") or "")[:200] or None
+        if not _IA_TRAVA.acquire(timeout=600):  # fila: uma leitura por vez na GPU
+            return self.json(200, {"ok": False, "erro": "A IA está ocupada."})
+        t0 = time.time()
+        try:
+            res = conferir_evidencias(ExtratorCota().extrair(texto, arquivo), texto)
+        except FalhaExtracao as e:
+            return self.json(200, {"ok": False, "offline": True, "erro": str(e)})
+        finally:
+            _IA_TRAVA.release()
+        if not res.ok:
+            return self.json(200, {"ok": False, "erro": res.erro})
+        return self.json(200, {"ok": True, "segundos": round(time.time() - t0, 1), "avisos": res.avisos,
+                               "campos": {k: {"valor": c.valor, "evidencia": c.evidencia} for k, c in res.campos.items()}})
 
     def rota_ia(self, dados: dict) -> None:
         """Responde em NDJSON: um evento JSON por linha, enviado assim que fica pronto."""
