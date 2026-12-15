@@ -175,7 +175,7 @@
     }
     var quando = isoOuNulo(depois.atualizadaEm) || new Date().toISOString();
     var autor = global.PRApp && global.PRApp.usuario && global.PRApp.usuario.nome ? String(global.PRApp.usuario.nome) : 'usuário local';
-    novos = novos.concat(diferencas(antes, depois, quando, { autor: autor, origem: depois.exemplo ? 'demonstracao' : 'registrado' }));  // objetos completos: e-mail, evidências e origem dos campos
+    novos = novos.concat(diferencas(antes, depois, quando, { autor: autor, origem: depois.exemplo || depois.simulada ? 'demonstracao' : 'registrado' }));  // objetos completos: e-mail, evidências e origem dos campos
     if (!novos.length) return [];
     var seq = lista.length ? lista[lista.length - 1].seq + 1 : 1;
     novos.forEach(function (e) { e.seq = seq; e.id = depois.id + '#' + seq; seq++; });

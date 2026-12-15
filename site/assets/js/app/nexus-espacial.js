@@ -67,7 +67,7 @@
   }
   async function motor3D() {
     if (!window.THREE) await carregar('assets/js/vendor/three/three.min.js?v=158');
-    if (!window.PRChronosCena) await carregar('assets/js/app/chronos-cena.js?v=3');
+    if (!window.PRChronosCena) await carregar('assets/js/app/chronos-cena.js?v=4');
   }
 
   /* ---------- dados da linha do tempo ---------- */
@@ -144,7 +144,8 @@
     if (escopo === 'demo') L = montarUma(null, T.demonstracao());
     else if (escopo === 'todas') L = montarGlobal();
     else {
-      const a = (escopo && DB.obterAnalise(escopo)) || (A.estado.analise && DB.obterAnalise(A.estado.analise.id)) || todas[0];
+      /* sem escolha: a análise aberta ou, senão, a mais recente que já tem propostas (tem o que contar) */
+      const a = (escopo && DB.obterAnalise(escopo)) || (A.estado.analise && DB.obterAnalise(A.estado.analise.id)) || todas.find(b => (b.propostas || []).length) || todas[0];
       if (!a) {
         A.view.innerHTML = `<section class="nx c3">${H.barra('espacial')}<section class="panel"><div class="empty"><h3>Ainda não há requisições neste navegador</h3>
           <p>Crie uma requisição ou abra um exemplo no início. Para conhecer a visualização, abra a demonstração com dados fictícios.</p>
@@ -157,14 +158,15 @@
     const titulo = L.tipo === 'global' ? 'Todas as requisições' : (L.a.requisicao.codigo || 'Requisição') + (L.a.requisicao.item ? ' · ' + L.a.requisicao.item : '');
     const opcoes = [['todas', 'Todas as requisições (Chronos global)']].concat(todas.map(b => [b.id, (b.requisicao.codigo || b.id) + ' · ' + (b.requisicao.item || 'sem item')])).concat([['demo', 'Demonstração (dados fictícios)']]);
     const reconstr = L.evs.some(x => x.origem === 'reconstruido');
-    const exemplo = L.tipo === 'uma' && !!L.a.exemplo;
+    const exemplo = L.tipo === 'uma' && (L.a.exemplo || L.a.simulada) ? (L.a.exemplo ? 'Exemplo' : 'Simulação') : null;
+    const comFicticios = L.tipo === 'global' && L.partes.some(p => p.a.exemplo || p.a.simulada);
 
     A.view.innerHTML = `<section class="nx c3${demo ? ' c3-demo' : ''}">${H.barra('espacial')}
       <div class="c3-quadro">
         <div class="c3-palco" tabindex="0" role="application" aria-label="Cena 3D da cotação. Arraste para girar, Shift ou botão direito para mover, roda para aproximar; setas e + ou − também funcionam. Clique num nó para ver os detalhes.">
           <div class="c3-hud c3-topo">
             <div class="c3-titulo"><span class="c3-marca">CHRONOS</span><h2>${e(titulo)}</h2>
-              ${demo ? '<span class="c3-selo c3-selo-demo">Demonstração · dados fictícios</span>' : exemplo ? '<span class="c3-selo c3-selo-demo">Exemplo · dados fictícios</span>' : `<span class="c3-selo">Dados deste navegador${reconstr ? ' · parte reconstruída' : ''}</span>`}
+              ${demo ? '<span class="c3-selo c3-selo-demo">Demonstração · dados fictícios</span>' : exemplo ? `<span class="c3-selo c3-selo-demo">${exemplo} · dados fictícios</span>` : comFicticios ? '<span class="c3-selo c3-selo-demo">Inclui dados fictícios (exemplos ou simulação)</span>' : `<span class="c3-selo">Dados deste navegador${reconstr ? ' · parte reconstruída' : ''}</span>`}
               <p class="c3-resumo"></p></div>
             <label class="sr-only" for="c3-escopo">Escopo</label>
             <select id="c3-escopo" class="c3-select">${opcoes.map(([v, t]) => `<option value="${e(v)}"${v === escopo ? ' selected' : ''}>${e(t)}</option>`).join('')}</select>
@@ -541,7 +543,7 @@
 
     /* ---------- exportar (PNG, relatório para imprimir, JSON) ---------- */
     const tituloTela = () => L.tipo === 'global' ? 'Todas as requisições' : (L.a.requisicao.codigo || 'Requisição') + (L.a.requisicao.item ? ' · ' + L.a.requisicao.item : '');
-    const ficticio = () => L.tipo === 'demo' || (L.tipo === 'uma' && !!L.a.exemplo);
+    const ficticio = () => L.tipo === 'demo' || (L.tipo === 'uma' && !!(L.a.exemplo || L.a.simulada)) || (L.tipo === 'global' && L.partes.some(p => p.a.exemplo || p.a.simulada));
     function baixar(nome, url) { const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); }
     const nomeArquivo = ext => 'chronos-' + semAcento(L.tipo === 'global' ? 'todas' : (L.a.requisicao.codigo || 'requisicao')).replace(/[^a-z0-9]+/g, '-') + '-evento-' + s.k + '.' + ext;
     function dadosJSON() {
