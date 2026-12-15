@@ -63,6 +63,51 @@
       });
   };
 
+  /* ================= FOTO DE PERFIL ================= */
+  var arquivoFoto = document.getElementById('foto-arquivo'), trocaFoto = document.getElementById('foto-troca');
+
+  function mostrarFoto(tem) {
+    var u = A.usuario || {}, ini = esc(iniciais(u.nome));
+    var html = tem ? '<img src="/api/auth/foto?v=' + Date.now() + '" alt="">' : ini;
+    btn.innerHTML = html; trocaFoto.innerHTML = html;
+    document.getElementById('conta-foto-remover').hidden = !tem;
+  }
+
+  /* Corta no centro e reduz para 256 × 256 em JPEG: a foto original nunca sai do computador. */
+  function reduzir(arquivo) {
+    return new Promise(function (ok, falha) {
+      var img = new Image(), url = URL.createObjectURL(arquivo);
+      img.onload = function () {
+        var lado = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas');
+        c.width = c.height = 256;
+        var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 256, 256);
+        ctx.drawImage(img, (img.naturalWidth - lado) / 2, (img.naturalHeight - lado) / 2, lado, lado, 0, 0, 256, 256);
+        URL.revokeObjectURL(url);
+        var q = 0.88, dado = c.toDataURL('image/jpeg', q);
+        while (dado.length > 250000 && q > 0.4) { q -= 0.12; dado = c.toDataURL('image/jpeg', q); }
+        ok(dado);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); falha(new Error('Não consegui abrir essa imagem.')); };
+      img.src = url;
+    });
+  }
+
+  A.acoes['conta-foto'] = function () { arquivoFoto.value = ''; arquivoFoto.click(); };
+  arquivoFoto.addEventListener('change', function () {
+    var f = arquivoFoto.files && arquivoFoto.files[0];
+    if (!f) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(f.type)) return A.toast('Escolha uma imagem PNG, JPG ou WEBP.');
+    if (f.size > 15 * 1024 * 1024) return A.toast('Imagem grande demais (máximo 15 MB).');
+    reduzir(f).then(function (dado) { return postar('/api/auth/foto', { imagem: dado }); })
+      .then(function (d) {
+        if (!d._ok) return A.toast(d.erro || 'Não foi possível salvar a foto.');
+        mostrarFoto(true); A.toast('Foto atualizada.');
+      }, function (e) { A.toast(e.message || 'Não foi possível salvar a foto.'); });
+  });
+  A.acoes['conta-foto-remover'] = function () {
+    postar('/api/auth/foto/remover').then(function (d) { if (d._ok) { mostrarFoto(false); A.toast('Foto removida.'); } });
+  };
+
   /* ================= USUÁRIOS (só admin) ================= */
   function carregarUsuarios() {
     fetch('/api/auth/usuarios', { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
@@ -132,7 +177,7 @@
   fetch('/api/auth/eu', { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
     if (!d.usuario) return irParaLogin();
     var u = A.usuario = d.usuario;
-    btn.textContent = iniciais(u.nome); btn.title = u.nome + ' · ' + u.papel_nome;
+    mostrarFoto(!!u.foto); btn.title = u.nome + ' · ' + u.papel_nome;
     document.getElementById('conta-nome').textContent = u.nome;
     document.getElementById('conta-papel').textContent = u.papel_nome + ' · ' + u.login;
     document.getElementById('conta-usuarios').hidden = u.papel !== 'admin';

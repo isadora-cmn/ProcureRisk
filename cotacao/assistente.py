@@ -402,9 +402,9 @@ Pense de forma breve e objetiva antes de responder."""
 GUIADO = """
 Formato obrigatório: primeiro escreva o seu raciocínio entre <raciocinio> e </raciocinio>, em português, com no máximo 4 linhas curtas:
 1) o que a pergunta pede; 2) o que as fontes relevantes dizem, com os ids; 3) se falta algo; 4) a conclusão.
-Depois de </raciocinio>, escreva só a resposta final para a pessoa, citando as fontes."""
+Depois de </raciocinio>, escreva só a resposta final para a pessoa, citando as fontes. Na resposta final não acrescente suposições nem informações que não estejam nas fontes."""
 
-MODOS = ("direto", "guiado", "profundo")  # direto: padrão (melhor na avaliação); guiado: raciocínio curto visível; profundo: nativo
+MODOS = ("guiado", "direto", "profundo")  # guiado: padrão, raciocínio visível; direto: sem raciocínio (avaliação); profundo: nativo
 
 
 class SeparadorRaciocinio:
@@ -567,7 +567,7 @@ def _executar_ferramenta(nome: str, args: dict, ctx: Contexto, idx: Indice) -> s
 
 
 def responder(pergunta: str, historico: list[dict] | None = None, analises: list[dict] | None = None,
-              modo: str = "direto", idx: Indice | None = None, modelo: str | None = None,
+              modo: str = "guiado", idx: Indice | None = None, modelo: str | None = None,
               parar: Callable[[], bool] = lambda: False) -> Iterator[dict]:
     """Gera eventos: fontes, pensamento, texto, ferramenta, aviso, fim (e erro)."""
     t0 = time.time()
@@ -584,7 +584,7 @@ def responder(pergunta: str, historico: list[dict] | None = None, analises: list
         yield {"tipo": "fim", "resposta": texto, "citadas": [], "avisos": [], "recusou": True, "segundos": round(time.time() - t0, 1)}
         return
 
-    modo = modo if modo in MODOS else "direto"
+    modo = modo if modo in MODOS else "guiado"
     msgs: list[dict] = [{"role": "system", "content": SISTEMA + (GUIADO if modo == "guiado" else "")}]
     for h in (historico or [])[-6:]:
         if h.get("papel") in ("user", "assistant") and isinstance(h.get("texto"), str):

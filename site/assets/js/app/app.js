@@ -234,7 +234,7 @@
   }
 
   function previa(it) {
-    if (!it.texto) return '<span style="color:#FCA5A5">' + esc(it.erro || 'sem texto') + '</span>';
+    if (!it.texto) return '<span style="color:#B42318">' + esc(it.erro || 'sem texto') + '</span>';
     var c = X.extrair(it.texto, it.arquivo).campos || {};
     var v = function (k) { return c[k] && c[k].valor !== null ? String(c[k].valor) : null; };
     var partes = [v('fornecedor') ? '<strong>' + esc(v('fornecedor')) + '</strong>' : null,
@@ -354,10 +354,10 @@
     var g = a.gmail || {};
     var cod = a.requisicao.codigo || '';
     var estadoTxt = g.ativo
-      ? (g.erro ? '<span style="color:#FCA5A5">' + esc(g.erro) + '</span>'
+      ? (g.erro ? '<span style="color:#B42318">' + esc(g.erro) + '</span>'
         : 'Ligado. Verifica a cada minuto' + (g.ultimo ? '; última verificação às ' + esc(new Date(g.ultimo).toLocaleTimeString('pt-BR')) : '') + '.')
       : 'Desligado.';
-    return '<div class="field" style="margin-top:16px;border-top:1px solid rgba(255,255,255,.1);padding-top:12px">' +
+    return '<div class="field" style="margin-top:16px;border-top:1px solid #E3EAF5;padding-top:12px">' +
       '<label>Receber automaticamente</label>' +
       '<p class="muted small">Peça a cotação aos fornecedores com <strong>' + esc(cod || 'o código da requisição') + '</strong> no assunto. ' +
       'As respostas que chegarem na caixa de entrada entram aqui sozinhas: anexo PDF, .txt ou .csv vira proposta; sem anexo, vale o texto do e-mail. ' +
@@ -486,7 +486,7 @@
       h += '</div>';
 
       if (av.motivos && av.motivos.length && av.situacao !== 'valida') {
-        h += '<ul class="small" style="margin:0;padding-left:18px;color:' + (av.situacao === 'eliminada' ? '#FCA5A5' : '#FCD34D') + '">' + av.motivos.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>';
+        h += '<ul class="small" style="margin:0;padding-left:18px;color:' + (av.situacao === 'eliminada' ? '#B42318' : '#A15C07') + '">' + av.motivos.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>';
       }
       if (p.texto) h += '<details class="orig"><summary>Ver texto original</summary><pre>' + esc(p.texto) + '</pre></details>';
       h += '<div class="row no-print">' +
@@ -536,8 +536,8 @@
   function passo3(a, res) {
     var h = '';
     if (!R.validarRequisicao(a.requisicao).ok) h += banner('err', 'Requisição incompleta', 'Volte ao passo 1 e corrija os campos destacados.');
-    h += '<div class="grid-4"><div class="kpi"><p>Válidas</p><strong style="color:#6EE7B7">' + res.validas.length + '</strong></div><div class="kpi"><p>Eliminadas</p><strong style="color:#FCA5A5">' + res.eliminadas.length + '</strong></div>' +
-      '<div class="kpi"><p>Pendentes</p><strong style="color:#FCD34D">' + res.pendentes.length + '</strong></div><div class="kpi"><p>Excluídas</p><strong>' + res.excluidas.length + '</strong></div></div>';
+    h += '<div class="grid-4"><div class="kpi"><p>Válidas</p><strong style="color:#0F7A4A">' + res.validas.length + '</strong></div><div class="kpi"><p>Eliminadas</p><strong style="color:#B42318">' + res.eliminadas.length + '</strong></div>' +
+      '<div class="kpi"><p>Pendentes</p><strong style="color:#A15C07">' + res.pendentes.length + '</strong></div><div class="kpi"><p>Excluídas</p><strong>' + res.excluidas.length + '</strong></div></div>';
     if (res.provisoria) h += banner('warn', 'Resultado provisório: ' + res.pendentes.length + ' proposta(s) pendente(s)', ' Resolva os dados no passo 2 ou exclua a proposta explicitamente antes de encaminhar para aprovação.');
     h += blocoAlertas(a);
 
@@ -562,7 +562,7 @@
         vs = '<td class="num">' + (pr ? ((pr / mediana - 1) * 100 >= 0 ? '+' : '') + ((pr / mediana - 1) * 100).toFixed(0) + '%' : '—') + '</td>';
       }
       h += '<tr class="' + cls + '"><td><strong>' + (pos >= 0 ? pos + 1 : '—') + '</strong></td><td><strong>' + esc(p.fornecedor) + '</strong></td><td class="num">' + R.formatarBRL(p.preco) + '</td><td class="num">' + R.formatarBRL(p.frete) + '</td><td class="num">' + (p.prazo !== null ? p.prazo + ' dias' : '—') + '</td><td class="num"><strong>' + R.formatarBRL(p.D) + '</strong></td>' + vs +
-        '<td>' + chipSituacao(p.situacao) + (p.motivos.length ? '<div class="small" style="margin-top:6px;max-width:320px;color:' + (p.situacao === 'eliminada' ? '#FCA5A5' : '#A2AAD0') + '">' + esc(p.motivos.join(' ')) + '</div>' : '') + '</td><td class="num no-print">' +
+        '<td>' + chipSituacao(p.situacao) + (p.motivos.length ? '<div class="small" style="margin-top:6px;max-width:320px;color:' + (p.situacao === 'eliminada' ? '#B42318' : '#55627F') + '">' + esc(p.motivos.join(' ')) + '</div>' : '') + '</td><td class="num no-print">' +
         (p.situacao === 'pendente' ? '<a class="btn btn-line btn-sm" href="#/analise/' + esc(a.id) + '/2">Resolver</a> <button class="btn btn-danger btn-sm" type="button" data-act="excluir-prop" data-id="' + esc(p.id) + '">Excluir</button>' : '') + '</td></tr>';
     });
     h += '</tbody></table></div></section>';
@@ -608,10 +608,10 @@
     h += '</tbody></table></div></section>';
 
     // Alternativa A (decisão D06): rankings lado a lado
-    h += '<div class="grid-2"><section class="panel"><p class="eyebrow" style="color:#A2AAD0">Ranking-base · custo direto (D)</p>' + listaRanking(res.rankingBase, 'D') + '</section>';
-    h += '<section class="panel" style="border:2px solid ' + (res.rankingEconomico ? '#6D4AE8' : '#F2C98A') + '"><div class="row" style="justify-content:space-between"><p class="eyebrow" style="color:#C4B5FD;margin:0">Ranking econômico · custo esperado (E)</p>' + (res.hipotetico ? '<span class="chip chip-hip">Cenário hipotético</span>' : '') + '</div>';
+    h += '<div class="grid-2"><section class="panel"><p class="eyebrow" style="color:#55627F">Ranking-base · custo direto (D)</p>' + listaRanking(res.rankingBase, 'D') + '</section>';
+    h += '<section class="panel" style="border:2px solid ' + (res.rankingEconomico ? '#1B74DE' : '#F2C98A') + '"><div class="row" style="justify-content:space-between"><p class="eyebrow" style="color:#1557C0;margin:0">Ranking econômico · custo esperado (E)</p>' + (res.hipotetico ? '<span class="chip chip-hip">Cenário hipotético</span>' : '') + '</div>';
     h += res.rankingEconomico ? listaRanking(res.rankingEconomico, 'E', res.rankingBase)
-      : '<p style="margin-top:12px;color:#FCD34D">Indisponível: todas as propostas válidas precisam de p, L e fonte válidos (' + res.riscoIncompleto.map(function (x) { return esc(x.fornecedor); }).join(', ') + '). O ranking-base continua valendo, mas não é uma conclusão sobre risco.</p>';
+      : '<p style="margin-top:12px;color:#A15C07">Indisponível: todas as propostas válidas precisam de p, L e fonte válidos (' + res.riscoIncompleto.map(function (x) { return esc(x.fornecedor); }).join(', ') + '). O ranking-base continua valendo, mas não é uma conclusão sobre risco.</p>';
     h += '</section></div>';
     h += blocoRecomendacao(a, res, 'risco');
     h += navPassos(a, 4, true, 'Gerar relatório');
@@ -671,9 +671,9 @@
     }
 
     h += '<section class="panel"><div class="panel-head"><div><h2>Relatório da análise</h2><p class="muted small">Execução ' + esc(a.id) + ' · ' + dataBR(new Date().toISOString()) + ' · regras v' + res.versaoRegras + '</p></div>' + (res.hipotetico ? '<span class="chip chip-hip">Premissas hipotéticas</span>' : '') + '</div>';
-    h += '<div class="grid-2"><div><p class="eyebrow" style="color:#A2AAD0">Requisição</p><p><strong>' + esc(a.requisicao.codigo) + '</strong> · ' + esc(a.requisicao.item) + ' · ' + esc(a.requisicao.quantidade) + ' un. · prazo máximo ' + esc(a.requisicao.prazoMaximo) + ' dias</p>' +
+    h += '<div class="grid-2"><div><p class="eyebrow" style="color:#55627F">Requisição</p><p><strong>' + esc(a.requisicao.codigo) + '</strong> · ' + esc(a.requisicao.item) + ' · ' + esc(a.requisicao.quantidade) + ' un. · prazo máximo ' + esc(a.requisicao.prazoMaximo) + ' dias</p>' +
       (a.requisicao.requisitos.length ? '<p class="small muted">Requisitos: ' + a.requisicao.requisitos.map(function (r) { return esc(r.nome); }).join('; ') + '</p>' : '') + '</div>' +
-      '<div><p class="eyebrow" style="color:#A2AAD0">Resultado</p><p>' + (res.recomendacao ? '<strong>' + esc(res.recomendacao.fornecedor) + '</strong> · alçada <strong>' + esc(res.alcada.papel) + '</strong>' + (res.provisoria ? ' (provisória)' : '') : 'Sem recomendação') + '</p></div></div></section>';
+      '<div><p class="eyebrow" style="color:#55627F">Resultado</p><p>' + (res.recomendacao ? '<strong>' + esc(res.recomendacao.fornecedor) + '</strong> · alçada <strong>' + esc(res.alcada.papel) + '</strong>' + (res.provisoria ? ' (provisória)' : '') : 'Sem recomendação') + '</p></div></div></section>';
     h += blocoRecomendacao(a, res, 'risco');
 
     h += '<section class="panel"><h2>Entradas confirmadas e fontes</h2><div class="table-wrap" style="margin-top:12px"><table class="table"><thead><tr><th>Fornecedor</th><th>Preço un.</th><th>Frete</th><th>Prazo</th><th>Origem</th><th>Situação</th></tr></thead><tbody>';
@@ -708,7 +708,7 @@
     if (c && c.erro) h += banner('err', 'Não foi possível consultar', esc(c.erro));
     if (c && c.dados) {
       var d = c.dados, ativa = /ATIVA/i.test(d.situacao);
-      h += '<section class="panel"><div class="panel-head"><div><p class="eyebrow" style="color:#A2AAD0">' + esc(d.cnpj) + '</p><h2>' + esc(d.razaoSocial) + '</h2>' + (d.nomeFantasia ? '<p class="muted">' + esc(d.nomeFantasia) + '</p>' : '') + '</div><span class="chip ' + (ativa ? 'chip-ok' : 'chip-elim') + '">' + esc(d.situacao) + '</span></div>' +
+      h += '<section class="panel"><div class="panel-head"><div><p class="eyebrow" style="color:#55627F">' + esc(d.cnpj) + '</p><h2>' + esc(d.razaoSocial) + '</h2>' + (d.nomeFantasia ? '<p class="muted">' + esc(d.nomeFantasia) + '</p>' : '') + '</div><span class="chip ' + (ativa ? 'chip-ok' : 'chip-elim') + '">' + esc(d.situacao) + '</span></div>' +
         (ativa ? '' : banner('warn', 'Situação cadastral não ativa', ' Verifique antes de contratar.')) +
         '<div class="grid-3" style="margin-top:12px">' +
         [['Atividade principal (CNAE)', d.cnae], ['Natureza jurídica', d.naturezaJuridica], ['Porte', d.porte], ['Município / UF', d.municipio], ['Início das atividades', dataBR(d.abertura)], ['Capital social', d.capitalSocial !== null ? brlNum(d.capitalSocial) : '—']]
@@ -763,7 +763,7 @@
     if (c && c.erro) h += banner(c.semServidor ? 'info' : 'err', c.semServidor ? 'Servidor local necessário' : 'Não foi possível consultar', esc(c.erro));
     if (c && c.dados) {
       var d = c.dados, s = d.estatisticas;
-      h += '<section class="panel"><div class="panel-head"><div><p class="eyebrow" style="color:#A2AAD0">CATMAT ' + esc(d.codigo) + '</p><h2>' + esc(d.descricao || 'Item do catálogo') + '</h2><p class="muted small">' + d.amostra + ' compras com preço na amostra (' + d.total + ' registros na base).</p></div></div>';
+      h += '<section class="panel"><div class="panel-head"><div><p class="eyebrow" style="color:#55627F">CATMAT ' + esc(d.codigo) + '</p><h2>' + esc(d.descricao || 'Item do catálogo') + '</h2><p class="muted small">' + d.amostra + ' compras com preço na amostra (' + d.total + ' registros na base).</p></div></div>';
       if (!s) h += '<p class="muted">Nenhuma compra com preço registrada para este código.</p>';
       else {
         h += '<div class="grid-4"><div class="kpi accent"><p>Mediana</p><strong>' + brlNum(s.mediana) + '</strong></div><div class="kpi"><p>Mínimo</p><strong>' + brlNum(s.minimo) + '</strong></div><div class="kpi"><p>Média</p><strong>' + brlNum(s.media) + '</strong></div><div class="kpi"><p>Máximo</p><strong>' + brlNum(s.maximo) + '</strong></div></div>';

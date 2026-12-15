@@ -150,6 +150,38 @@ def trocar_senha(login: str, atual: str, nova: str) -> None:
 
 # ---------- verificação com bloqueio por tentativas ----------
 _erros: dict[str, tuple[int, float]] = {}
+# ---------- foto de perfil ----------
+FOTO_MAX = 200_000  # bytes; o navegador já manda reduzida para 256 × 256
+
+
+def _foto(login: str) -> Path:
+    return pasta() / "fotos" / f"{normalizar_login(login)}.jpg"
+
+
+def tem_foto(login: str) -> bool:
+    return _foto(login).is_file()
+
+
+def ler_foto(login: str) -> bytes | None:
+    f = _foto(login)
+    return f.read_bytes() if f.is_file() else None
+
+
+def salvar_foto(login: str, dados: bytes) -> None:
+    """Só aceita JPEG pequeno (o navegador converte antes de enviar)."""
+    if not dados.startswith(b"\xff\xd8\xff") or len(dados) > FOTO_MAX:
+        raise ErroAcesso("Envie uma imagem JPEG de até 200 KB.")
+    f = _foto(login)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    tmp = f.with_suffix(".tmp")
+    tmp.write_bytes(dados)
+    os.replace(tmp, f)
+
+
+def remover_foto(login: str) -> None:
+    _foto(login).unlink(missing_ok=True)
+
+
 _HASH_FALSO = _hash("senha-que-nao-existe-1", b"\0" * 16)
 
 

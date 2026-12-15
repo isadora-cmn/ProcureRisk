@@ -57,40 +57,36 @@
 
   /* ================= INÍCIO ================= */
   function telaInicio() {
-    A.topo('Início', 'ProcureRisk › Central de comando', '');
+    A.topo('Início', 'ProcureRisk', '');
     var v = visaoGeral(), sug = sugestoes(v);
     var fala = !v.lista.length
-      ? 'Ainda não há requisições. Que tal abrir um <b>exemplo</b> para ver o fluxo completo?'
+      ? 'Nenhuma requisição ainda. Abra um exemplo para ver o fluxo.'
       : sug.length
-        ? 'Encontrei <b>' + sug.length + ' coisa(s)</b> pedindo atenção. A mais urgente: ' + esc(sug[0].t) + '.'
-        : 'Tudo em ordem: nenhuma pendência nas <b>' + v.lista.length + '</b> requisição(ões).';
+        ? '<b>' + sug.length + '</b> coisa(s) pedindo atenção. A mais urgente: ' + esc(sug[0].t) + '.'
+        : 'Tudo em ordem nas <b>' + v.lista.length + '</b> requisição(ões).';
 
-    var h = '<section class="inicio-hero"><div><p class="ola">' + saudacao() + (A.usuario ? ', ' + esc(A.usuario.nome.split(' ')[0]) : '') + ' · Cotação Certa</p>' +
-      '<h2>Compre melhor com regras claras e uma IA que mostra as fontes.</h2>' +
-      '<p>Receba as propostas pelo Gmail, deixe o sistema ler e comparar, veja o risco de cada fornecedor e saiba quem precisa aprovar. A IA explica; quem calcula é o motor de regras.</p>' +
-      '<div class="row"><a class="btn btn-grad" href="#/nova">Nova requisição</a><a class="btn btn-line" href="#/caixa">Abrir caixa de propostas</a><a class="btn btn-ghost" href="#/assistente">Perguntar à Cota →</a></div></div>' +
-      '<div class="mascote-box"><img src="assets/img/mascote.svg" alt="Cota, a assistente"><div class="balao">' + fala + '</div></div></section>';
+    var h = '<section class="inicio-topo"><div class="quem"><img src="assets/img/cota.webp" alt=""><div><h2>' + saudacao() + (A.usuario ? ', ' + esc(A.usuario.nome.split(' ')[0]) : '') + '</h2><p>' + fala + '</p></div></div>' +
+      '<div class="row"><a class="btn btn-grad" href="#/nova">Nova requisição</a><a class="btn btn-line" href="#/assistente">Perguntar à Cota</a></div></section>';
 
     var cards = [
-      { c: 't-amber' + (v.revisar ? ' quente' : ''), ic: SVG.revisar, n: v.revisar, t: 'Propostas para revisar', d: 'Campos lidos pelo extrator esperando sua confirmação.', h: '#/requisicoes' },
-      { c: 't-rose' + (v.alertas ? ' quente' : ''), ic: SVG.alerta, n: v.alertas + v.atribuir, t: 'Alertas', d: 'Repetidas, divergentes ou sem código confirmado.', h: sug.length ? sug[0].h : '#/requisicoes' },
-      { c: 't-violet', ic: SVG.aprovar, n: v.aprovar, t: 'Aguardando aprovação', d: 'Recomendação calculada e alçada definida.', h: '#/requisicoes' },
-      { c: 't-cyan', ic: SVG.caixa, n: (A.estado.caixa && A.estado.caixa.itens) ? A.estado.caixa.itens.length : '—', t: 'Caixa do Gmail', d: 'E-mails de orçamento encontrados na última varredura.', h: '#/caixa' }
+      { c: 't-amber' + (v.revisar ? ' quente' : ''), ic: SVG.revisar, n: v.revisar, t: 'Para revisar', d: 'Campos lidos esperando confirmação', h: '#/requisicoes' },
+      { c: 't-rose' + (v.alertas ? ' quente' : ''), ic: SVG.alerta, n: v.alertas + v.atribuir, t: 'Alertas', d: 'Repetidas, divergentes ou sem código', h: sug.length ? sug[0].h : '#/requisicoes' },
+      { c: 't-violet', ic: SVG.aprovar, n: v.aprovar, t: 'Aguardando aprovação', d: 'Recomendação e alçada prontas', h: '#/requisicoes' }
     ];
     h += '<div class="acoes-grid">' + cards.map(function (k) {
-      return '<a class="acao ' + k.c + '" href="' + k.h + '"><span class="seta">' + SVG.seta + '</span><span class="ic">' + k.ic + '</span><strong class="n">' + k.n + '</strong><div><h3>' + k.t + '</h3><p>' + k.d + '</p></div></a>';
+      return '<a class="acao ' + k.c + '" href="' + k.h + '"><span class="ic">' + k.ic + '</span><strong class="n">' + k.n + '</strong><div><h3>' + k.t + '</h3><p>' + k.d + '</p></div></a>';
     }).join('') + '</div>';
 
-    var etapas = [['Pedido', SVG.pedido, 'requisição'], ['Propostas', SVG.propostas, 'leitura e revisão'], ['Comparação', SVG.comparar, 'custo direto'], ['Risco', SVG.risco, 'custo esperado'], ['Aprovação', SVG.aprovar, 'alçada e registro']];
+    var etapas = [['Pedido', SVG.pedido], ['Propostas', SVG.propostas], ['Comparação', SVG.comparar], ['Risco', SVG.risco], ['Aprovação', SVG.aprovar]];
     var maior = v.porPasso.indexOf(Math.max.apply(null, v.porPasso));
-    h += '<section class="panel"><div class="panel-head"><div><h2>Fluxo das compras</h2><p class="muted small">Quantas requisições estão em cada etapa.</p></div></div><div class="fluxo">' +
+    h += '<section class="panel"><div class="panel-head"><h2>Fluxo das compras</h2></div><div class="fluxo">' +
       etapas.map(function (e, i) {
-        return '<a href="#/requisicoes"><span class="no' + (v.lista.length && i === maior ? ' ativo' : '') + '">' + e[1] + '</span><strong>' + e[0] + ' · ' + v.porPasso[i] + '</strong><span>' + e[2] + '</span></a>';
+        return '<a href="#/requisicoes"><span class="no' + (v.lista.length && i === maior ? ' ativo' : '') + '">' + e[1] + '</span><strong>' + e[0] + ' · ' + v.porPasso[i] + '</strong></a>';
       }).join('') + '</div></section>';
 
-    h += '<div class="dupla"><section class="panel"><div class="panel-head"><div><h2>Requisições recentes</h2></div><a class="btn btn-ghost btn-sm" href="#/requisicoes">Ver todas</a></div>';
+    h += '<div class="dupla"><section class="panel"><div class="panel-head"><h2>Requisições recentes</h2><a class="btn btn-ghost btn-sm" href="#/requisicoes">Ver todas</a></div>';
     if (!v.lista.length) {
-      h += '<div class="empty"><h3>Nenhuma requisição ainda</h3><p>Abra um exemplo com dados fictícios para ver tudo funcionando.</p><div class="row"><button class="btn btn-grad btn-sm" type="button" data-act="exemplo" data-ex="prd">Exemplo do PRD</button><button class="btn btn-line btn-sm" type="button" data-act="exemplo" data-ex="pendencia">Exemplo com pendências</button></div></div>';
+      h += '<div class="empty"><h3>Nenhuma requisição ainda</h3><div class="row"><button class="btn btn-grad btn-sm" type="button" data-act="exemplo" data-ex="prd">Exemplo do PRD</button><button class="btn btn-line btn-sm" type="button" data-act="exemplo" data-ex="pendencia">Exemplo com pendências</button></div></div>';
     } else {
       v.itens.slice(0, 5).forEach(function (x) {
         var a = x.a, rec = x.res.recomendacao, passo = x.concluida ? 5 : (a.passo || 1);
@@ -101,16 +97,11 @@
           '<span class="chip ' + chip + '">' + esc(st) + '</span><span class="prog"><i style="width:' + (passo * 20) + '%"></i></span></a>';
       });
     }
-    h += '</section><section class="panel"><div class="panel-head"><div><h2>A Cota sugere</h2><p class="muted small">Próximos passos, em ordem de urgência.</p></div></div>';
-    h += sug.length ? sug.slice(0, 5).map(function (s) {
+    h += '</section><section class="panel"><div class="panel-head"><h2>A Cota sugere</h2></div>';
+    h += sug.length ? sug.slice(0, 4).map(function (s) {
       return '<div class="sug ' + s.n + '"><span class="dot"></span><div><strong>' + esc(s.t) + '</strong><p>' + esc(s.d) + '</p><a href="' + s.h + '">Resolver →</a></div></div>';
-    }).join('') : '<p class="muted">Nada pendente. ' + (v.lista.length ? 'Bom trabalho!' : 'Comece por um exemplo.') + '</p>';
+    }).join('') : '<p class="muted">Nada pendente.</p>';
     h += '</section></div>';
-
-    h += '<div class="grid-3">' +
-      '<a class="quick" href="#/fornecedores"><img src="assets/img/icone-decisao.png" alt=""><div><h3>Fornecedores</h3><p>Situação cadastral de um CNPJ em base pública real.</p></div></a>' +
-      '<a class="quick" href="#/precos"><img src="assets/img/icone-risco.png" alt=""><div><h3>Preços de referência</h3><p>Compare com preços pagos em compras públicas.</p></div></a>' +
-      '<a class="quick" href="#/decisoes"><img src="assets/img/icone-transparencia.png" alt=""><div><h3>Decisões</h3><p>Registro auditável das compras e do projeto.</p></div></a></div>';
     A.view.innerHTML = h;
   }
 
@@ -190,12 +181,20 @@
     var c = caixa();
     c.inicio = document.getElementById('cx-inicio').value; c.fim = document.getElementById('cx-fim').value; c.termo = document.getElementById('cx-termo').value.trim();
     if (!c.inicio || !c.fim) return A.toast('Escolha as datas de início e fim.');
-    c.carregando = true; c.erro = null; c.destino = {}; A.rerender();
+    varrer();
+  };
+
+  function varrer() {
+    var c = caixa();
+    c.carregando = true; c.erro = null; c.destino = {};
+    if (location.hash.indexOf('#/caixa') === 0) A.rerender();
+    desenharCaixaTopo();
+    var fim = function () { c.carregando = false; if (location.hash.indexOf('#/caixa') === 0) A.rerender(); desenharCaixaTopo(); };
     fetch('/api/gmail/varrer?inicio=' + c.inicio + '&fim=' + c.fim + '&termo=' + encodeURIComponent(c.termo), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
-      .then(function (d) { c.carregando = false; if (d.erro) { c.erro = d.erro; c.itens = null; } else c.itens = d.propostas || []; A.rerender(); })
-      .catch(function () { c.carregando = false; c.erro = 'Sem resposta do servidor local. Abra a plataforma com "python servidor.py" para usar o Gmail.'; A.rerender(); });
-  };
+      .then(function (d) { if (d.erro) { c.erro = d.erro; c.itens = null; } else c.itens = d.propostas || []; fim(); })
+      .catch(function () { c.erro = 'Sem resposta do servidor local.'; fim(); });
+  }
 
   A.acoes['caixa-importar'] = function (b) {
     var c = caixa(), i = b.getAttribute('data-i'), it = c.itens[i], lista = DB.listarAnalises();
@@ -213,58 +212,10 @@
   };
 
   /* ================= ASSISTENTE ================= */
-  var chat = { msgs: [], ocupado: false, modo: 'regras', ia: null, rascunho: '' };
+  /* A Cota é a IA local (Ollama): sempre consulta as fontes e pensa antes de responder. */
+  var chat = { msgs: [], ocupado: false, modo: 'guiado', ia: null, rascunho: '' };
 
   var PERGUNTAS = ['Qual a melhor proposta de cada requisição?', 'O que está pendente?', 'Tem proposta repetida ou divergente?', 'Como o custo esperado é calculado?', 'Quem precisa aprovar?', 'O que faço com proposta sem código?'];
-
-  function fonte(txt) { return '<span class="chip chip-info">' + esc(txt) + '</span>'; }
-
-  /* Respostas em modo regras: lê as análises e o motor; nada é inventado. */
-  function responderRegras(q) {
-    var t = q.toLowerCase(), v = visaoGeral(), passos = [], corpo, fontes = [];
-    passos.push('Pergunta: "' + q + '"');
-    passos.push('Li ' + v.lista.length + ' requisição(ões) salvas neste navegador.');
-    if (/pend|falta|incomplet/.test(t)) {
-      passos.push('Rodei o motor de regras (v' + R.VERSAO_REGRAS + ') e filtrei as propostas com situação "pendente".');
-      var linhas = [];
-      v.itens.forEach(function (x) { x.res.pendentes.forEach(function (p) { linhas.push('<b>' + esc(x.a.requisicao.codigo || x.a.id) + '</b> · ' + esc(p.fornecedor) + ': ' + esc(p.motivos.join(' ')) ); }); if (x.naoRev.length) linhas.push('<b>' + esc(x.a.requisicao.codigo || x.a.id) + '</b> · ' + x.naoRev.length + ' proposta(s) ainda não revisada(s).'); });
-      corpo = linhas.length ? '<p>Encontrei isto pendente:</p><p>' + linhas.join('<br>') + '</p>' : '<p>Nenhuma pendência nas requisições salvas.</p>';
-      fontes = ['Motor de regras · RN02/RN03', 'docs/prd.md'];
-    } else if (/repet|diverg|conflit|alerta|duplic/.test(t)) {
-      passos.push('Rodei a verificação de alertas: mesma empresa (CNPJ, e-mail ou nome) com valores iguais ou diferentes.');
-      var al = [];
-      v.itens.forEach(function (x) { x.alertas.forEach(function (a) { al.push('<b>' + esc(x.a.requisicao.codigo || x.a.id) + '</b> · ' + esc(a.mensagem)); }); });
-      corpo = al.length ? '<p>' + al.join('<br>') + '</p>' : '<p>Nenhuma proposta repetida ou divergente.</p>';
-      fontes = ['alertas.js', 'docs/ofertas.md'];
-    } else if (/custo esperado|f[oó]rmula|calcul|como .*funciona/.test(t)) {
-      passos.push('Consultei as regras de cálculo documentadas no PRD.');
-      corpo = '<p><b>Custo direto:</b> D = P × Q + F (preço unitário vezes quantidade, mais o frete).</p><p><b>Custo esperado:</b> E = D + p × L, em que <i>p</i> é a probabilidade de problema com o fornecedor e <i>L</i> o prejuízo se acontecer.</p><p>Um valor que falta nunca vira zero: a proposta fica pendente até você completar. A IA só lê e explica; quem calcula é o motor de regras.</p>';
-      fontes = ['docs/prd.md · RN01, RN05', 'D01 · D04'];
-    } else if (/aprov|al[cç]ada/.test(t)) {
-      passos.push('Para cada requisição com recomendação, consultei a tabela de alçadas pelo custo direto.');
-      var ap = v.itens.filter(function (x) { return x.res.alcada; }).map(function (x) { return '<b>' + esc(x.a.requisicao.codigo || x.a.id) + '</b> · ' + R.formatarBRL(x.res.recomendacao.D) + ' → ' + esc(x.res.alcada.papel) + ' (' + esc(x.res.alcada.faixa) + ')'; });
-      corpo = ap.length ? '<p>' + ap.join('<br>') + '</p>' : '<p>Nenhuma requisição tem recomendação ainda, então não há alçada definida.</p>';
-      fontes = ['Motor de regras · alçada', 'docs/prd.md'];
-    } else if (/c[oó]digo|gmail|e-?mail/.test(t)) {
-      passos.push('Consultei a regra de atribuição de propostas recebidas pelo Gmail.');
-      corpo = '<p>1. Com o código no assunto ou no texto, a proposta entra direto na requisição.</p><p>2. Sem código, o sistema procura na conversa o pedido de cotação que você enviou e pede para você <b>confirmar</b>.</p><p>3. Se não achar, ela entra marcada como <b>"sem código válido"</b>, com a data e a empresa, e participa da comparação.</p>';
-      fontes = ['docs/gmail.md', 'cotacao/gmail.py'];
-    } else if (/melhor|recomend|ganh|venc|barat/.test(t)) {
-      passos.push('Rodei o motor de regras em cada requisição e peguei o 1º lugar do ranking (econômico quando há riscos, senão custo direto).');
-      var rec = v.itens.map(function (x) {
-        var r = x.res.recomendacao;
-        return '<b>' + esc(x.a.requisicao.codigo || x.a.id) + '</b> · ' + (r ? esc(r.fornecedor) + ', ' + R.formatarBRL(r.D) + ' de custo direto' + (r.E !== undefined && r.E !== null ? ', ' + R.formatarBRL(r.E) + ' esperado' : '') + (x.res.provisoria ? ' <i>(provisória: há pendências)</i>' : '') : 'sem recomendação ainda');
-      });
-      corpo = rec.length ? '<p>' + rec.join('<br>') + '</p>' : '<p>Ainda não há requisições. Abra um exemplo na tela Início.</p>';
-      fontes = ['Motor de regras v' + R.VERSAO_REGRAS, 'RN05 · ranking'];
-    } else {
-      passos.push('Não reconheci o assunto entre os que sei responder sem a IA local.');
-      corpo = '<p>No modo regras eu respondo sobre: melhor proposta, pendências, alertas, custo esperado, alçada e propostas sem código. Com a IA local ligada, vou poder responder qualquer pergunta usando só as fontes do projeto.</p>';
-      fontes = ['Ajuda'];
-    }
-    passos.push('Os valores vêm do motor de regras; eu só organizei o texto.');
-    return { corpo: corpo, pensamento: passos.join('\n'), fontes: fontes };
-  }
 
   /* Texto da IA → HTML seguro: escapa tudo e só então troca [S#] por selos e **x** por negrito. */
   function formatarIA(txt, fontes) {
@@ -291,12 +242,12 @@
   }
 
   function corpoMsg(m) {
-    var titulo = m.digitando ? (m.pensamento ? 'Pensando…' : 'Lendo as fontes…') : 'Como pensei' + (m.segundos ? ' · ' + String(m.segundos).replace('.', ',') + ' s' : '');
+    var titulo = m.digitando ? (m.texto ? 'Respondendo…' : m.pensamento ? 'Pensando…' : 'Lendo as fontes…') : 'Como pensei' + (m.segundos ? ' · ' + String(m.segundos).replace('.', ',') + ' s' : '');
     var corpo = m.ia ? (m.texto ? formatarIA(m.texto, m.fontes) : '') : (m.corpo || '');
     if (m.digitando && !m.texto) corpo += '<span class="digitando" aria-label="Pensando"><span></span><span></span><span></span></span>';
     else if (m.digitando) corpo += '<span class="cursor-ia"></span>';
-    return corpo +
-      (m.pensamento ? '<details class="pensando"' + (m.digitando || m.abrir ? ' open' : '') + '><summary>' + titulo + '</summary><pre>' + esc(m.pensamento) + '</pre></details>' : '') +
+    return (m.pensamento ? '<details class="pensando"' + (m.digitando ? ' data-vivo open' : '') + '><summary>' + titulo + '</summary><pre>' + esc(m.pensamento) + '</pre></details>' : '') +
+      corpo +
       (m.avisos && m.avisos.length ? '<div class="aviso-ia">' + m.avisos.map(esc).join('<br>') + '</div>' : '') +
       (m.erro ? '<div class="aviso-ia erro">' + esc(m.erro) + '</div>' : '') +
       (!m.digitando && (m.fontes || []).length ? '<div class="fontes">' + chipsFontes(m) + '</div>' : '') +
@@ -304,8 +255,8 @@
   }
 
   function htmlMsg(m, i) {
-    if (m.eu) return '<div class="msg eu"><span class="quem avatar" style="border-radius:12px">' + esc(document.getElementById('avatar').textContent) + '</span><div class="corpo"><p>' + esc(m.texto) + '</p></div></div>';
-    return '<div class="msg"><span class="quem"><img src="assets/img/mascote.svg" alt=""></span><div class="corpo" id="msg-' + i + '">' + corpoMsg(m) + '</div></div>';
+    if (m.eu) return '<div class="msg eu"><span class="quem avatar">' + document.getElementById('avatar').innerHTML + '</span><div class="corpo"><p>' + esc(m.texto) + '</p></div></div>';
+    return '<div class="msg"><span class="quem"><img src="assets/img/cota.webp" alt=""></span><div class="corpo" id="msg-' + i + '">' + corpoMsg(m) + '</div></div>';
   }
 
   /* Atualiza só a mensagem que está chegando, sem redesenhar a tela (não perde o que se digita). */
@@ -313,7 +264,6 @@
     var el = document.getElementById('msg-' + chat.msgs.indexOf(m));
     if (!el) return;
     var pre = el.querySelector('.pensando pre'), rolou = pre && pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 8;
-    var aberto = el.querySelector('.pensando'); if (aberto && !aberto.open && !m.digitando) m.abrir = false;
     el.innerHTML = corpoMsg(m);
     pre = el.querySelector('.pensando pre'); if (pre && (rolou || m.digitando)) pre.scrollTop = pre.scrollHeight;
     var c = document.getElementById('chat'); if (c) el.scrollIntoView({ block: 'end' });
@@ -321,19 +271,22 @@
 
   function telaAssistente() {
     var ia = chat.ia && chat.ia.disponivel;
-    var chip = chat.modo === 'regras' ? '<span class="chip chip-pend">Modo regras</span>' : '<span class="chip chip-ok">IA local · ' + esc(chat.ia.modelo || '') + '</span>';
+    var chip = !chat.ia ? '' : ia ? '<span class="chip chip-ok">IA local · ' + esc(chat.ia.modelo || '') + '</span>' : '<span class="chip chip-pend">IA desligada</span>';
     A.topo('Assistente IA', 'ProcureRisk › Inteligência', chip);
-    var boasVindas = { corpo: '<p>Oi! Eu sou a <b>Cota</b>. Respondo sobre as suas requisições e sobre as regras do ProcureRisk, sempre citando de onde tirei a informação.</p><p>Os números vêm do motor de regras, nunca de mim.</p>', fontes: [] };
+    var boasVindas = { corpo: '<p>Oi! Eu sou a <b>Cota</b>. Penso antes de responder, consulto só as fontes do projeto e as suas requisições, e cito de onde tirei cada informação.</p>', fontes: [] };
     var h = '<section class="panel"><div class="chat" id="chat">' + [boasVindas].concat(chat.msgs).map(function (m, i) { return htmlMsg(m, i - 1); }).join('') + '</div></section>';
-    var modos = ia ? '<div class="modos-ia" role="radiogroup" aria-label="Modo de resposta">' +
-      [['direto', 'Rápido', 'Responde citando as fontes (~15 s)'], ['guiado', 'Passo a passo', 'Escreve um raciocínio curto antes de responder (~20 a 45 s)'], ['profundo', 'Pensar a fundo', 'Raciocínio completo do modelo, bem mais lento'], ['regras', 'Só regras', 'Respostas prontas do motor, instantâneas']].map(function (x) {
+    if (chat.ia && !ia) {
+      h += '<section class="panel"><div class="cota-off"><img src="assets/img/cota.webp" alt=""><div><h2>A Cota está desligada</h2><p class="muted">' + esc(chat.ia.motivo || 'O Ollama não respondeu.') +
+        ' Abra o Ollama neste computador e clique em tentar de novo.</p><div class="row" style="margin-top:10px"><button class="btn btn-grad btn-sm" type="button" data-act="chat-status">Tentar de novo</button></div></div></div></section>';
+      A.view.innerHTML = h; return;
+    }
+    var modos = '<div class="modos-ia" role="radiogroup" aria-label="Como a Cota pensa">' +
+      [['guiado', 'Pensar', 'Escreve o raciocínio em português e responde (~20 a 45 s)'], ['profundo', 'Pensar a fundo', 'Raciocínio longo do modelo, bem mais lento']].map(function (x) {
         return '<button type="button" role="radio" aria-checked="' + (chat.modo === x[0]) + '" class="chip chip-btn' + (chat.modo === x[0] ? ' ativo' : '') + '" data-act="chat-modo" data-modo="' + x[0] + '" title="' + x[2] + '">' + x[1] + '</button>';
-      }).join('') + '</div>' : '';
+      }).join('') + '</div>';
     h += '<section class="panel">' + modos + '<div class="sugestoes-chat">' + PERGUNTAS.map(function (p) { return '<button class="chip chip-btn" type="button" data-act="chat-sugestao">' + esc(p) + '</button>'; }).join('') + '</div>' +
-      '<form class="entrada-chat" id="chat-form" style="margin-top:14px"><label class="sr-only" for="chat-q">Pergunta</label><textarea class="textarea" id="chat-q" maxlength="2000" placeholder="Pergunte algo… (Enter envia)" style="flex:1">' + esc(chat.rascunho || '') + '</textarea><button class="btn btn-grad" type="submit"' + (chat.ocupado ? ' disabled' : '') + '>Enviar</button></form>' +
-      '<p class="muted small" style="margin-top:8px">' + (chat.modo === 'regras'
-        ? (ia ? 'Modo regras: respostas prontas a partir do motor e da documentação.' : 'Modo regras: respostas montadas a partir do motor e da documentação.' + (chat.ia && chat.ia.motivo ? ' IA local indisponível: ' + esc(chat.ia.motivo) : ''))
-        : 'IA local rodando neste computador: lê só as fontes do projeto e as suas requisições, e cita cada uma. Nada sai daqui.') + '</p></section>';
+      '<form class="entrada-chat" id="chat-form" style="margin-top:14px"><label class="sr-only" for="chat-q">Pergunta</label><textarea class="textarea" id="chat-q" maxlength="2000" placeholder="Pergunte algo… (Enter envia)" style="flex:1">' + esc(chat.rascunho || '') + '</textarea><button class="btn btn-grad" type="submit"' + (chat.ocupado || !ia ? ' disabled' : '') + '>Enviar</button></form>' +
+      '<p class="muted small" style="margin-top:8px">' + (ia ? 'Roda neste computador. Os números vêm sempre do motor de regras.' : 'Verificando a IA local…') + '</p></section>';
     A.view.innerHTML = h;
     var c = document.getElementById('chat'); if (c && chat.msgs.length) c.lastElementChild.scrollIntoView({ block: 'nearest' });
   }
@@ -397,25 +350,17 @@
 
   function perguntar(q) {
     q = (q || '').trim(); if (!q || chat.ocupado) return;
+    if (!(chat.ia && chat.ia.disponivel)) return A.toast('A Cota está desligada: abra o Ollama.');
     chat.rascunho = '';
     chat.msgs.push({ eu: true, texto: q });
-    if (chat.modo !== 'regras') {
-      var r = { ia: true, digitando: true, texto: '', pensamento: '', fontes: [] };
-      chat.msgs.push(r); chat.ocupado = true; A.rerender();
-      return perguntarIA(q, r);
-    }
-    var resp = { digitando: true, pensamento: 'Lendo as requisições e as regras…' };
-    chat.msgs.push(resp); chat.ocupado = true; A.rerender();
-    setTimeout(function () {  // dá tempo de ver o "pensando"
-      var r = responderRegras(q);
-      resp.digitando = false; resp.corpo = r.corpo; resp.pensamento = r.pensamento; resp.fontes = r.fontes;
-      chat.ocupado = false;
-      if (location.hash.indexOf('#/assistente') === 0) A.rerender();
-    }, 700);
+    var r = { ia: true, digitando: true, texto: '', pensamento: '', fontes: [] };
+    chat.msgs.push(r); chat.ocupado = true; A.rerender();
+    perguntarIA(q, r);
   }
 
   A.acoes['chat-sugestao'] = function (b) { perguntar(b.textContent); };
   A.acoes['chat-parar'] = function () { if (chat.ctrl) chat.ctrl.abort(); };
+  A.acoes['chat-status'] = function () { chat.ia = null; A.rerender(); verificarIA(); };
   A.acoes['chat-modo'] = function (b) {
     var q = document.getElementById('chat-q'); chat.rascunho = q ? q.value : '';
     chat.modo = b.getAttribute('data-modo'); A.rerender();
@@ -428,12 +373,15 @@
     if (e.target.id === 'chat-q' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); perguntar(e.target.value); }
   });
 
-  /* Liga a IA local se o servidor e o Ollama estiverem de pé. */
-  fetch('/api/ia/status', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
-    chat.ia = d;
-    if (d.disponivel && chat.modo === 'regras' && !chat.msgs.length) chat.modo = 'direto';
-    if (location.hash.indexOf('#/assistente') === 0 && !chat.ocupado) A.rerender();
-  }).catch(function () { chat.ia = { disponivel: false }; });
+  /* Confere se o servidor e o Ollama estão de pé. */
+  function verificarIA() {
+    fetch('/api/ia/status', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+      chat.ia = d;
+    }).catch(function () {
+      chat.ia = { disponivel: false, motivo: 'Sem resposta do servidor local.' };
+    }).then(function () { if (location.hash.indexOf('#/assistente') === 0 && !chat.ocupado) A.rerender(); });
+  }
+  verificarIA();
 
   /* ================= BUSCA Ctrl+K ================= */
   var pal = document.getElementById('paleta'), palQ = document.getElementById('paleta-q'), palL = document.getElementById('paleta-lista'), palSel = 0;
@@ -490,13 +438,71 @@
   palL.addEventListener('click', function (e) { var l = e.target.closest('a[data-i]'); if (l) { e.preventDefault(); escolher(Number(l.getAttribute('data-i'))); } });
   pal.addEventListener('click', function (e) { if (e.target === pal) pal.close(); });
 
-  /* ---------- Situação do Gmail no topo ---------- */
+  /* ---------- Caixa de entrada no topo (ícone ao lado da foto) ---------- */
+  var cxBtn = document.getElementById('caixa-btn'), cxPop = document.getElementById('caixa-pop'), cxQtd = document.getElementById('caixa-qtd');
+  var gmail = null; // null = verificando; {conectado:bool} ou {offline:true}
+
+  function quando(iso) {
+    var d = new Date(iso), seg = (Date.now() - d.getTime()) / 1000;
+    if (isNaN(seg)) return '';
+    if (seg < 3600) return Math.max(1, Math.round(seg / 60)) + ' min';
+    if (seg < 86400) return Math.round(seg / 3600) + ' h';
+    if (seg < 7 * 86400) return Math.round(seg / 86400) + ' d';
+    return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  }
+  function iniciais(t) {
+    var nome = String(t || '?').replace(/<.*>/, '').replace(/["']/g, '').trim() || '?';
+    var p = nome.split(/[\s@.]+/).filter(Boolean);
+    return ((p[0] || '?')[0] + (p[1] ? p[1][0] : '')).toUpperCase();
+  }
+  function nomeRemetente(t) { var n = String(t || '').replace(/<.*>/, '').replace(/["']/g, '').trim(); return n || String(t || 'Desconhecido'); }
+
+  function desenharCaixaTopo() {
+    if (!cxBtn) return;
+    var c = caixa(), lista = DB.listarAnalises();
+    var novos = (c.itens || []).filter(function (it) { return !jaImportado(it, lista); });
+    cxQtd.hidden = !novos.length; cxQtd.textContent = novos.length > 99 ? '99+' : novos.length;
+    cxBtn.setAttribute('aria-label', 'Caixa de entrada' + (novos.length ? ', ' + novos.length + ' nova(s)' : ''));
+    if (cxPop.hidden) return;
+    var st = gmail === null ? 'verificando…' : gmail.offline ? 'servidor offline' : gmail.conectado ? 'Gmail conectado' : 'Gmail desconectado';
+    var h = '<header><div><strong>Caixa de entrada</strong><div class="muted small">' + st + ' · últimos 7 dias</div></div>' +
+      (gmail && gmail.conectado ? '<button class="btn btn-ghost btn-sm" type="button" data-act="caixa-topo-atualizar"' + (c.carregando ? ' disabled' : '') + '>' + (c.carregando ? 'Buscando…' : 'Atualizar') + '</button>' : '') + '</header>';
+    if (gmail && !gmail.conectado) h += '<div class="vazio">' + (gmail.offline ? 'Abra a plataforma pelo servidor local para ver o Gmail.' : 'Conecte o Gmail para receber as propostas aqui.<br><a href="#/ajuda">Como conectar</a>') + '</div>';
+    else if (c.erro) h += '<div class="vazio">' + esc(c.erro) + '</div>';
+    else if (!c.itens) h += '<div class="vazio">' + (c.carregando ? 'Buscando e-mails…' : 'Nada carregado ainda.') + '</div>';
+    else if (!c.itens.length) h += '<div class="vazio">Nenhuma proposta nos últimos dias.</div>';
+    else {
+      h += '<ul>' + c.itens.slice(0, 8).map(function (it) {
+        var nova = !jaImportado(it, lista);
+        return '<li class="' + (nova ? 'nova' : '') + '"><a href="#/caixa"><span class="ini">' + esc(iniciais(it.remetente)) + '</span><span style="min-width:0"><div class="de">' + esc(nomeRemetente(it.remetente)) + '</div><div class="as">' + esc(it.assunto || '(sem assunto)') + '</div></span><span class="qd">' + esc(quando(it.data)) + '</span></a></li>';
+      }).join('') + '</ul>';
+    }
+    h += '<footer><span class="muted small">' + (c.itens ? novos.length + ' nova(s)' : '') + '</span><a class="btn btn-line btn-sm" href="#/caixa">Abrir caixa completa</a></footer>';
+    cxPop.innerHTML = h;
+  }
+
+  function abrirCaixa(abrir) {
+    if (!cxBtn) return;
+    cxPop.hidden = !abrir; cxBtn.setAttribute('aria-expanded', String(abrir));
+    if (abrir) {
+      var mc = document.getElementById('menu-conta'), av = document.getElementById('avatar');
+      if (mc && !mc.hidden) { mc.hidden = true; if (av) av.setAttribute('aria-expanded', 'false'); }
+      var c = caixa(); if (gmail && gmail.conectado && !c.itens && !c.carregando && !c.erro) varrer(); desenharCaixaTopo(); }
+  }
+  if (cxBtn) {
+    cxBtn.addEventListener('click', function () { abrirCaixa(cxPop.hidden); });
+    var av = document.getElementById('avatar'); if (av) av.addEventListener('click', function () { abrirCaixa(false); });
+    cxPop.addEventListener('click', function (e) { if (e.target.closest('a[href]')) abrirCaixa(false); });
+    document.addEventListener('click', function (e) { if (!cxPop.hidden && e.target.isConnected && !e.target.closest('.caixa-top')) abrirCaixa(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !cxPop.hidden) { abrirCaixa(false); cxBtn.focus(); } });
+  }
+  A.acoes['caixa-topo-atualizar'] = function () { varrer(); };
+  window.addEventListener('hashchange', desenharCaixaTopo);
+
   fetch('/api/gmail/status', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
-    var p = document.getElementById('pill-gmail');
-    if (p) p.innerHTML = '<span class="dot-status' + (d.conectado ? ' on' : '') + '"></span>Gmail ' + (d.conectado ? 'conectado' : 'desconectado');
-  }).catch(function () {
-    var p = document.getElementById('pill-gmail'); if (p) p.innerHTML = '<span class="dot-status"></span>Gmail offline';
-  });
+    gmail = { conectado: !!d.conectado };
+    if (gmail.conectado) varrer(); else desenharCaixaTopo();
+  }).catch(function () { gmail = { offline: true }; desenharCaixaTopo(); });
 
   A.telas.inicio = telaInicio;
   A.telas.caixa = telaCaixa;

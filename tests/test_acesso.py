@@ -160,3 +160,35 @@ def test_paginas_publicas_e_cabecalhos(srv):
     for pag in ("/", "/index.html", "/entrar.html"):
         st, cab, _ = chamar(url + pag)
         assert st == 200 and cab["X-Frame-Options"] == "DENY"
+
+
+JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 100
+
+
+def test_foto_so_aceita_jpeg_pequeno(ac, tmp_path):
+    ac.criar("ana", "Ana", "segredo123", "admin")
+    with pytest.raises(ac.ErroAcesso):
+        ac.salvar_foto("ana", b"\x89PNG" + b"\x00" * 100)
+    with pytest.raises(ac.ErroAcesso):
+        ac.salvar_foto("ana", b"\xff\xd8\xff" + b"\x00" * ac.FOTO_MAX)
+    ac.salvar_foto("ana", JPEG)
+    assert ac.tem_foto("ana") and ac.ler_foto("ana") == JPEG
+    ac.remover_foto("ana")
+    assert not ac.tem_foto("ana")
+
+
+def test_rota_da_foto(srv):
+    import base64
+    url, _ = srv
+    st, cab, _ = chamar(url + "/api/auth/primeiro-acesso", {"login": "ana", "nome": "Ana", "senha": "segredo123"})
+    cookie = cab["Set-Cookie"].split(";")[0]
+    assert chamar(url + "/api/auth/foto")[0] == 401
+    assert chamar(url + "/api/auth/foto", cookie=cookie)[0] == 404
+    assert chamar(url + "/api/auth/foto", {"imagem": "data:image/png;base64,AAAA"}, cookie=cookie)[0] == 400
+    dado = "data:image/jpeg;base64," + base64.b64encode(JPEG).decode()
+    assert chamar(url + "/api/auth/foto", {"imagem": dado}, cookie=cookie)[0] == 200
+    st, cab, corpo = chamar(url + "/api/auth/foto", cookie=cookie)
+    assert st == 200 and cab["Content-Type"] == "image/jpeg" and corpo == JPEG
+    assert json.loads(chamar(url + "/api/auth/eu", cookie=cookie)[2])["usuario"]["foto"] is True
+    assert chamar(url + "/api/auth/foto/remover", {}, cookie=cookie)[0] == 200
+    assert chamar(url + "/api/auth/foto", cookie=cookie)[0] == 404

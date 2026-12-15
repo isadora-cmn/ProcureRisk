@@ -16,6 +16,7 @@ primeira vez, a tela de entrada pede para criar a conta de administrador.
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import re
 import sys
@@ -141,6 +142,8 @@ class Manipulador(SimpleHTTPRequestHandler):
             return self.responder_json(200, b'{"ok": true}')
         if partes.path == "/api/auth/eu":
             u = self.usuario()
+            if u:
+                u = dict(u, foto=acesso.tem_foto(u["login"]))
             return self.json(200, {"usuario": u, "primeiro_acesso": not acesso.existe_conta()})
         if partes.path in PROTEGIDAS and not self.usuario():
             volta = urllib.parse.quote(partes.path.lstrip("/") + (("?" + partes.query) if partes.query else ""))
@@ -159,6 +162,17 @@ class Manipulador(SimpleHTTPRequestHandler):
                 if u["papel"] != "admin":
                     return self.json(403, {"erro": "Só administradores gerenciam contas."})
                 return self.json(200, {"usuarios": acesso.listar()})
+            if partes.path == "/api/auth/foto":
+                foto = acesso.ler_foto(u["login"])
+                if not foto:
+                    return self.json(404, {"erro": "Sem foto."})
+                self.send_response(200)
+                self.send_header("Content-Type", "image/jpeg")
+                self.send_header("Content-Length", str(len(foto)))
+                self.send_header("Cache-Control", "private, no-store")
+                self.end_headers()
+                self.wfile.write(foto)
+                return None
         if partes.path == "/api/ia/status":
             try:
                 st = ia().status()
@@ -188,7 +202,8 @@ class Manipulador(SimpleHTTPRequestHandler):
             tam = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             tam = -1
-        if not 0 <= tam <= (LIMITE_IA if partes.path == "/api/ia/perguntar" else 10_000):
+        limite = LIMITE_IA if partes.path == "/api/ia/perguntar" else 400_000 if partes.path == "/api/auth/foto" else 10_000
+        if not 0 <= tam <= limite:
             self.close_connection = True
             resto = min(tam, 4_000_000)  # descarta o corpo antes de responder (no Windows, senão a conexão cai)
             while resto > 0:
@@ -234,6 +249,19 @@ class Manipulador(SimpleHTTPRequestHandler):
             u = self.usuario()
             if not u:
                 return self.json(401, {"erro": "Sua sessão terminou. Entre de novo.", "login": True})
+            if partes.path == "/api/auth/foto":
+                bruto_img = txt("imagem")
+                if not bruto_img.startswith("data:image/jpeg;base64,"):
+                    return self.json(400, {"erro": "Envie a foto em JPEG."})
+                try:
+                    dados_img = base64.b64decode(bruto_img.split(",", 1)[1], validate=True)
+                except ValueError:
+                    return self.json(400, {"erro": "Imagem inválida."})
+                acesso.salvar_foto(u["login"], dados_img)
+                return self.json(200, {"ok": True})
+            if partes.path == "/api/auth/foto/remover":
+                acesso.remover_foto(u["login"])
+                return self.json(200, {"ok": True})
             if partes.path == "/api/auth/senha":
                 acesso.trocar_senha(u["login"], txt("atual"), txt("nova"))
                 return self.json(200, {"ok": True})
@@ -271,7 +299,7 @@ class Manipulador(SimpleHTTPRequestHandler):
                 return caiu
 
             for ev in a.responder(str(dados.get("pergunta") or ""), historico=lista("historico"),
-                                  analises=lista("analises"), modo=str(dados.get("modo") or "direto"), parar=parar):
+                                  analises=lista("analises"), modo=str(dados.get("modo") or "guiado"), parar=parar):
                 try:
                     self.wfile.write(json.dumps(ev, ensure_ascii=False).encode() + b"\n")
                     self.wfile.flush()

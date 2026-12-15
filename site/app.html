@@ -60,7 +60,7 @@
 
       <div class="side-cta"><a class="btn btn-grad" href="#/nova">Nova requisição</a></div>
 
-      <a class="side-mascote" href="#/assistente"><img src="assets/img/mascote.svg" alt=""><div><strong>Fale com a Cota</strong><span>Pergunte sobre propostas, riscos e regras.</span></div></a>
+      <a class="side-mascote" href="#/assistente"><img src="assets/img/cota.webp" alt=""><div><strong>Fale com a Cota</strong><span>Ela pensa e cita as fontes.</span></div></a>
 
       <div class="side-foot">
         <div id="status-fontes" class="stack" style="gap:6px"><span><span class="dot-status"></span>Verificando fontes…</span></div>
@@ -75,12 +75,23 @@
           <button class="busca-btn" type="button" data-act="paleta" aria-label="Buscar ou executar um comando (Ctrl+K)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             Buscar ou ir para… <kbd>Ctrl K</kbd></button>
-          <a class="pill" id="pill-gmail" href="#/caixa"><span class="dot-status"></span>Gmail</a>
           <div class="top-actions" id="acoes"></div>
+          <div class="caixa-top">
+            <button class="caixa-btn" id="caixa-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="caixa-pop" aria-label="Caixa de entrada">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6Z"/></svg>
+              <span class="qtd" id="caixa-qtd" hidden>0</span>
+            </button>
+            <div class="caixa-pop" id="caixa-pop" role="dialog" aria-label="Caixa de entrada" hidden></div>
+          </div>
           <div class="conta">
             <button class="avatar" id="avatar" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-conta" aria-label="Minha conta">··</button>
             <div class="menu-conta" id="menu-conta" role="menu" hidden>
-              <div class="menu-conta-quem"><strong id="conta-nome">—</strong><span id="conta-papel"></span></div>
+              <div class="menu-conta-quem">
+                <button class="foto-troca" id="foto-troca" type="button" role="menuitem" data-act="conta-foto" aria-label="Trocar foto">··</button>
+                <div><strong id="conta-nome">—</strong><span id="conta-papel"></span></div>
+              </div>
+              <button type="button" role="menuitem" data-act="conta-foto">Trocar foto</button>
+              <button type="button" role="menuitem" data-act="conta-foto-remover" id="conta-foto-remover" hidden>Remover foto</button>
               <button type="button" role="menuitem" data-act="conta-senha">Trocar senha</button>
               <a href="#/usuarios" role="menuitem" id="conta-usuarios" hidden>Usuários</a>
               <button type="button" role="menuitem" data-act="conta-sair">Sair</button>
@@ -98,6 +109,7 @@
     <ul id="paleta-lista" role="listbox"></ul>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="foto-arquivo" accept="image/png,image/jpeg,image/webp" hidden>
 
   <script src="assets/js/app/regras.js"></script>
   <script src="assets/js/app/extrator.js"></script>

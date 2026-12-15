@@ -267,9 +267,10 @@ def test_erro_no_meio_do_fluxo_vira_evento_de_erro(modelo_falso):
     assert evs[-1]["tipo"] == "erro" and "sem memória" in evs[-1]["texto"]
 
 
-def test_modo_padrao_e_direto(modelo_falso):
+def test_modo_padrao_e_guiado(modelo_falso):
     roteiro, pedidos, idx = modelo_falso
-    roteiro.append([_msg("Fica pendente [S1]."), FIM])
+    roteiro.append([_msg("<raciocinio>frete ausente</raciocinio>Fica pendente [S1]."), FIM])
     evs = list(ia.responder("O que acontece se o fornecedor não informar o frete?", idx=idx))
-    assert evs[-1]["modo"] == "direto" and pedidos[0]["think"] is False
-    assert "<raciocinio>" not in pedidos[0]["messages"][0]["content"]
+    assert evs[-1]["modo"] == "guiado" and pedidos[0]["think"] is False
+    assert "<raciocinio>" in pedidos[0]["messages"][0]["content"]
+    assert any(e["tipo"] == "pensamento" for e in evs)

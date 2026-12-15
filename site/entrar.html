@@ -14,69 +14,41 @@
   <link rel="stylesheet" href="assets/css/tema.css">
   <style>
     [hidden] { display: none !important; }
-    .entrar { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(380px, 1fr); }
-    .entrar-arte { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: 44px 56px;
-      background: radial-gradient(60% 70% at 80% 20%, rgba(139, 92, 246, .45), transparent 60%), radial-gradient(50% 60% at 10% 90%, rgba(46, 230, 214, .22), transparent 60%), linear-gradient(140deg, #070B2A, #121A55); border-right: 1px solid rgba(255,255,255,.08); }
-    .entrar-arte::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, transparent 0 26px, rgba(46, 230, 214, .045) 26px 27px); pointer-events: none; }
-    .entrar-arte > * { position: relative; z-index: 1; }
-    .entrar-arte .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-    .entrar-arte h1 { font: 700 clamp(30px, 3.4vw, 46px)/1.1 var(--font-head); color: #fff; max-width: 560px; }
-    .entrar-arte h1 em { font-style: normal; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .entrar-arte p.lead { color: #C9D0EA; font-size: 17px; max-width: 520px; margin-top: 14px; }
-    .entrar-mascote { display: flex; align-items: center; gap: 22px; }
-    .entrar-mascote img { width: 150px; animation: float 6s ease-in-out infinite; filter: drop-shadow(0 26px 40px rgba(46, 230, 214, .3)); }
-    .beneficios { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-    .beneficios li { display: flex; gap: 10px; align-items: flex-start; color: #DDE2F7; font-size: 15px; }
-    .beneficios li::before { content: "✓"; flex: none; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; background: var(--grad-btn); color: #0B1033; font: 800 13px var(--font-body); }
-    .entrar-rodape { font-size: 13px; color: #8E97C2; }
-    .entrar-form { display: grid; place-items: center; padding: 40px 28px; }
-    .cartao { width: min(420px, 100%); }
-    .cartao h2 { font: 700 30px var(--font-head); color: #fff; }
-    .cartao .sub { color: #A2AAD0; margin: 6px 0 26px; }
-    .cartao .field { margin-bottom: 16px; }
+    body.app { background: #F2F6FC; }
+    .entrar { min-height: 100vh; display: grid; place-items: center; padding: 32px 20px; position: relative; overflow: hidden; }
+    .entrar::before, .entrar::after { content: ""; position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; pointer-events: none; }
+    .entrar::before { width: 520px; height: 520px; top: -160px; right: -120px; background: #BDEFF0; }
+    .entrar::after { width: 480px; height: 480px; bottom: -180px; left: -140px; background: #CFE0FF; }
+    .cartao { position: relative; z-index: 1; width: min(400px, 100%); background: #fff; border: 1px solid #E3EAF5; border-radius: 22px; padding: 30px 30px 24px; box-shadow: 0 30px 60px -34px rgba(22, 70, 160, .35); }
+    .cartao .brand { display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; margin-bottom: 20px; }
+    .cartao .brand-name { color: #0B1638; }
+    .cartao h2 { font: 700 22px var(--font-head); color: #0B1638; text-align: center; }
+    .cartao .sub { color: #55627F; margin: 4px 0 20px; text-align: center; font-size: 14px; }
+    .cartao .field { margin-bottom: 14px; }
     .senha-box { position: relative; }
     .senha-box .input { padding-right: 84px; width: 100%; }
-    .ver-senha { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); min-height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: rgba(255,255,255,.06); color: #CFD5F2; font: 600 12.5px var(--font-body); cursor: pointer; }
-    .ver-senha:hover { background: rgba(255,255,255,.12); }
-    .caps { display: none; margin-top: 6px; font-size: 12.5px; color: #FCD34D; }
+    .ver-senha { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); min-height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: #EEF3FB; color: #1557C0; font: 600 12.5px var(--font-body); cursor: pointer; }
+    .ver-senha:hover { background: #E1EAF8; }
+    .caps { display: none; margin-top: 6px; font-size: 12.5px; color: #A15C07; }
     .caps.on { display: block; }
-    .forca { height: 5px; border-radius: 5px; background: rgba(255,255,255,.08); margin-top: 8px; overflow: hidden; }
+    .forca { height: 5px; border-radius: 5px; background: #E3EAF5; margin-top: 8px; overflow: hidden; }
     .forca i { display: block; height: 100%; width: 0; transition: width .2s, background .2s; }
-    .cartao .btn-grad { width: 100%; justify-content: center; min-height: 50px; font-size: 16px; margin-top: 6px; }
-    .cartao .msg-erro { display: none; margin-bottom: 16px; }
+    .cartao .btn-grad { width: 100%; justify-content: center; min-height: 46px; font-size: 15px; margin-top: 4px; }
+    .cartao .msg-erro { display: none; margin-bottom: 14px; }
     .cartao .msg-erro.on { display: flex; }
-    .dica { margin-top: 22px; padding: 14px 16px; border-radius: 12px; border: 1px dashed rgba(255,255,255,.16); color: #A2AAD0; font-size: 13.5px; line-height: 1.5; }
-    .dica code { color: #7EEFE3; font-size: 12.5px; }
-    .voltar { display: inline-block; margin-top: 22px; font-size: 14px; }
-    .etiqueta { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; padding: 6px 12px; border-radius: 999px; background: rgba(46,230,214,.1); border: 1px solid rgba(46,230,214,.3); color: #7EEFE3; font: 600 12.5px var(--font-body); }
-    @media (max-width: 900px) { .entrar { grid-template-columns: 1fr; } .entrar-arte { padding: 28px; } .entrar-mascote img { width: 96px; } .beneficios { display: none; } }
+    .dica { margin-top: 16px; color: #55627F; font-size: 12.5px; line-height: 1.5; text-align: center; }
+    .dica code { color: #1557C0; font-size: 12px; }
+    .voltar { display: block; text-align: center; margin-top: 14px; font-size: 13.5px; }
+    .etiqueta { display: table; margin: 0 auto 10px; padding: 5px 12px; border-radius: 999px; background: #E3FAF8; color: #0E7F7A; font: 600 12px var(--font-body); }
   </style>
 </head>
 <body class="app">
   <div class="entrar">
-    <section class="entrar-arte" aria-label="Sobre o ProcureRisk">
-      <a class="brand" href="index.html"><img class="brand-mark" src="assets/img/logo-simbolo.png" alt="" width="42" height="48"><span class="brand-name">ProcureRisk</span></a>
-      <div>
-        <h1>Cotações comparadas com <em>regras claras</em> e uma IA que mostra as fontes.</h1>
-        <p class="lead">Do e-mail do fornecedor até a aprovação, num só lugar, com cada número explicado.</p>
-      </div>
-      <div class="entrar-mascote">
-        <img src="assets/img/mascote.svg" alt="">
-        <ul class="beneficios">
-          <li>Propostas lidas direto do Gmail, só leitura</li>
-          <li>Custo direto e custo esperado pelo motor de regras</li>
-          <li>Alertas de propostas repetidas ou divergentes</li>
-          <li>Alçada de aprovação e registro auditável</li>
-        </ul>
-      </div>
-      <p class="entrar-rodape">Projeto acadêmico · dados fictícios ou públicos com fonte indicada.</p>
-    </section>
-
-    <section class="entrar-form">
-      <div class="cartao">
+    <main class="cartao">
+        <a class="brand" href="index.html"><img class="brand-mark" src="assets/img/logo-simbolo.png" alt="" width="34" height="39"><span class="brand-name">ProcureRisk</span></a>
         <div id="modo-entrar" hidden>
           <h2>Entrar</h2>
-          <p class="sub">Use a conta que o administrador criou para você.</p>
+          <p class="sub">Use a conta criada pelo administrador.</p>
           <div class="banner banner-err msg-erro" role="alert" id="erro-entrar"></div>
           <form id="form-entrar" novalidate>
             <div class="field"><label for="login">Login</label><input class="input" id="login" name="login" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
@@ -85,13 +57,13 @@
               <span class="caps" id="caps-senha">Caps Lock ligado</span></div>
             <button class="btn btn-grad" type="submit">Entrar na plataforma</button>
           </form>
-          <p class="dica">Esqueceu a senha? Peça ao administrador para criar uma nova conta, ou rode no terminal: <code>python -m cotacao.acesso listar</code></p>
+          <p class="dica">Esqueceu a senha? Fale com o administrador.</p>
         </div>
 
         <div id="modo-primeiro" hidden>
           <span class="etiqueta">Primeiro acesso</span>
-          <h2>Criar a conta de administrador</h2>
-          <p class="sub">Ainda não existe nenhuma conta. Esta será a primeira e poderá criar as outras.</p>
+          <h2>Criar conta de administrador</h2>
+          <p class="sub">Esta primeira conta poderá criar as outras.</p>
           <div class="banner banner-err msg-erro" role="alert" id="erro-primeiro"></div>
           <form id="form-primeiro" novalidate>
             <div class="field"><label for="p-nome">Seu nome</label><input class="input" id="p-nome" autocomplete="name" required></div>
@@ -107,8 +79,7 @@
 
         <p id="sem-servidor" class="banner banner-warn" hidden>Abra a plataforma pelo servidor local: na pasta <code>site</code>, rode <code>python servidor.py</code> e acesse http://localhost:8000/entrar.html</p>
         <a class="voltar" href="index.html">← Voltar ao site</a>
-      </div>
-    </section>
+    </main>
   </div>
 
 <script>

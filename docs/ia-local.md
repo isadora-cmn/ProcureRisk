@@ -32,10 +32,9 @@ python -m cotacao.assistente avaliar --respostas --saida resultado.json
 3. **Dados das requisições.** Quando a pergunta cita um código (REQ-001) ou pede dados, as análises abertas no navegador são recalculadas no **motor de regras em Python** e entram como fonte. A IA nunca faz conta (D01).
 4. **Ferramentas.** O modelo pode chamar `analisar_requisicao`, `calcular_alcada` e `buscar_nas_fontes`; o resultado entra como nova fonte citável.
 5. **Modos e raciocínio visível.** Em todos os modos o painel "Pensando…" mostra ao vivo quais trechos foram consultados e quais ferramentas foram usadas.
-   - **Rápido** (padrão): responde direto, citando as fontes. Foi o melhor na avaliação.
-   - **Passo a passo**: o modelo escreve antes um raciocínio curto em português entre `<raciocinio>` e `</raciocinio>` (o que a pergunta pede, o que as fontes dizem, a conclusão), que aparece ao vivo.
+   - **Pensar** (padrão na plataforma): o modelo escreve antes um raciocínio curto em português entre `<raciocinio>` e `</raciocinio>` (o que a pergunta pede, o que as fontes dizem, se falta algo, a conclusão), que aparece ao vivo acima da resposta. A resposta final não pode acrescentar suposições fora das fontes.
    - **Pensar a fundo**: usa o raciocínio nativo do modelo (bem mais lento).
-   - **Só regras**: respostas prontas do motor, sem IA.
+   - O modo `direto` (sem raciocínio) continua disponível só pela linha de comando, para avaliação. O antigo modo "Só regras" foi retirado: a Cota sempre pensa e consulta as fontes; se o Ollama estiver desligado, a tela avisa e explica como ligar.
 6. **Conferência.** Citações `[S#]` que não existem são apagadas; todo valor em R$ que não aparece nas fontes nem no motor gera aviso; resposta sem citação também gera aviso.
 
 ## Segurança
@@ -72,7 +71,7 @@ Medidas que pioraram e foram descartadas: prefixo de instrução na consulta (ve
 
 O único erro do modo Rápido foi "Que permissão do Gmail a plataforma usa?": a resposta (`gmail.readonly`) só aparecia numa nota de rodapé de `docs/gmail.md`. Depois de deixar isso claro no começo do documento, ele respondeu certo em 19 s, ou seja, **44 de 44** na última medição. A resposta mais lenta levou 28 s.
 
-**Por que o Rápido é o padrão:** acertou mais e é mais rápido. No Passo a passo, o 4B às vezes completa com suposições que não estão nas fontes ("Isso sugere que…"). O 2B é muito rápido, mas recusou uma pergunta de fora a menos, citou fonte em só 39% das respostas e criou um valor em reais sem origem; fica como alternativa para computadores sem GPU.
+**Por que o Rápido era o padrão (até a mudança de identidade):** acertou mais e é mais rápido. No Passo a passo, o 4B às vezes completa com suposições que não estão nas fontes ("Isso sugere que…"). O 2B é muito rápido, mas recusou uma pergunta de fora a menos, citou fonte em só 39% das respostas e criou um valor em reais sem origem; fica como alternativa para computadores sem GPU. Desde então o padrão é **Pensar** (passo a passo), por decisão de produto: a IA deve mostrar o raciocínio. O prompt ganhou a regra "não acrescente suposições" para reduzir o problema acima.
 
 ### O que foi testado e descartado
 

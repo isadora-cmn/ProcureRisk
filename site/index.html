@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="assets/css/landing.css">
   <script>document.documentElement.classList.add("js")</script>
 </head>
-<body class="theme-dark">
+<body class="theme-light tema-v4">
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
   <header class="site-header" data-header>
@@ -49,136 +49,93 @@
   <main id="conteudo">
     <!-- HERO -->
     <section class="hero">
-      <canvas class="wave" data-wave aria-hidden="true"></canvas>
-      <div class="hero-glow" aria-hidden="true"></div>
-
+      <div class="hero-glow" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="container hero-grid">
         <div class="hero-copy reveal">
-          <a class="hero-pill" href="#ia"><b>Novo</b> Cota, a assistente de IA que roda no seu computador →</a>
-          <h1 class="hero-title">Do e-mail do fornecedor à <span class="grad-text">compra aprovada.</span></h1>
-          <p class="hero-lead">O ProcureRisk lê as propostas que chegam no Gmail, compara custo e risco com regras claras e diz quem precisa aprovar. Cada número tem origem.</p>
+          <a class="hero-pill" href="#ia"><b>Novo</b> Assistente de IA para cotações públicas <span aria-hidden="true">→</span></a>
+          <h1 class="hero-title">Compras públicas<br> mais seguras, <span class="grad-text">rápidas e inteligentes.</span></h1>
+          <p class="hero-lead">Receba cotações no seu e-mail, compare custos e riscos automaticamente e saiba quem precisa aprovar.</p>
           <div class="hero-actions">
-            <a class="btn btn-grad btn-lg" href="entrar.html">
-              Entrar na plataforma
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+            <a class="btn btn-amarelo btn-lg" href="entrar.html">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
+              Entrar na plataforma <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
             </a>
-            <a class="btn btn-contorno btn-lg" href="#como-funciona">Ver como funciona</a>
-          </div>
-          <div class="provas">
-            <div><strong>95</strong><span>propostas de teste, 15 delas públicas e reais</span></div>
-            <div><strong>10</strong><span>modelos de PDF diferentes lidos</span></div>
-            <div><strong>0</strong><span>preços inventados pelo extrator</span></div>
-            <div><strong>100%</strong><span>dos cálculos feitos pelo motor de regras</span></div>
+            <a class="btn btn-branco btn-lg" href="#como-funciona">
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1E9BF0"/><path d="M10 8v8l6-4-6-4Z" fill="#fff"/></svg>
+              Ver como funciona
+            </a>
           </div>
         </div>
+  <div class="cube-stage">
+            <div class="orbit orbit-a" aria-hidden="true"></div>
+            <div class="orbit orbit-b" aria-hidden="true"></div>
+            <div class="sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
-        <div class="cube-stage">
-          <div class="orbit orbit-a" aria-hidden="true"></div>
-          <div class="orbit orbit-b" aria-hidden="true"></div>
-          <div class="sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-
-          <div class="cube-tilt">
-            <div class="cube" role="img" aria-label="Cubo girando com as faces Cotação, Risco, Fornecedores, Alçada, Relatório e o símbolo ProcureRisk">
-              <!-- frente: Cotação -->
-              <div class="face face-front">
-                <div class="face-head">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 7H6"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg>
-                  <span>Cotação</span>
+            <div class="cube-tilt">
+              <div class="cube" role="img" aria-label="Cubo girando com as faces Cotação, Risco, Fornecedores, Alçada e Relatório">
+                <div class="face face-top">
+                  <div class="face-head">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 7H6"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg>
+                    <span>Cotação</span>
+                  </div>
+                  <div class="bars"><i style="--h:30%"></i><i style="--h:46%"></i><i style="--h:62%"></i><i style="--h:80%"></i><i style="--h:100%"></i></div>
                 </div>
-                <div class="bars"><i style="--h:22%"></i><i style="--h:38%"></i><i style="--h:30%"></i><i style="--h:52%"></i><i style="--h:44%"></i><i style="--h:68%"></i><i style="--h:58%"></i><i style="--h:82%"></i><i style="--h:74%"></i><i style="--h:96%"></i></div>
-              </div>
-              <!-- direita: Fornecedores -->
-              <div class="face face-right">
-                <div class="face-head">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6"/><path d="M17.5 14.2A6 6 0 0 1 21 20"/></svg>
-                  <span>Fornecedores</span>
+                <div class="face face-front">
+                  <div class="face-head">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m8.8 12 2.2 2.2 4.4-4.4"/></svg>
+                    <span>Risco</span>
+                  </div>
+                  <svg class="gauge" viewBox="0 0 200 120" aria-hidden="true">
+                    <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#22C55E"/><stop offset=".5" stop-color="#FACC15"/><stop offset="1" stop-color="#EF4444"/></linearGradient></defs>
+                    <path d="M20 105a80 80 0 0 1 160 0" fill="none" stroke="url(#gg)" stroke-width="20"/>
+                    <g class="needle"><path d="M100 105 152 78" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>
+                    <circle cx="100" cy="105" r="8" fill="#fff"/>
+                  </svg>
+                  <div class="lines"><i></i><i></i><i></i></div>
                 </div>
-                <ul class="checks">
-                  <li><i></i><b class="ok">✓</b></li>
-                  <li><i></i><b class="ok alt">✓</b></li>
-                  <li><i></i><b class="pend"></b></li>
-                </ul>
-              </div>
-              <!-- trás: Alçada -->
-              <div class="face face-back">
-                <div class="face-head">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 8h14"/><path d="M5 8 2 15a3.5 3.5 0 0 0 6 0L5 8Z"/><path d="m19 8-3 7a3.5 3.5 0 0 0 6 0l-3-7Z"/></svg>
-                  <span>Alçada</span>
+                <div class="face face-right">
+                  <div class="face-head">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6"/><path d="M17.5 14.2A6 6 0 0 1 21 20"/></svg>
+                    <span>Fornecedores</span>
+                  </div>
+                  <ul class="checks">
+                    <li><i></i><b class="ok">✓</b></li>
+                    <li><i></i><b class="ok">✓</b></li>
+                    <li><i></i><b class="pend"></b></li>
+                  </ul>
                 </div>
-                <ol class="tiers">
-                  <li><span>Comprador</span><em>até R$ 5 mil</em></li>
-                  <li class="on"><span>Gerente</span><em>até R$ 20 mil</em></li>
-                  <li><span>Diretoria</span><em>acima</em></li>
-                </ol>
-              </div>
-              <!-- esquerda: Risco -->
-              <div class="face face-left">
-                <div class="face-head">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m8.8 12 2.2 2.2 4.4-4.4"/></svg>
-                  <span>Risco</span>
+                <div class="face face-back">
+                  <div class="face-head">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 8h14"/><path d="M5 8 2 15a3.5 3.5 0 0 0 6 0L5 8Z"/><path d="m19 8-3 7a3.5 3.5 0 0 0 6 0l-3-7Z"/></svg>
+                    <span>Alçada</span>
+                  </div>
+                  <ol class="tiers">
+                    <li><span>Comprador</span><em>até R$ 5 mil</em></li>
+                    <li class="on"><span>Gerente</span><em>até R$ 20 mil</em></li>
+                    <li><span>Diretoria</span><em>acima</em></li>
+                  </ol>
                 </div>
-                <svg class="gauge" viewBox="0 0 200 120" aria-hidden="true">
-                  <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#22C55E"/><stop offset=".5" stop-color="#FACC15"/><stop offset="1" stop-color="#EF4444"/></linearGradient></defs>
-                  <path d="M20 105a80 80 0 0 1 160 0" fill="none" stroke="url(#gg)" stroke-width="18" stroke-dasharray="22 4"/>
-                  <g class="needle"><path d="M100 105 152 78" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
-                  <circle cx="100" cy="105" r="7" fill="#fff"/>
-                </svg>
-                <div class="lines"><i></i><i></i><i></i></div>
-              </div>
-              <!-- topo: símbolo -->
-              <div class="face face-top">
-                <img src="assets/img/logo-simbolo.png" alt="" width="120" height="136">
-              </div>
-              <!-- base: Relatório -->
-              <div class="face face-bottom">
-                <div class="face-head">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
-                  <span>Relatório</span>
+                <div class="face face-left">
+                  <div class="face-head">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+                    <span>Relatório</span>
+                  </div>
+                  <div class="lines"><i></i><i></i><i></i><i></i></div>
                 </div>
-                <div class="lines"><i></i><i></i><i></i><i></i></div>
+                <div class="face face-bottom"><img src="assets/img/logo-simbolo.png" alt="" width="120" height="136"></div>
               </div>
             </div>
-          </div>
           <div class="cube-shadow" aria-hidden="true"></div>
         </div>
       </div>
 
-      <a class="scroll-hint" href="#problema" aria-label="Rolar para baixo">
-        <span class="mouse" aria-hidden="true"><i></i></span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </a>
-    </section>
-
-    <!-- O PROBLEMA -->
-    <section class="section" id="problema">
       <div class="container">
-        <header class="section-head reveal">
-          <p class="eyebrow">O problema</p>
-          <h2 class="section-title">Cada fornecedor responde de um jeito. <span class="grad-text">Você não precisa redigitar nada.</span></h2>
-          <p class="section-lead">O sistema encontra preço, frete, prazo e CNPJ no meio do texto ou do PDF e guarda o trecho de onde tirou cada um. O que falta fica marcado como pendente, nunca vira zero.</p>
-        </header>
-        <div class="antes-depois reveal">
-          <article class="email-cru" aria-label="Exemplo de e-mail de fornecedor">
-            <header><span>De: vendas@fornecedor-a.example</span><span>REQ-001</span></header>
-<pre>Bom dia! Segue nossa proposta para os sensores.
-Valor: <mark>R$ 99,00 cada</mark>, pedido de <mark>100 sensores</mark>.
-<mark>Frete R$ 100,00</mark> para a capital.
-Conseguimos <mark>entrega em 8 dias</mark> úteis após o pedido.
-Pagamento em 30 dias. Qualquer dúvida estou à disposição.</pre>
-          </article>
-          <span class="seta-grande" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
-          <article class="dados-ok" aria-label="Dados extraídos">
-            <header><span>Fornecedor A · extraído</span><span>confirme cada campo</span></header>
-            <dl>
-              <dt>Preço unitário</dt><dd>R$ 99,00<small>“R$ 99,00 cada”</small></dd>
-              <dt>Quantidade</dt><dd>100<small>“100 sensores”</small></dd>
-              <dt>Frete</dt><dd>R$ 100,00<small>“Frete R$ 100,00”</small></dd>
-              <dt>Prazo</dt><dd>8 dias<small>“entrega em 8 dias”</small></dd>
-              <dt>CNPJ</dt><dd class="falta">não informado<small>pendente, não vira zero</small></dd>
-              <div class="total"><span>Custo direto (D = P × Q + F)</span><b>R$ 10.000,00</b></div>
-            </dl>
-          </article>
-        </div>
+        <ul class="recursos reveal" aria-label="O que a plataforma faz">
+          <li><img src="assets/img/id-email.webp" alt="" width="48" height="37"><span>Receba<br>propostas</span></li>
+          <li><img src="assets/img/id-balanca.webp" alt="" width="48" height="40"><span>Compare<br>custos e riscos</span></li>
+          <li><img src="assets/img/id-pessoas.webp" alt="" width="52" height="31"><span>Defina<br>aprovações</span></li>
+          <li><img src="assets/img/id-ia.webp" alt="" width="44" height="40"><span>Análise automática<br>e transparente</span></li>
+        </ul>
       </div>
     </section>
 
@@ -187,48 +144,24 @@ Pagamento em 30 dias. Qualquer dúvida estou à disposição.</pre>
       <div class="container">
         <header class="section-head centro reveal">
           <p class="eyebrow">A plataforma</p>
-          <h2 class="section-title">Uma central de comando <span class="grad-text">para as suas compras.</span></h2>
-          <p class="section-lead">Ao entrar, você vê o que pede atenção agora: propostas para revisar, alertas, aprovações pendentes e o que chegou no Gmail.</p>
+          <h2 class="section-title">Tudo da cotação <span class="grad-text">num só lugar.</span></h2>
+          
         </header>
-        <div class="janela reveal" aria-label="Prévia da tela inicial da plataforma">
-          <div class="janela-barra"><i></i><i></i><i></i><span>localhost:8000/app.html#/inicio</span></div>
-          <div class="janela-corpo">
-            <div class="mini-side" aria-hidden="true">
-              <p>Principal</p><span class="on">Início</span><span>Caixa de propostas</span><span>Requisições</span>
-              <p>Inteligência</p><span>Assistente IA</span><span>Fornecedores</span><span>Preços de referência</span>
-              <p>Governança</p><span>Decisões</span><span>Ajuda</span>
-            </div>
-            <div class="mini-main">
-              <div class="mini-hero"><div><h4>Boa tarde, Ana</h4><p>Encontrei 3 coisas pedindo atenção. A mais urgente: REQ-304 tem propostas divergentes da mesma empresa.</p></div><img src="assets/img/mascote.svg" alt=""></div>
-              <div class="mini-cards">
-                <div class="q"><b>6</b><span>Propostas para revisar</span></div>
-                <div><b>2</b><span>Alertas</span></div>
-                <div><b>1</b><span>Aguardando aprovação</span></div>
-                <div><b>20</b><span>Na caixa do Gmail</span></div>
-              </div>
-              <div class="mini-linhas">
-                <div><span><b>REQ-001</b> · Sensor industrial · melhor: Fornecedor B</span><span class="barra"><i style="width:80%"></i></span><span><b>REQ-304</b> · Cabo flexível · 18 propostas</span><span class="barra"><i style="width:40%"></i></span></div>
-                <div><span class="sug">REQ-304: Cabonorte enviou 3 propostas com preços diferentes</span><span class="sug m">REQ-001: recomendação pronta para registrar</span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <div class="bento">
           <article class="tile w3 reveal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6Z"/></svg></span>
-            <h3>Caixa de propostas no Gmail</h3><p>Uma varredura só para todas as requisições. O código no assunto liga o e-mail à requisição; sem código, o sistema procura na conversa e pede a sua confirmação.</p></article>
+            <h3>Propostas pelo Gmail</h3><p>O código no assunto liga o e-mail à requisição certa.</p></article>
           <article class="tile w3 reveal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span>
-            <h3>Lê PDF, planilha e texto</h3><p>Dez modelos diferentes de proposta, incluindo pedidos de órgãos públicos reais. Cada campo vem com o trecho de onde saiu.</p></article>
+            <h3>Lê PDF, planilha e texto</h3><p>Cada campo vem com o trecho de onde saiu.</p></article>
           <article class="tile w2 reveal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
-            <h3>Motor de regras</h3><p>Custo direto <code>D = P × Q + F</code>, eliminação por prazo e requisito, desempate previsível. Mesma entrada, mesmo resultado.</p></article>
+            <h3>Motor de regras</h3><p><code>D = P × Q + F</code>. Mesma entrada, mesmo resultado.</p></article>
           <article class="tile w2 reveal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
-            <h3>Custo esperado</h3><p><code>E = D + p × L</code> mostra quando o mais barato sai mais caro, com cenários sempre rotulados como hipótese.</p></article>
+            <h3>Custo esperado</h3><p><code>E = D + p × L</code> mostra quando o barato sai caro.</p></article>
           <article class="tile w2 reveal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></span>
-            <h3>Alertas</h3><p>A mesma empresa mandou duas propostas? O sistema avisa se são cópias ou se os valores divergem.</p></article>
+            <h3>Alertas</h3><p>Propostas repetidas ou com valores divergentes.</p></article>
           <article class="tile w4 destaque reveal"><span class="tag">NOVO</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M8 21h8"/><rect x="4" y="6" width="16" height="12" rx="3"/><path d="M9 11h.01M15 11h.01M9.5 14.5c1.5 1 3.5 1 5 0"/></svg></span>
-            <h3>Cota, a assistente de IA</h3><p>Pergunte em português sobre as suas compras e as regras do projeto. Ela pensa antes de responder, mostra o raciocínio e cita as fontes. Roda no seu computador.</p></article>
+            <h3>Cota, a assistente de IA</h3><p>Pensa antes de responder, mostra o raciocínio e cita as fontes.</p></article>
           <article class="tile w2 reveal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m8.8 12 2.2 2.2 4.4-4.4"/></svg></span>
-            <h3>Alçada e registro</h3><p>Quem aprova sai do custo direto. A decisão fica registrada com entradas, fontes e premissas.</p></article>
+            <h3>Alçada e registro</h3><p>Quem aprova, e por quê, fica registrado.</p></article>
         </div>
       </div>
     </section>
@@ -287,18 +220,16 @@ Pagamento em 30 dias. Qualquer dúvida estou à disposição.</pre>
         <div class="reveal">
           <p class="eyebrow">Inteligência artificial</p>
           <h2 class="section-title">Uma IA que <span class="grad-text">mostra de onde tirou.</span></h2>
-          <p class="section-lead">A Cota é um modelo de linguagem que roda na placa de vídeo do seu computador. Antes de responder, ela busca nos documentos do projeto e nas suas análises, e só responde com o que encontrou.</p>
+          <p class="section-lead">A Cota roda no seu computador, consulta só as fontes do projeto e as suas análises, e pensa antes de responder.</p>
           <ul class="ticks big">
             <li>Mostra o raciocínio enquanto pensa</li>
             <li>Cita a fonte de cada afirmação</li>
-            <li>Diz "não encontrei nas fontes" em vez de inventar</li>
-            <li>Valores sempre vêm do motor de regras, nunca da IA</li>
-            <li>Nada sai do seu computador</li>
+            <li>Não inventa: diz quando não encontrou</li>
           </ul>
         </div>
         <div class="chat-demo reveal" aria-label="Exemplo de conversa com a Cota">
           <div class="eu">Por que a recomendada não é a mais barata na REQ-001?</div>
-          <div class="ela"><img src="assets/img/mascote.svg" alt="">
+          <div class="ela"><img src="assets/img/cota.webp" alt="">
             <div class="bolha">
               <div class="pensou"><b>Pensando…</b><br>Busquei a REQ-001 e a regra RN05. A tem D menor, mas p = 30%. Vou pedir os valores ao motor.</div>
               A Fornecedor A tem o menor custo direto (R$ 10.000,00), mas com 30% de chance de atraso o custo esperado sobe para R$ 16.000,00. A Fornecedor B fica em R$ 13.000,00, por isso é a recomendada.<span class="cursor"></span>
@@ -317,10 +248,10 @@ Pagamento em 30 dias. Qualquer dúvida estou à disposição.</pre>
           <h2 class="section-title">Feito para ser <span class="grad-text">auditado.</span></h2>
         </header>
         <div class="seg-grid">
-          <div class="seg-item reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><h3>Login com papéis</h3><p>Comprador, aprovador e administrador. Senhas guardadas só como hash; bloqueio após tentativas erradas.</p></div>
-          <div class="seg-item reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 7 9 6 9-6"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg><h3>Gmail só leitura</h3><p>A plataforma lê as propostas, mas nunca envia, apaga ou altera e-mails.</p></div>
-          <div class="seg-item reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><h3>Tudo local</h3><p>Servidor, IA e dados rodam neste computador. Credenciais ficam fora do código.</p></div>
-          <div class="seg-item reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4"/><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z"/></svg><h3>Texto é dado</h3><p>O conteúdo dos e-mails nunca é tratado como instrução, nem pelo extrator nem pela IA.</p></div>
+          <div class="seg-item reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><h3>Login com papéis</h3><p>Comprador, aprovador e administrador.</p></div>
+          <div class="seg-item reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 7 9 6 9-6"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg><h3>Gmail só leitura</h3><p>Nunca envia, apaga ou altera e-mails.</p></div>
+          <div class="seg-item reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><h3>Tudo local</h3><p>Servidor, IA e dados neste computador.</p></div>
+          <div class="seg-item reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4"/><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z"/></svg><h3>Texto é dado</h3><p>E-mail nunca vira instrução para a IA.</p></div>
         </div>
       </div>
     </section>
@@ -334,10 +265,8 @@ Pagamento em 30 dias. Qualquer dúvida estou à disposição.</pre>
         </header>
         <div class="faq">
           <details><summary>A IA decide qual fornecedor ganha?</summary><p>Não. Quem ordena as propostas é o motor de regras, com fórmulas fixas e versionadas. A IA lê os e-mails e explica os resultados; a decisão final é do comprador e de quem aprova.</p></details>
-          <details><summary>E se o fornecedor não colocar o código da requisição?</summary><p>O sistema procura o código na conversa do e-mail (o pedido de cotação que você mandou) e pede para você confirmar. Se não achar, a proposta entra marcada como "sem código válido", com a data e a empresa, e continua participando da comparação.</p></details>
           <details><summary>O que acontece se faltar o frete ou o prazo?</summary><p>A proposta fica pendente até você completar. Um valor que falta nunca é tratado como zero, porque isso faria uma proposta incompleta parecer mais barata.</p></details>
           <details><summary>Preciso de internet para usar a IA?</summary><p>Não. A Cota roda pelo Ollama na placa de vídeo do computador. A internet só é usada para o Gmail e para as consultas públicas de CNPJ e preços.</p></details>
-          <details><summary>Os dados são reais?</summary><p>Os exemplos são fictícios ou públicos: as propostas reais vêm de processos de compra publicados por órgãos públicos, com a fonte indicada e os dados pessoais mascarados.</p></details>
         </div>
       </div>
     </section>
@@ -347,9 +276,9 @@ Pagamento em 30 dias. Qualquer dúvida estou à disposição.</pre>
       <div class="container cta-inner reveal">
         <div>
           <h2>Pronto para comparar com clareza?</h2>
-          <p>Entre com a sua conta e abra um dos exemplos para ver o fluxo completo.</p>
+          <p>Entre e abra um exemplo para ver o fluxo completo.</p>
         </div>
-        <a class="btn btn-grad btn-lg" href="entrar.html">
+        <a class="btn btn-amarelo btn-lg" href="entrar.html">
           Entrar na plataforma
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
         </a>
