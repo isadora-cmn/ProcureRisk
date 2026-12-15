@@ -1,0 +1,35 @@
+"""SPEC-001: ponto de equilíbrio de risco entre duas propostas.
+
+L* = (D_B - D_A) / (p_A - p_B): a perda L em que E = D + p × L (RN04) empata.
+Dinheiro em centavos inteiros, probabilidade em milionésimos, HALF_UP. Sem float.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from .risk import ESCALA_P
+
+
+@dataclass(frozen=True)
+class Equilibrio:
+    L: int | None
+    abaixo: str | None = None
+    acima: str | None = None
+    vencedor: str | None = None
+    motivo: str = ""
+
+
+def _validar(D, p) -> None:
+    for v in (D, p):
+        if not isinstance(v, int) or isinstance(v, bool):
+            raise TypeError("Use centavos e milionésimos inteiros; valor ausente ou com casas binárias não é aceito.")
+    if D < 0:
+        raise ValueError("Custo direto não pode ser negativo.")
+    if not 0 <= p <= ESCALA_P:
+        raise ValueError("Probabilidade deve estar entre 0 e 1.")
+
+
+def ponto_equilibrio(nome_a: str, D_a: int, p_a: int, nome_b: str, D_b: int, p_b: int) -> Equilibrio:
+    _validar(D_a, p_a)
+    _validar(D_b, p_b)
+    return Equilibrio(L=None)

@@ -7,7 +7,7 @@
 
 ### Fase 1: Preparação e validação de contrato
 
-- [ ] **T01: Estrutura inicial e rejeição de entrada inválida**
+- [x] **T01: Estrutura inicial e rejeição de entrada inválida**
   - **Arquivos:** `tests/test_equilibrio.py`, `cotacao/equilibrio.py`
   - **Ação:** escrever testes verificando que `float`, `bool` e `None` geram `TypeError`, e que D negativo e p fora de [0, 1.000.000] geram `ValueError`.
   - **Critério Red:** `pytest tests/test_equilibrio.py` falha porque o módulo ainda não existe.
