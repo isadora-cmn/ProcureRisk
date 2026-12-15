@@ -78,3 +78,190 @@ Como os dados chegam ao banco:
 | `cotacao/coleta_emails.py` | Parte do robô que carrega as requisições e os e-mails do projeto |
 | `banco/migracoes/*.sql` | O esquema do banco, em ordem |
 | `tests/test_banco.py`, `tests/test_coleta.py`, `tests/test_coleta_emails.py` | Testes automáticos |
+
+## 3. DER
+
+O DER (Diagrama Entidade-Relacionamento) mostra as tabelas e como elas se ligam. Ele está em três partes: a visão geral e, depois, as colunas de cada área.
+
+**Como ler:** a linha cheia é uma chave estrangeira, e o próprio banco garante a ligação. A linha tracejada é uma ligação pelo mesmo código (CATMAT, CNPJ ou código da requisição), sem chave estrangeira de propósito: os dados de referência chegam pelo robô em outro momento, e o preço público é gravado antes de o CNPJ do fornecedor ser consultado.
+
+### Visão geral
+
+```mermaid
+erDiagram
+    requisicoes ||--o{ requisitos : "tem"
+    requisicoes ||--o{ propostas : "recebe"
+    requisicoes |o--o{ decisoes : "registra"
+    propostas ||--o{ proposta_requisitos : "confere"
+    requisitos ||--o{ proposta_requisitos : "é conferido em"
+    propostas ||--o{ evidencias : "comprova com"
+    propostas ||--o| premissas_risco : "tem"
+    requisicoes |o..o{ emails_propostas : "mesmo código"
+    precos_publicos }o..o{ requisicoes : "mesmo CATMAT"
+    fornecedores |o..o{ precos_publicos : "vendeu"
+    fornecedores |o..o{ propostas : "mesmo CNPJ"
+```
+
+A tabela `migracoes_aplicadas` não aparece aqui porque não guarda dados do negócio: ela só registra quais migrações já rodaram.
+
+### Núcleo da cotação
+
+```mermaid
+erDiagram
+    requisicoes {
+        bigint id PK
+        text codigo UK "ex.: REQ-001"
+        text item
+        integer quantidade
+        integer prazo_maximo_dias
+        text catmat "liga com precos_publicos"
+        timestamptz criada_em
+        timestamptz atualizada_em
+        text natureza "real ou ficticio"
+    }
+    requisitos {
+        bigint id PK
+        bigint requisicao_id FK
+        text codigo "ex.: r1"
+        text nome
+    }
+    propostas {
+        bigint id PK
+        bigint requisicao_id FK
+        text codigo
+        text fornecedor
+        text cnpj
+        text arquivo
+        bigint preco_unitario_centavos "NULL = não informado"
+        bigint frete_centavos "0 = grátis, NULL = não informado"
+        integer prazo_dias
+        integer quantidade
+        text pagamento
+        boolean item_confere
+        boolean quantidade_confere
+        boolean confirmada
+        boolean excluida
+        text motivo_exclusao
+        timestamptz criada_em
+        timestamptz atualizada_em
+    }
+    proposta_requisitos {
+        bigint proposta_id PK, FK
+        bigint requisito_id PK, FK
+        text situacao "ok ou incompativel"
+    }
+    evidencias {
+        bigint id PK
+        bigint proposta_id FK
+        text campo
+        text trecho "trecho literal do e-mail"
+        integer inicio
+        integer fim
+        text origem "extrator ou manual"
+    }
+    premissas_risco {
+        bigint proposta_id PK, FK
+        numeric probabilidade_atraso "p, até 6 casas"
+        bigint perda_centavos "L"
+        text fonte
+        text natureza "Hipótese ou Histórico"
+        timestamptz informada_em
+    }
+    decisoes {
+        bigint id PK
+        text codigo UK
+        date data
+        text status
+        text titulo
+        text contexto
+        text decisao
+        text alternativas
+        text consequencias
+        text responsavel
+        text origem
+        bigint requisicao_id FK "NULL nas decisões do projeto"
+        timestamptz criada_em
+    }
+    requisicoes ||--o{ requisitos : "tem"
+    requisicoes ||--o{ propostas : "recebe"
+    propostas ||--o{ proposta_requisitos : "confere"
+    requisitos ||--o{ proposta_requisitos : "é conferido em"
+    propostas ||--o{ evidencias : "comprova com"
+    propostas ||--o| premissas_risco : "tem"
+    requisicoes |o--o{ decisoes : "registra"
+```
+
+### Dados do robô de coleta
+
+```mermaid
+erDiagram
+    fornecedores {
+        text cnpj PK
+        text razao_social "sem o CPF do MEI"
+        text nome_fantasia
+        text situacao "ATIVA, BAIXADA..."
+        date data_situacao
+        date data_abertura
+        text porte
+        text cnae_codigo
+        text cnae_descricao
+        text municipio
+        text uf
+        text fonte_url
+        timestamptz consultado_em
+        text email_comercial "só vendas@, contato@..."
+    }
+    precos_publicos {
+        bigint id PK
+        text catmat
+        text descricao_item
+        numeric preco_unitario "em reais, exato"
+        numeric quantidade
+        text unidade
+        text fornecedor_cnpj "NULL se pessoa física"
+        text fornecedor_nome
+        text marca
+        text orgao
+        text uasg
+        text municipio
+        text uf
+        date data_compra
+        date data_resultado
+        text id_compra
+        text chave_origem UK "impede duplicar"
+        text fonte_url
+        timestamptz coletado_em
+    }
+    emails_propostas {
+        bigint id PK
+        text codigo UK
+        text requisicao_codigo
+        text fornecedor
+        text remetente
+        text assunto
+        text corpo
+        text anexo
+        text texto_anexo
+        text natureza "ficticio ou publico"
+        text fonte
+        text fonte_url "obrigatória se publico"
+        text tema
+        text arquivo_origem
+        timestamptz carregado_em
+    }
+    requisicoes {
+        text codigo UK
+        text catmat
+        text natureza
+    }
+    migracoes_aplicadas {
+        text versao PK "ex.: 007"
+        text arquivo
+        timestamptz aplicada_em
+    }
+    fornecedores |o..o{ precos_publicos : "vendeu"
+    precos_publicos }o..o{ requisicoes : "mesmo CATMAT"
+    requisicoes |o..o{ emails_propostas : "mesmo código"
+```
+
+<sub>Nesta parte, `requisicoes` mostra só as colunas usadas nas ligações. A tabela completa está no núcleo da cotação.</sub>
