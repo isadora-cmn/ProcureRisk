@@ -7,10 +7,17 @@ Duas fontes, as mesmas que a plataforma já usa (D08: referência, nunca regra):
 Privacidade (LGPD): só ficam dados de empresas. Fornecedor pessoa física é gravado sem
 nome e sem documento; sócios, e-mails e telefones da BrasilAPI nunca são gravados; os
 dígitos de CPF que costumam aparecer no fim do nome de um MEI são removidos.
+
+Uso (com o banco configurado e migrado; veja docs/decisoes/D09-banco-postgresql.md):
+    python -m cotacao.coleta precos 464619 255181    # preços pagos para esses códigos CATMAT
+    python -m cotacao.coleta fornecedores             # CNPJs que apareceram nesses preços
+    python -m cotacao.coleta resumo                   # quantos preços e a mediana por CATMAT
 """
 from __future__ import annotations
 
+import argparse
 import re
+import sys
 import time
 import urllib.parse
 from dataclasses import dataclass
@@ -18,6 +25,7 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
+from . import banco
 from .fontes import BRASILAPI, COMPRAS, ErroFonte, Http, obter_json, so_digitos
 
 PAUSA_S = 1.0           # entre chamadas, para não sobrecarregar as APIs do governo
@@ -251,3 +259,71 @@ def resumo(conexao) -> list[tuple]:
            "min(preco_unitario), max(preco_unitario), max(coletado_em) "
            "FROM precos_publicos GROUP BY catmat ORDER BY catmat")
     return conexao.execute(sql).fetchall()
+
+
+# ---------- linha de comando ----------
+
+def _reais(valor: Any) -> str:
+    texto = f"{Decimal(str(valor)).quantize(Decimal('0.01')):,.2f}"
+    return "R$ " + texto.replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def main(argv: list[str] | None = None, http: Http = obter_json, pausa: float = PAUSA_S) -> int:
+    parser = argparse.ArgumentParser(prog="python -m cotacao.coleta",
+                                     description="Coleta dados públicos reais (Compras.gov.br e BrasilAPI) para o banco.")
+    comandos = parser.add_subparsers(dest="comando", required=True)
+    p_precos = comandos.add_parser("precos", help="preços pagos por órgãos públicos para códigos CATMAT")
+    p_precos.add_argument("catmat", nargs="+", help="um ou mais códigos CATMAT, ex.: 464619")
+    p_precos.add_argument("--paginas", type=int, default=3, help="páginas de 100 registros por código (padrão: 3)")
+    p_forn = comandos.add_parser("fornecedores", help="consulta na BrasilAPI os CNPJs que apareceram nos preços")
+    p_forn.add_argument("--limite", type=int, default=50, help="máximo de CNPJs por vez (padrão: 50)")
+    comandos.add_parser("resumo", help="quantos preços e a mediana por CATMAT")
+    args = parser.parse_args(argv)
+
+    try:
+        with banco.conectar() as conexao:
+            faltam = {versao for versao, _ in banco.migracoes()} - banco.aplicadas(conexao)
+            if faltam:
+                print("Erro: o banco não está em dia. Rode antes: python -m cotacao.banco migrar", file=sys.stderr)
+                return 1
+
+            if args.comando == "precos":
+                for i, codigo in enumerate(args.catmat):
+                    if i:
+                        time.sleep(pausa)
+                    try:
+                        precos = coletar_precos(codigo, http=http, paginas=args.paginas, pausa=pausa)
+                    except ErroFonte as erro:
+                        print(f"CATMAT {codigo}: {erro}", file=sys.stderr)
+                        continue
+                    novos = gravar_precos(conexao, precos)
+                    print(f"CATMAT {codigo}: {len(precos)} preço(s) lido(s), {novos} novo(s) no banco.")
+
+            elif args.comando == "fornecedores":
+                pendentes = cnpjs_sem_cadastro(conexao, args.limite)
+                gravados = 0
+                for i, cnpj in enumerate(pendentes):
+                    if i:
+                        time.sleep(pausa)
+                    try:
+                        gravar_fornecedor(conexao, consultar_fornecedor(cnpj, http=http))
+                        gravados += 1
+                    except ErroFonte as erro:
+                        print(f"CNPJ {cnpj}: {erro}", file=sys.stderr)
+                print(f"{gravados} de {len(pendentes)} fornecedor(es) gravado(s).")
+
+            else:
+                linhas = resumo(conexao)
+                if not linhas:
+                    print("Ainda não há preços no banco. Rode: python -m cotacao.coleta precos 464619")
+                for catmat, total, mediana, minimo, maximo, quando in linhas:
+                    print(f"CATMAT {catmat}: {total} preço(s), mediana {_reais(mediana)} "
+                          f"(de {_reais(minimo)} a {_reais(maximo)}), última coleta em {quando:%d/%m/%Y %H:%M}")
+            return 0
+    except banco.ErroBanco as erro:
+        print(f"Erro: {erro}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
