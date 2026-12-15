@@ -127,11 +127,40 @@ BRASILAPI = {"cnpj": "33000167000101", "razao_social": "EMPRESA DE INSTRUMENTOS 
              "email": "contato@empresa.com.br", "ddd_telefone_1": "6133334444"}
 
 
-def test_fornecedor_sem_socios_e_sem_contatos():
+def test_fornecedor_sem_socios_e_sem_telefone():
     f = coleta.consultar_fornecedor("33.000.167/0001-01", http=http_fixo(BRASILAPI))
     texto = str(asdict(f))
     assert f.situacao == "ATIVA" and f.cnae_codigo == "2651500" and f.uf == "DF"
-    assert "FULANO" not in texto and "contato@" not in texto and "6133334444" not in texto
+    assert "FULANO" not in texto and "6133334444" not in texto
+
+
+def test_fornecedor_guarda_o_email_comercial_generico():
+    f = coleta.consultar_fornecedor("33.000.167/0001-01", http=http_fixo(BRASILAPI))
+    assert f.email_comercial == "contato@empresa.com.br"
+
+
+@pytest.mark.parametrize("email,esperado", [
+    ("contato@empresa.com.br", "contato@empresa.com.br"),
+    ("Vendas@Empresa.COM.BR", "vendas@empresa.com.br"),
+    ("comercial01@metalurgica.ind.br", "comercial01@metalurgica.ind.br"),
+    ("sac@loja.com", "sac@loja.com"),
+    ("joao.silva@empresa.com.br", None),
+    ("maria@empresa.com.br", None),
+    ("vendas@gmail.com", None),
+    ("contato@hotmail.com", None),
+    ("contabil123@uol.com.br", None),
+    ("sem-arroba", None),
+    ("", None),
+    (None, None),
+])
+def test_email_so_fica_se_for_generico_e_de_dominio_proprio(email, esperado):
+    assert coleta.email_comercial(email) == esperado
+
+
+def test_email_pessoal_da_brasilapi_nao_e_gravado():
+    dados = dict(BRASILAPI, email="fulano.detal@gmail.com")
+    f = coleta.consultar_fornecedor("33000167000101", http=http_fixo(dados))
+    assert f.email_comercial is None and "fulano" not in str(asdict(f)).lower()
 
 
 def test_cnpj_invalido_nao_consulta_a_brasilapi():
@@ -169,6 +198,7 @@ def test_fornecedores_pendentes_e_gravacao(conexao):  # noqa: F811
     coleta.gravar_fornecedor(conexao, coleta.consultar_fornecedor("33000167000101", http=http_fixo(BRASILAPI)))
     assert coleta.cnpjs_sem_cadastro(conexao) == ["11222333000181"]
     assert conexao.execute("SELECT count(*) FROM fornecedores").fetchone()[0] == 1
+    assert conexao.execute("SELECT email_comercial FROM fornecedores").fetchone()[0] == "contato@empresa.com.br"
 
 
 def test_resumo_calcula_a_mediana(conexao):  # noqa: F811
