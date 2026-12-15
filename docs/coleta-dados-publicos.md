@@ -75,11 +75,12 @@ WHERE catmat = '464619'
 ORDER BY data_resultado DESC;
 ```
 
-Mediana pública para cada requisição que tem CATMAT:
+Mediana pública exata (sem `float`) para cada requisição que tem CATMAT:
 
 ```sql
 SELECT r.codigo, r.item,
-       percentile_cont(0.5) WITHIN GROUP (ORDER BY p.preco_unitario) AS mediana_publica,
+       (percentile_disc(0.5) WITHIN GROUP (ORDER BY p.preco_unitario)
+      + percentile_disc(0.5) WITHIN GROUP (ORDER BY p.preco_unitario DESC)) / 2 AS mediana_publica,
        count(*) AS amostra
 FROM requisicoes r
 JOIN precos_publicos p ON p.catmat = r.catmat
