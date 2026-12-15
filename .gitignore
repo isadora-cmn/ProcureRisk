@@ -17,3 +17,9 @@ resultado*.json
 credentials.json
 token.json
 client_secret*.json
+
+# banco de dados (docs/decisoes/D09-banco-postgresql.md): dumps e backups guardam dados reais
+*.dump
+*.backup
+*.sql.gz
+dumps/
