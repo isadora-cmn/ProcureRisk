@@ -303,3 +303,50 @@ Estas regras estão no próprio esquema (tipos, `CHECK`, `UNIQUE` e chaves estra
 | **Coletar de novo não duplica** | `UNIQUE` em `precos_publicos.chave_origem`, `emails_propostas.codigo` e `requisicoes.codigo` |
 | **Apagar uma requisição não deixa sobras** | Requisitos, propostas, conferências, evidências e premissas são apagados junto (`ON DELETE CASCADE`). A decisão de compra fica e só perde a ligação (`ON DELETE SET NULL`) |
 | **Dado público é referência, nunca regra** (D08) | Os dados do robô ficam em tabelas separadas e nenhuma regra do ranking lê delas |
+
+## 6. Robô de coleta
+
+O **robô de coleta** é o programa que alimenta as tabelas de referência. Ele busca dados públicos reais em duas APIs do governo e da comunidade, junta os e-mails de propostas que o projeto já usa e grava tudo no banco, depois de tirar os dados pessoais. Ele só roda quando alguém dá o comando e pode rodar de novo sem duplicar nada.
+
+```mermaid
+flowchart TD
+    inicio(["python -m cotacao.coleta"]) --> confere{"Banco em dia<br/>com as migrações?"}
+    confere -->|não| para["Para e pede:<br/>python -m cotacao.banco migrar"]
+    confere -->|sim| busca["Busca na fonte<br/>com pausa de 1 s entre chamadas"]
+    busca --> filtra["Filtra: descarta preço zerado<br/>ou de outro código"]
+    filtra --> privacidade["Tira dados pessoais:<br/>CPF, nome de pessoa física,<br/>sócios, telefones, e-mail pessoal"]
+    privacidade --> grava["Grava com link da fonte e data<br/>sem duplicar"]
+    grava --> mostra(["Mostra quantos leu<br/>e quantos são novos"])
+```
+
+| Comando | O que faz | Grava em |
+|---|---|---|
+| `precos 464619 255181` | Busca os preços pagos por órgãos públicos para cada CATMAT (até 3 páginas de 100 registros por código) | `precos_publicos` |
+| `fornecedores` | Consulta na BrasilAPI os CNPJs que apareceram nos preços e ainda não estão no banco (até 50 por vez) | `fornecedores` |
+| `fornecedores --atualizar` | Consulta de novo os fornecedores já cadastrados | `fornecedores` |
+| `emails` | Carrega as requisições e os e-mails de propostas da pasta `exemplos/`, com o texto dos anexos | `requisicoes`, `requisitos`, `emails_propostas` |
+| `resumo` | Mostra quantos preços há por CATMAT e a mediana | só lê |
+
+Como o robô se comporta:
+
+- **Respeita as fontes:** espera 1 segundo entre as chamadas, para não sobrecarregar as APIs públicas.
+- **Não duplica:** registro que já está no banco é ignorado, e fornecedor que já existe é atualizado.
+- **Não apaga nada:** se uma fonte estiver fora do ar, ele avisa e segue para o próximo código.
+- **Não roda com o banco desatualizado:** se faltar alguma migração, ele para e diz o que fazer.
+
+Mais detalhes, os itens que valem a pena coletar e outras consultas estão em [Robô de coleta de dados públicos reais](../coleta-dados-publicos.md).
+
+## 7. Origem dos dados
+
+Todo dado que vem de fora guarda **de onde veio** e **quando chegou**. Assim, qualquer número pode ser conferido na fonte. No mercado, isso se chama **linhagem de dados** (*data lineage*).
+
+| Tabela | De onde veio | Quando |
+|---|---|---|
+| `precos_publicos` | `fonte_url`: a consulta exata no Compras.gov.br. `chave_origem`: identifica o registro na fonte | `coletado_em` |
+| `fornecedores` | `fonte_url`: o endereço da BrasilAPI para aquele CNPJ | `consultado_em` |
+| `emails_propostas` | `arquivo_origem`: o arquivo do repositório. Nos públicos, também `fonte` e `fonte_url`: onde o órgão publicou | `carregado_em` |
+| `evidencias` | `trecho`, `inicio` e `fim`: o pedaço literal do e-mail. `origem`: lido pelo extrator ou digitado | junto com a proposta |
+| `premissas_risco` | `fonte` e `natureza` (hipótese ou histórico) | `informada_em` |
+| `migracoes_aplicadas` | `arquivo`: o arquivo da migração | `aplicada_em` |
+
+Exemplo: para saber de onde saiu um preço público, basta consultar `fonte_url` e `coletado_em` daquela linha ([seção 13](#13-consultas-de-exemplo)).
