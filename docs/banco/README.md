@@ -420,3 +420,75 @@ python -m pytest tests/test_banco.py tests/test_coleta.py tests/test_coleta_emai
 ```
 
 Sem `DATABASE_URL_TESTE`, os testes que precisam do banco são pulados e o resto continua passando.
+
+## 12. Como montar o banco do zero
+
+1. Instale o **PostgreSQL** (o instalador já traz o pgAdmin).
+2. No pgAdmin, crie o usuário `procurerisk` em **Login/Group Roles**, com **Can login** marcado e **Superuser** desmarcado.
+3. Crie os bancos `procurerisk` e `procurerisk_teste`, com dono `procurerisk`.
+4. Instale o acesso ao banco: `pip install -e ".[banco]"`.
+5. Copie `.env.example` para `.env` e preencha as linhas `DATABASE_URL` e `DATABASE_URL_TESTE` com a sua senha.
+6. Crie as tabelas e confira:
+   ```bash
+   python -m cotacao.banco migrar
+   python -m cotacao.banco status
+   ```
+7. Rode o robô de coleta:
+   ```bash
+   python -m cotacao.coleta precos 464619 255181
+   python -m cotacao.coleta fornecedores
+   python -m cotacao.coleta emails
+   python -m cotacao.coleta resumo
+   ```
+8. Rode os testes ([seção 11](#11-qualidade-e-testes)).
+
+## 13. Consultas de exemplo
+
+Para rodar no **Query Tool** do pgAdmin. Mais consultas em [Robô de coleta](../coleta-dados-publicos.md#consultas-úteis-query-tool-do-pgadmin).
+
+Quantas linhas o robô já gravou:
+
+```sql
+SELECT 'precos_publicos' AS tabela, count(*) FROM precos_publicos
+UNION ALL SELECT 'fornecedores', count(*) FROM fornecedores
+UNION ALL SELECT 'emails_propostas', count(*) FROM emails_propostas
+UNION ALL SELECT 'requisicoes', count(*) FROM requisicoes;
+```
+
+De onde veio cada preço de um item (origem dos dados):
+
+```sql
+SELECT preco_unitario, orgao, uf, data_resultado, fonte_url, coletado_em
+FROM precos_publicos
+WHERE catmat = '464619'
+ORDER BY data_resultado DESC;
+```
+
+Mediana pública exata por requisição, sem `float`:
+
+```sql
+SELECT r.codigo, r.item, r.natureza, count(p.id) AS amostra,
+       (percentile_disc(0.5) WITHIN GROUP (ORDER BY p.preco_unitario)
+      + percentile_disc(0.5) WITHIN GROUP (ORDER BY p.preco_unitario DESC)) / 2 AS mediana_publica
+FROM requisicoes r
+JOIN precos_publicos p ON p.catmat = r.catmat
+GROUP BY r.codigo, r.item, r.natureza;
+```
+
+Fornecedores que venderam ao governo, mas não estão ativos na Receita (sinal de alerta):
+
+```sql
+SELECT f.razao_social, f.situacao, f.data_situacao, count(*) AS vendas
+FROM precos_publicos p
+JOIN fornecedores f ON f.cnpj = p.fornecedor_cnpj
+WHERE f.situacao <> 'ATIVA'
+GROUP BY f.razao_social, f.situacao, f.data_situacao;
+```
+
+Só requisições reais, sem os exemplos:
+
+```sql
+SELECT codigo, item, quantidade, prazo_maximo_dias
+FROM requisicoes
+WHERE natureza = 'real';
+```
