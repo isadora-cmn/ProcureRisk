@@ -169,7 +169,7 @@
     controls[1].onclick = find('#tree').onclick = ()=>scale(1);
     controls[2].onclick = ()=>scale(zoom+.2);
     controls[3].onclick = simulate;
-    controls[4].onclick = ()=>document.fullscreenElement?document.exitFullscreen():nx.requestFullscreen?.();
+    controls[4].onclick = H.telaCheia;
     find('#summary').onclick = summary;
     draw();
     /* #/nexus/ANALISE/PROPOSTA: a Cota mandou abrir o documento desta proposta. */

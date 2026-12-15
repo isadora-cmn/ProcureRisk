@@ -788,15 +788,17 @@
     }
 
     h += '<section class="panel"><h2>Outras fontes públicas para pesquisa de preços</h2><div class="grid-2" style="margin-top:14px">' +
-      fonteLink('https://paineldeprecos.planejamento.gov.br/', 'Painel de Preços', 'Preços praticados nas compras do governo federal.') +
-      fonteLink('https://pncp.gov.br/app/editais', 'PNCP — Portal Nacional de Contratações Públicas', 'Editais, atas e contratos de todos os entes públicos.') +
+      /* O antigo Painel de Preços (paineldeprecos.planejamento.gov.br) foi substituído e hoje bloqueia o acesso. */
+      fonteLink('https://www.gov.br/compras/pt-br/sistemas/conheca-o-compras/pesquisa-de-precos', 'Pesquisa de Preços — Compras.gov.br', 'Ferramenta oficial que substituiu o Painel de Preços.') +
+      fonteLink('https://catalogo.compras.gov.br/cnbs-web/busca', 'Catálogo de materiais (CATMAT)', 'Encontre o código do item para pesquisar o preço aqui.') +
+      fonteLink('https://pncp.gov.br/app/atas?' + (c && c.dados && c.dados.descricao ? 'q=' + encodeURIComponent(c.dados.descricao.split(/[,;]/)[0].slice(0, 60)) + '&' : '') + 'pagina=1', 'PNCP — Atas de registro de preço', c && c.dados && c.dados.descricao ? 'Atas com “' + c.dados.descricao.split(/[,;]/)[0].slice(0, 40) + '” em todos os entes públicos.' : 'Atas, editais e contratos de todos os entes públicos.') +
       fonteLink('https://dadosabertos.compras.gov.br/swagger-ui/index.html', 'Compras.gov.br — Dados Abertos', 'API usada nesta tela (catálogo e pesquisa de preço).') +
       fonteLink('https://portaldatransparencia.gov.br/', 'Portal da Transparência', 'Despesas, contratos e fornecedores do governo federal.') +
       '</div></section>';
     view.innerHTML = h;
   }
   function fonteLink(url, nome, desc) {
-    return '<a class="quick" href="' + url + '" target="_blank" rel="noopener"><div><h3>' + esc(nome) + ' ↗</h3><p>' + esc(desc) + '</p></div></a>';
+    return '<a class="quick" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"><div><h3>' + esc(nome) + ' ↗</h3><p>' + esc(desc) + '</p></div></a>';
   }
   function consultarPrecos(codigo) {
     estado.precoConsulta = { codigo: codigo, carregando: true };

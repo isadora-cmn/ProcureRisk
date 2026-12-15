@@ -90,9 +90,26 @@
     const abas = [['req', 'Árvore da requisição', '#/nexus'], ['tema', 'Árvore por tema', '#/nexus/tema'], ['forn', 'Galeria de fornecedores', '#/nexus/fornecedores']];
     return `<div class="nx-barra"><nav class="nx-abas" aria-label="Visões da Nexus">${abas.map(([k, t, h]) => `<a href="${h}"${k === ativo ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
       <div class="nx-periodo"><label for="nx-per">Comparar</label><select class="select" id="nx-per">${PERIODOS.map(([k, t]) => `<option value="${k}"${k === p.tipo ? ' selected' : ''}>${t}</option>`).join('')}</select>
-      <span class="nx-custom"${p.tipo === 'custom' ? '' : ' hidden'}><input class="input" type="date" id="nx-de" value="${e(p.de || '')}" aria-label="De"><span>até</span><input class="input" type="date" id="nx-ate" value="${e(p.ate || '')}" aria-label="Até"></span>${extra || ''}</div></div>`;
+      <span class="nx-custom"${p.tipo === 'custom' ? '' : ' hidden'}><input class="input" type="date" id="nx-de" value="${e(p.de || '')}" aria-label="De"><span>até</span><input class="input" type="date" id="nx-ate" value="${e(p.ate || '')}" aria-label="Até"></span>${extra || ''}<button class="btn btn-line btn-sm nx-cheia-btn" type="button">Tela cheia</button></div></div>`;
   }
+  /* Tela cheia na página toda (não no quadro): trocar de requisição, fornecedor ou período não tira dela.
+     Sai com Esc ou ao deixar a Nexus. */
+  function telaCheia() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  }
+  const naNexus = () => location.hash.indexOf('#/nexus') === 0;
+  function marcarCheia() {
+    const cheia = !!document.fullscreenElement && naNexus();
+    document.body.classList.toggle('nx-cheia', cheia);
+    document.querySelectorAll('.nx-cheia-btn').forEach(b => { b.textContent = cheia ? 'Sair da tela cheia' : 'Tela cheia'; b.title = cheia ? 'Ou aperte Esc' : ''; });
+  }
+  document.addEventListener('fullscreenchange', marcarCheia);
+  window.addEventListener('hashchange', () => { if (!naNexus() && document.fullscreenElement && document.body.classList.contains('nx-cheia')) document.exitFullscreen(); });
+
   function ligarBarra(root) {
+    root.querySelectorAll('.nx-cheia-btn').forEach(b => b.onclick = telaCheia);
+    marcarCheia();
     const sel = root.querySelector('#nx-per'); if (!sel) return;
     sel.onchange = () => {
       const p = periodo(); p.tipo = sel.value;
@@ -309,7 +326,8 @@
     h += `<div class="nx-resumo-tema"><div><strong>${vis.length}</strong><span>${vis.length === 1 ? 'proposta' : 'propostas'}</span></div><div><strong>${new Set(vis.map(c => c.a.id)).size}</strong><span>orçamentos</span></div><div><strong>${venceu}</strong><span>${venceu === 1 ? 'vitória' : 'vitórias'}</span></div><div><strong>${new Set(vis.map(c => c.ik)).size}</strong><span>itens</span></div>` +
       `<p>Primeira cotação em ${diaBR(vis[0].data)}, última em ${diaBR(vis[vis.length - 1].data)}.${venceu ? ` Foi a recomendada em ${venceu} de ${vis.length} (${Math.round(venceu / vis.length * 100)}%).` : ''}</p></div>`;
     const porItem = [...agrupar(vis, c => c.ik).values()].sort((x, y) => (temaTermos ? temaCombina(temaTermos, y[0].item) - temaCombina(temaTermos, x[0].item) : 0) || y.length - x.length);
-    porItem.forEach(g => {
+    const secoes = [], cartoes = [];
+    porItem.forEach((g, gi) => {
       const s = resumo(g), item = g[0].item;
       /* Menor oferta de cada orçamento em que ele participou (dos outros fornecedores), para comparar. */
       const menorOutros = [...new Set(g.map(c => c.a.id))].map(id => {
@@ -323,14 +341,28 @@
         ? `Foi de <b>${e(brl(s.primeira.preco))}</b> (${mesAno(s.primeira.data)}) para <b>${e(brl(s.ultima.preco))}</b> (${mesAno(s.ultima.data)}): <b class="${s.ultima.preco > s.primeira.preco ? 'sobe' : 'cai'}">${pct(s.primeira.preco, s.ultima.preco)}</b>. Menor: ${e(brl(s.min.preco))} em ${mesAno(s.min.data)} · maior: ${e(brl(s.max.preco))} em ${mesAno(s.max.data)}.`
         : `Uma cotação: <b>${e(brl(s.ultima.preco))}</b> em ${diaBR(s.ultima.data)}.`;
       const ult = s.ultima, comp = ult.pos ? ` Na última cotação ficou em <b>${ult.pos}º de ${ult.total}</b> pelo custo direto.` : '';
-      h += `<section class="nx-hist"><div class="nx-hist-cab"><div><p class="eyebrow">Item</p><h3>${e(item)}</h3></div><a class="btn btn-line btn-sm" href="#/nexus/tema/${encodeURIComponent(item)}">Ver árvore do item</a></div>` +
+      const pts = s.ord.map(c => c.preco), mn = Math.min(...pts), mx = Math.max(...pts);
+      cartoes.push(`<button class="nx-item-card" type="button" data-item="${gi}"><span class="nome">${e(item)}</span>` +
+        `<span class="preco"><b>${e(brl(s.ultima.preco))}</b> <small>em ${mesAno(s.ultima.data)}</small></span>` +
+        (pts.length > 1 ? `<svg class="spark" viewBox="0 0 160 40" aria-hidden="true"><polyline fill="none" stroke="${CORES[0]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((v, i) => (4 + i / (pts.length - 1) * 152).toFixed(1) + ',' + (mx === mn ? 20 : 36 - (v - mn) / (mx - mn) * 32).toFixed(1)).join(' ')}"/></svg>` : '<span class="spark vazio">1 cotação</span>') +
+        `<span class="rodape">${s.n > 1 ? `<b class="${s.ultima.preco > s.primeira.preco ? 'sobe' : 'cai'}">${seta(s.primeira.preco, s.ultima.preco)} ${pct(s.primeira.preco, s.ultima.preco)}</b> desde ${mesAno(s.primeira.data)}` : diaBR(s.ultima.data)}${ult.pos ? ` · ${ult.pos}º de ${ult.total}` : ''}</span><span class="n">${plural(s.n, 'cotação', 'cotações')}</span></button>`);
+      secoes.push(`<section class="nx-hist"><div class="nx-hist-cab"><div><p class="eyebrow">Item</p><h3>${e(item)}</h3></div><a class="btn btn-line btn-sm" href="#/nexus/tema/${encodeURIComponent(item)}">Ver árvore do item</a></div>` +
         `<p class="nx-veredito">${frase}${comp}</p>` +
         (anosItem.length > 1 ? `<ul class="nx-anos">${anosItem.map((y, i) => `<li><b>${y.ano}</b> média ${e(brl(y.media))} <small>(${plural(y.n, 'cotação', 'cotações')})</small>${i ? ` <span class="${y.media > anosItem[i - 1].media ? 'sobe' : 'cai'}">${pct(anosItem[i - 1].media, y.media)}</span>` : ''}</li>`).join('')}</ul>` : '') +
         grafico([{ nome: nome, cor: CORES[0], pontos: s.ord.map(c => ({ data: c.data, valor: c.preco, rotulo: c.a.requisicao.codigo || '' })) }, { nome: 'Menor oferta dos outros no mesmo orçamento', cor: CORES[1], tracejado: true, pontos: menorOutros }], 'Preço de ' + nome + ' em ' + item) +
-        `<details class="nx-detalhe"><summary>Ver ${g.length === 1 ? 'a cotação' : 'as ' + g.length + ' cotações'}</summary>${tabela(g, false)}</details></section>`;
+        `<details class="nx-detalhe"><summary>Ver ${g.length === 1 ? 'a cotação' : 'as ' + g.length + ' cotações'}</summary>${tabela(g, false)}</details></section>`);
     });
+    h += `<h3 class="nx-sub">Itens cotados <small>clique em um item para ver grande</small></h3><div class="nx-itens-grid">${cartoes.join('')}</div>` +
+      `<div class="nx-so-impressao">${secoes.join('')}</div><dialog class="nx-dlg-item" aria-label="Item"></dialog>`;
     A.view.innerHTML = h + '</section>';
     ligarRelatorio(fk, temaVolta);
+    const dlg = A.view.querySelector('.nx-dlg-item');
+    A.view.querySelectorAll('[data-item]').forEach(b => b.onclick = () => {
+      dlg.innerHTML = '<button class="btn btn-line btn-sm fechar" type="button">Fechar</button>' + secoes[+b.dataset.item];
+      dlg.querySelector('.fechar').onclick = () => dlg.close();
+      dlg.showModal(); dlg.scrollTop = 0; ligarGraficos(dlg);
+    });
+    dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });
   }
   function ligarRelatorio(fk, temaVolta) {
     ligar(A.view);
@@ -345,5 +377,5 @@
     if (f) f.onsubmit = ev => { ev.preventDefault(); const q = f.querySelector('input').value.trim(); if (q) A.ir('#/nexus/tema/' + encodeURIComponent(q)); };
   }
 
-  window.PRNexusHist = { barra, ligar, limites, noPeriodo, rotuloPeriodo, blocoRequisicao, tema, fornecedores };
+  window.PRNexusHist = { barra, ligar, telaCheia, limites, noPeriodo, rotuloPeriodo, blocoRequisicao, tema, fornecedores };
 })();
