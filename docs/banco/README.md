@@ -265,3 +265,21 @@ erDiagram
 ```
 
 <sub>Nesta parte, `requisicoes` mostra só as colunas usadas nas ligações. A tabela completa está no núcleo da cotação.</sub>
+
+## 4. Tabelas
+
+| Tabela | O que guarda | Quem preenche hoje |
+|---|---|---|
+| `requisicoes` | Pedido interno de compra: item, quantidade, prazo máximo e CATMAT | Robô de coleta (9 exemplos, marcados como fictícios) |
+| `requisitos` | Requisitos técnicos de cada requisição | Robô de coleta (exemplos) |
+| `propostas` | Proposta de cada fornecedor, com os valores confirmados | Ainda vazia: a plataforma vai preencher |
+| `proposta_requisitos` | Se cada proposta atende cada requisito | Ainda vazia |
+| `evidencias` | De onde saiu cada valor da proposta | Ainda vazia |
+| `premissas_risco` | p e L do risco de atraso, com fonte | Ainda vazia |
+| `decisoes` | Decisões do projeto e decisões de compra | Ainda vazia |
+| `fornecedores` | Dados públicos do CNPJ na Receita Federal | Robô de coleta (BrasilAPI) |
+| `precos_publicos` | Preços pagos por órgãos públicos, por código CATMAT | Robô de coleta (Compras.gov.br) |
+| `emails_propostas` | E-mails de propostas do projeto, fictícios e públicos | Robô de coleta (pasta `exemplos/`) |
+| `migracoes_aplicadas` | Quais migrações já rodaram | `python -m cotacao.banco migrar` |
+
+Cada coluna, com tipo, se é obrigatória, descrição e exemplo, está no **[Dicionário de dados](dicionario-de-dados.md)**.
