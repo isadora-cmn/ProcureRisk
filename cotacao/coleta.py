@@ -18,7 +18,7 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
-from .fontes import COMPRAS, ErroFonte, Http, obter_json, so_digitos
+from .fontes import BRASILAPI, COMPRAS, ErroFonte, Http, obter_json, so_digitos
 
 PAUSA_S = 1.0           # entre chamadas, para não sobrecarregar as APIs do governo
 TAMANHO_PAGINA = 100
@@ -158,3 +158,49 @@ def coletar_precos(catmat: str, http: Http = obter_json, paginas: int = 3, pausa
         if dados.get("paginasRestantes") == 0 or len(itens) < TAMANHO_PAGINA:
             break
     return precos
+
+
+# ---------- BrasilAPI: dados cadastrais do CNPJ ----------
+
+@dataclass
+class Fornecedor:
+    cnpj: str
+    razao_social: str | None
+    nome_fantasia: str | None
+    situacao: str | None
+    data_situacao: date | None
+    data_abertura: date | None
+    porte: str | None
+    cnae_codigo: str | None
+    cnae_descricao: str | None
+    municipio: str | None
+    uf: str | None
+    fonte_url: str
+
+
+def ler_fornecedor(dados: dict, cnpj: str) -> Fornecedor:
+    """Só os campos da empresa. Sócios (qsa), e-mail e telefones são ignorados de propósito."""
+    return Fornecedor(
+        cnpj=cnpj,
+        razao_social=nome_empresa(dados.get("razao_social")),
+        nome_fantasia=nome_empresa(dados.get("nome_fantasia")),
+        situacao=_texto(dados.get("descricao_situacao_cadastral")),
+        data_situacao=_data(dados.get("data_situacao_cadastral")),
+        data_abertura=_data(dados.get("data_inicio_atividade")),
+        porte=_texto(dados.get("porte") or dados.get("descricao_porte")),
+        cnae_codigo=_texto(dados.get("cnae_fiscal")),
+        cnae_descricao=_texto(dados.get("cnae_fiscal_descricao")),
+        municipio=_texto(dados.get("municipio")),
+        uf=_uf(dados.get("uf")),
+        fonte_url=BRASILAPI + cnpj,
+    )
+
+
+def consultar_fornecedor(cnpj: str, http: Http = obter_json) -> Fornecedor:
+    doc = documento(cnpj)
+    if not eh_cnpj(doc):
+        raise ErroFonte(f"CNPJ inválido: {cnpj!r}")
+    dados = http(BRASILAPI + doc, {})
+    if not isinstance(dados, dict):
+        raise ErroFonte("a BrasilAPI não devolveu os dados do CNPJ")
+    return ler_fornecedor(dados, doc)
