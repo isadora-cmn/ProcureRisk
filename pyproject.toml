@@ -11,6 +11,7 @@ pdf = ["pypdf>=5"]         # propostas em PDF com texto
 gmail = ["google-api-python-client>=2", "google-auth-oauthlib>=1", "pypdf>=5"]  # docs/gmail.md
 ia = ["anthropic>=2.20"]   # P2, P3, P5, P6 com --ia (extração e textos auditados)
 mcp = ["mcp>=2"]           # P4: python -m cotacao.mcp_server
+banco = ["psycopg[binary]>=3.2"]  # PostgreSQL: docs/decisoes/D09-banco-postgresql.md
 
 [project.scripts]
 cotacao = "cotacao.cli:main"
