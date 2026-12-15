@@ -144,3 +144,102 @@ Decisões do projeto (D01, D02...) e decisões de compra registradas na platafor
 | `origem` | `text` | não | Onde a decisão foi tomada ou registrada | |
 | `requisicao_id` | `bigint` | não | Preenchido nas decisões de compra. `NULL` nas decisões do projeto | |
 | `criada_em` | `timestamptz` | sim | Quando foi registrada (padrão: agora) | `2026-12-15 16:20:00-03` |
+
+## Dados do robô de coleta
+
+**Tabelas:** [fornecedores](#fornecedores) · [precos_publicos](#precos_publicos) · [emails_propostas](#emails_propostas) · [migracoes_aplicadas](#migracoes_aplicadas)
+
+Estas tabelas guardam dados de **referência**, nunca de regra (D08): elas não mudam o ranking das propostas. Como funciona o robô que as preenche: [Robô de coleta](../coleta-dados-publicos.md).
+
+### fornecedores
+
+Dados cadastrais públicos de cada CNPJ que apareceu nos preços, vindos da BrasilAPI (base da Receita Federal). Sem sócios nem telefone. Do e-mail, só o comercial genérico.
+
+- **Quem preenche:** o robô de coleta (`python -m cotacao.coleta fornecedores`).
+- **Chave primária:** `cnpj`.
+- **Migrações:** 005 e 006.
+
+| Coluna | Tipo | Obrigatória | Descrição | Exemplo |
+|---|---|:---:|---|---|
+| `cnpj` | `text` | sim | 14 caracteres sem pontuação, aceita o alfanumérico | `11222333000181` |
+| `razao_social` | `text` | não | Nome da empresa. Os dígitos de CPF no fim do nome de um MEI são removidos na coleta | `EMPRESA EXEMPLO LTDA` |
+| `nome_fantasia` | `text` | não | Nome comercial | `Exemplo Instrumentos` |
+| `situacao` | `text` | não | Situação cadastral na Receita | `ATIVA` |
+| `data_situacao` | `date` | não | Desde quando está nessa situação | `2005-11-03` |
+| `data_abertura` | `date` | não | Data de abertura da empresa | `2005-11-03` |
+| `porte` | `text` | não | Porte declarado na Receita | `MICRO EMPRESA` |
+| `cnae_codigo` | `text` | não | Código da atividade principal (CNAE) | `4669999` |
+| `cnae_descricao` | `text` | não | Descrição da atividade principal | `Comércio atacadista de outras máquinas e equipamentos` |
+| `municipio` | `text` | não | Município da sede | `SAO PAULO` |
+| `uf` | `text` | não | Estado, duas letras maiúsculas | `SP` |
+| `fonte_url` | `text` | sim | Endereço exato da consulta na BrasilAPI | `https://brasilapi.com.br/api/cnpj/v1/11222333000181` |
+| `consultado_em` | `timestamptz` | sim | Última consulta na BrasilAPI (padrão: agora) | `2026-12-15 17:10:00-03` |
+| `email_comercial` | `text` | não | Só caixa de setor (`vendas@`, `contato@`, `comercial@`...) em domínio da própria empresa. Pode ser do escritório de contabilidade que registrou o CNPJ | `vendas@exemplo.com.br` |
+
+### precos_publicos
+
+Preço unitário que um órgão público pagou por um item, pelo código CATMAT (Compras.gov.br, módulo Pesquisa de Preço). É uma referência do que o governo pagou, não o "preço justo".
+
+- **Quem preenche:** o robô de coleta (`python -m cotacao.coleta precos <catmat>`).
+- **Chave primária:** `id`. **Valor único:** `chave_origem` (coletar de novo não duplica). **Índices:** `catmat` e `fornecedor_cnpj`, para as consultas por item e por fornecedor.
+- **Sem chave estrangeira de propósito:** o preço é gravado antes de o CNPJ ser consultado na BrasilAPI.
+- **Migração:** 005.
+
+| Coluna | Tipo | Obrigatória | Descrição | Exemplo |
+|---|---|:---:|---|---|
+| `id` | `bigint` | sim | Número gerado pelo banco | `1` |
+| `catmat` | `text` | sim | Código do Catálogo de Materiais, só dígitos (até 9). Liga com `requisicoes.catmat` | `464619` |
+| `descricao_item` | `text` | não | Descrição do item na compra | `TERMO-HIGRÔMETRO DIGITAL` |
+| `preco_unitario` | `numeric` | sim | Em reais, exatamente como a fonte publicou (sem limite de casas, nunca `float`). Maior que 0 | `406.62` |
+| `quantidade` | `numeric` | não | Quantidade comprada. Maior que 0 | `10` |
+| `unidade` | `text` | não | Unidade de fornecimento | `UN` |
+| `fornecedor_cnpj` | `text` | não | CNPJ de quem vendeu. `NULL` quando é pessoa física ou estrangeiro | `11222333000181` |
+| `fornecedor_nome` | `text` | não | Nome de quem vendeu. Para pessoa física fica `Pessoa física (dado pessoal omitido)` | `EMPRESA EXEMPLO LTDA` |
+| `marca` | `text` | não | Marca do produto | `Marca Exemplo` |
+| `orgao` | `text` | não | Órgão público que comprou | `Universidade Federal Exemplo` |
+| `uasg` | `text` | não | Código da unidade de compra (UASG) | `150000` |
+| `municipio` | `text` | não | Município do órgão | `BRASILIA` |
+| `uf` | `text` | não | Estado do órgão, duas letras | `DF` |
+| `data_compra` | `date` | não | Data da compra | `2025-06-10` |
+| `data_resultado` | `date` | não | Data do resultado da compra | `2025-06-20` |
+| `id_compra` | `text` | não | Identificador da compra na fonte | |
+| `chave_origem` | `text` | sim | Identifica o registro na fonte: CATMAT, compra, item, UASG, data, CNPJ (ou `PF`) e preço. O CPF nunca entra na chave | |
+| `fonte_url` | `text` | sim | Consulta exata que trouxe o registro, para conferência | `https://dadosabertos.compras.gov.br/modulo-pesquisa-preco/1_consultarMaterial?...` |
+| `coletado_em` | `timestamptz` | sim | Quando o robô gravou (padrão: agora) | `2026-12-15 16:30:00-03` |
+
+### emails_propostas
+
+E-mails de propostas que o projeto usa nos testes e nas demonstrações: fictícios (criados para teste) ou públicos reais (publicados por órgãos públicos, com os dados pessoais já mascarados). **E-mails reais do Gmail nunca entram aqui.**
+
+- **Quem preenche:** o robô de coleta (`python -m cotacao.coleta emails`), a partir da pasta `exemplos/`.
+- **Chave primária:** `id`. **Valor único:** `codigo`. **Índice:** `requisicao_codigo`.
+- **Regra:** e-mail `publico` precisa ter `fonte_url`.
+- **Migração:** 006.
+
+| Coluna | Tipo | Obrigatória | Descrição | Exemplo |
+|---|---|:---:|---|---|
+| `id` | `bigint` | sim | Número gerado pelo banco | `1` |
+| `codigo` | `text` | sim | Identificador do e-mail no projeto | `201-01-alfa` |
+| `requisicao_codigo` | `text` | não | Código da requisição. Liga com `requisicoes.codigo`. O corpus e as propostas públicas não têm requisição | `REQ-201` |
+| `fornecedor` | `text` | sim | Nome do fornecedor. Não pode ser vazio | `Fornecedor Alfa` |
+| `remetente` | `text` | não | Endereço de resposta informado no exemplo, quando há | |
+| `assunto` | `text` | não | Assunto do e-mail | `Cotação REQ-201` |
+| `corpo` | `text` | sim | Texto do e-mail (padrão: vazio) | |
+| `anexo` | `text` | não | Nome do anexo | `201-02-beta.pdf` |
+| `texto_anexo` | `text` | não | Texto lido do anexo (PDF, CSV ou TXT). `NULL` quando não há anexo ou o PDF é só imagem | |
+| `natureza` | `text` | sim | `ficticio` (criado para teste) ou `publico` (publicado por órgão público) | `ficticio` |
+| `fonte` | `text` | não | Nome do documento de origem, nos públicos | |
+| `fonte_url` | `text` | não | Onde o órgão publicou. Obrigatória quando `natureza = 'publico'` | |
+| `tema` | `text` | não | Assunto ou dificuldade que o e-mail testa | |
+| `arquivo_origem` | `text` | sim | Arquivo do repositório de onde o e-mail foi carregado | `exemplos/estudo-de-caso/REQ-201/emails/201-01-alfa.txt` |
+| `carregado_em` | `timestamptz` | sim | Quando o robô gravou (padrão: agora) | `2026-12-15 17:20:00-03` |
+
+### migracoes_aplicadas
+
+Tabela de controle: registra quais migrações já rodaram, para que nenhuma rode duas vezes. É criada pelo `cotacao/banco.py`, não por uma migração.
+
+| Coluna | Tipo | Obrigatória | Descrição | Exemplo |
+|---|---|:---:|---|---|
+| `versao` | `text` | sim | Número da migração (chave primária) | `007` |
+| `arquivo` | `text` | sim | Nome do arquivo | `007_natureza_requisicoes.sql` |
+| `aplicada_em` | `timestamptz` | sim | Quando foi aplicada (padrão: agora) | `2026-12-15 17:50:00-03` |
