@@ -4,7 +4,7 @@
 |---|---|
 | Responsável | Isadora ([@isadora-cmn](https://github.com/isadora-cmn)) |
 | Banco | PostgreSQL, administrado pelo pgAdmin |
-| Situação | Esquema pronto (7 migrações) e robô de coleta funcionando. A ligação com a plataforma é o próximo passo |
+| Situação | Esquema pronto (8 migrações), robô de coleta funcionando e registro de eventos do Chronos já gravado pela plataforma. Ligar propostas e preços à plataforma é o próximo passo |
 | Decisão | [D09: Banco de dados PostgreSQL local](../decisoes/D09-banco-postgresql.md) |
 
 Este documento explica o banco de dados do ProcureRisk: o que ele guarda, como as tabelas se ligam, de onde vem cada dado, como funciona o **robô de coleta** e quais cuidados de privacidade e segurança o projeto segue.
@@ -17,6 +17,7 @@ O ProcureRisk compara propostas de fornecedores e recomenda a compra de menor cu
 
 - **O núcleo da cotação:** requisições de compra, requisitos técnicos, propostas, a evidência de cada valor, premissas de risco e decisões.
 - **Os dados de referência trazidos pelo robô de coleta:** preços que órgãos públicos pagaram pelo mesmo item, dados cadastrais dos fornecedores na Receita Federal e os e-mails de propostas que o projeto usa.
+- **O registro de eventos do Chronos:** cópia, só de acréscimo, de cada mudança registrada numa análise da plataforma ([SPEC-004](../../specs/004-chronos-melhorias/spec.md)).
 
 ### Por que PostgreSQL
 
@@ -30,13 +31,13 @@ A plataforma continua funcionando sem banco. A demo online não tem servidor e s
 
 | | |
 |---|---|
-| Tabelas | 11 (10 de dados e 1 de controle das migrações) |
-| Migrações | 7 |
+| Tabelas | 12 (11 de dados e 1 de controle das migrações) |
+| Migrações | 8 |
 | Preços públicos reais coletados | 48 (30 do termo-higrômetro e 18 do pirômetro) |
 | Fornecedores consultados na Receita | 34 |
 | E-mails de propostas | 164 (15 públicos reais e 149 fictícios) |
 | Requisições de exemplo | 9, marcadas como fictícias |
-| Testes automáticos do banco e do robô | 62 |
+| Testes automáticos do banco, do robô e do registro de eventos | 68 |
 
 <sub>Coleta feita em 15/12/2026. O banco não vai para o Git: quem rodar o robô monta o seu, com os dados do dia.</sub>
 
@@ -52,7 +53,7 @@ flowchart LR
 
     robo{{"Robô de coleta<br/>cotacao/coleta.py"}}
     filtro["Filtro de privacidade<br/>tira CPF, nomes de pessoas,<br/>sócios e telefones"]
-    banco[("PostgreSQL<br/>11 tabelas")]
+    banco[("PostgreSQL<br/>12 tabelas")]
     migracoes["Migrações SQL<br/>banco/migracoes/"]
     pgadmin["pgAdmin<br/>consultas e DER"]
     plataforma["Plataforma e API<br/>site/servidor.py"]
@@ -63,7 +64,8 @@ flowchart LR
     robo --> filtro --> banco
     migracoes -->|criam e atualizam as tabelas| banco
     pgadmin --- banco
-    banco -.->|próximo passo| plataforma
+    plataforma -->|eventos do Chronos<br/>só acréscimo| banco
+    banco -.->|próximo passo:<br/>propostas e preços| plataforma
 ```
 
 Como os dados chegam ao banco:
@@ -71,15 +73,16 @@ Como os dados chegam ao banco:
 1. As **migrações** criam e atualizam as tabelas. Cada uma roda uma única vez e fica registrada.
 2. O **robô de coleta** busca os dados nas fontes, passa tudo pelo filtro de privacidade e grava no banco.
 3. O **pgAdmin** serve para consultar os dados e gerar o DER.
-4. A **plataforma** ainda busca os preços direto nas APIs e guarda as análises no navegador. Ligar a plataforma ao banco é o próximo passo ([seção 14](#14-limitações-e-próximos-passos)).
+4. A **plataforma** grava no banco uma cópia dos eventos do Chronos (`POST /api/eventos`, com login), sem nunca alterar ou apagar o que já está lá. Ela ainda busca os preços direto nas APIs e guarda as análises no navegador: ligar essa parte é o próximo passo ([seção 14](#14-limitações-e-próximos-passos)).
 
 | Arquivo | Papel |
 |---|---|
 | `cotacao/banco.py` | Conexão, migrações e o comando `python -m cotacao.banco` |
 | `cotacao/coleta.py` | Robô de coleta: preços, fornecedores e o comando `python -m cotacao.coleta` |
 | `cotacao/coleta_emails.py` | Parte do robô que carrega as requisições e os e-mails do projeto |
+| `cotacao/eventos.py` | Grava e lista o registro de eventos do Chronos (rotas `GET/POST /api/eventos` em `site/servidor.py`) |
 | `banco/migracoes/*.sql` | O esquema do banco, em ordem |
-| `tests/test_banco.py`, `tests/test_coleta.py`, `tests/test_coleta_emails.py` | Testes automáticos |
+| `tests/test_banco.py`, `tests/test_coleta.py`, `tests/test_coleta_emails.py`, `tests/test_eventos.py` | Testes automáticos |
 
 ## 3. DER
 
@@ -268,6 +271,28 @@ erDiagram
 
 <sub>Nesta parte, `requisicoes` mostra só as colunas usadas nas ligações. A tabela completa está no núcleo da cotação.</sub>
 
+### Registro de eventos do Chronos
+
+```mermaid
+erDiagram
+    eventos_analise {
+        text id PK "análise#seq"
+        text analise_id UK "id da análise no navegador"
+        integer seq UK "ordem dentro da análise"
+        text tipo "ex.: preco_alterado"
+        text origem "registrado ou demonstracao"
+        text natureza "real ou ficticio"
+        timestamptz data_conhecimento
+        timestamptz data_efetiva
+        text autor
+        text versao_regras
+        jsonb dados "evento completo"
+        timestamptz gravado_em
+    }
+```
+
+<sub>Sem chave estrangeira: a análise ainda vive no navegador (`analise_id` é o identificador dela lá). Um gatilho recusa `UPDATE`, `DELETE` e `TRUNCATE`.</sub>
+
 ## 4. Tabelas
 
 | Tabela | O que guarda | Quem preenche hoje |
@@ -282,6 +307,7 @@ erDiagram
 | `fornecedores` | Dados públicos do CNPJ na Receita Federal | Robô de coleta (BrasilAPI) |
 | `precos_publicos` | Preços pagos por órgãos públicos, por código CATMAT | Robô de coleta (Compras.gov.br) |
 | `emails_propostas` | E-mails de propostas do projeto, fictícios e públicos | Robô de coleta (pasta `exemplos/`) |
+| `eventos_analise` | Registro de eventos do Chronos, só de acréscimo | A plataforma, quando há banco e login |
 | `migracoes_aplicadas` | Quais migrações já rodaram | `python -m cotacao.banco migrar` |
 
 Cada coluna, com tipo, se é obrigatória, descrição e exemplo, está no **[Dicionário de dados](dicionario-de-dados.md)**.
@@ -304,6 +330,7 @@ Estas regras estão no próprio esquema (tipos, `CHECK`, `UNIQUE` e chaves estra
 | **Fictício nunca se mistura com real** | Coluna `natureza` em `requisicoes` e `emails_propostas`. E-mail público só entra com o link da fonte |
 | **Coletar de novo não duplica** | `UNIQUE` em `precos_publicos.chave_origem`, `emails_propostas.codigo` e `requisicoes.codigo` |
 | **Apagar uma requisição não deixa sobras** | Requisitos, propostas, conferências, evidências e premissas são apagados junto (`ON DELETE CASCADE`). A decisão de compra fica e só perde a ligação (`ON DELETE SET NULL`) |
+| **O histórico não se altera nem se apaga** (SPEC-004) | Gatilho em `eventos_analise` recusa `UPDATE`, `DELETE` e `TRUNCATE`. Gravar o mesmo evento de novo não muda nada (`ON CONFLICT DO NOTHING`) |
 | **Dado público é referência, nunca regra** (D08) | Os dados do robô ficam em tabelas separadas e nenhuma regra do ranking lê delas |
 
 ## 6. Robô de coleta
@@ -349,6 +376,7 @@ Todo dado que vem de fora guarda **de onde veio** e **quando chegou**. Assim, qu
 | `emails_propostas` | `arquivo_origem`: o arquivo do repositório. Nos públicos, também `fonte` e `fonte_url`: onde o órgão publicou | `carregado_em` |
 | `evidencias` | `trecho`, `inicio` e `fim`: o pedaço literal do e-mail. `origem`: lido pelo extrator ou digitado | junto com a proposta |
 | `premissas_risco` | `fonte` e `natureza` (hipótese ou histórico) | `informada_em` |
+| `eventos_analise` | `dados`: o evento completo, com a fonte (e-mail, arquivo, revisão) e o trecho de evidência. `autor` e `versao_regras` | `data_efetiva`, `data_conhecimento` e `gravado_em` |
 | `migracoes_aplicadas` | `arquivo`: o arquivo da migração | `aplicada_em` |
 
 Exemplo: para saber de onde saiu um preço público, basta consultar `fonte_url` e `coletado_em` daquela linha ([seção 13](#13-consultas-de-exemplo)).
@@ -400,6 +428,7 @@ O esquema evolui por arquivos SQL numerados em `banco/migracoes/`. Cada um roda 
 | `005_dados_publicos.sql` | Fornecedores e preços públicos | Isadora |
 | `006_emails.sql` | E-mail comercial e e-mails de propostas | Isadora |
 | `007_natureza_requisicoes.sql` | Requisição fictícia separada da real | Alessandra |
+| `008_eventos.sql` | Registro de eventos do Chronos, só de acréscimo | Alessandra |
 
 ```bash
 python -m cotacao.banco status    # o que já foi aplicado e o que falta
@@ -408,17 +437,18 @@ python -m cotacao.banco migrar    # aplica o que falta
 
 ## 11. Qualidade e testes
 
-São **62 testes automáticos** em `tests/test_banco.py`, `tests/test_coleta.py` e `tests/test_coleta_emails.py`. Eles conferem que:
+São **68 testes automáticos** em `tests/test_banco.py`, `tests/test_coleta.py`, `tests/test_coleta_emails.py` e `tests/test_eventos.py`. Eles conferem que:
 
 - as migrações rodam em ordem, uma vez só, e uma migração com erro não deixa nada pela metade;
 - o banco recusa dado errado (quantidade 0, p fora de 0 a 1, CNPJ fora do formato) e guarda `NULL` em vez de 0;
 - o robô lê as APIs com respostas simuladas, sem internet, e não duplica nada ao rodar de novo;
 - os cuidados de privacidade funcionam (CPF, pessoa física, sócios, telefones, e-mail pessoal);
-- a mediana é exata, sem `float`.
+- a mediana é exata, sem `float`;
+- o registro de eventos grava uma vez só, recusa lote com evento inválido, não aceita alteração nem apagamento, e as rotas exigem login.
 
 ```bash
 # no .env: DATABASE_URL_TESTE=postgresql://procurerisk:SUA_SENHA@localhost:5432/procurerisk_teste
-python -m pytest tests/test_banco.py tests/test_coleta.py tests/test_coleta_emails.py
+python -m pytest tests/test_banco.py tests/test_coleta.py tests/test_coleta_emails.py tests/test_eventos.py
 ```
 
 Sem `DATABASE_URL_TESTE`, os testes que precisam do banco são pulados e o resto continua passando.
@@ -499,7 +529,7 @@ WHERE natureza = 'real';
 
 **Limitações de hoje:**
 
-- A plataforma ainda não lê nem grava no banco: as análises ficam no navegador e os preços vêm direto das APIs. As tabelas do núcleo da cotação estão prontas, mas vazias.
+- A plataforma só grava no banco a cópia dos eventos do Chronos (`eventos_analise`). As análises ainda ficam no navegador e os preços vêm direto das APIs: as tabelas do núcleo da cotação estão prontas, mas vazias.
 - A coleta roda por comando, sem agendamento.
 - Só 2 itens têm CATMAT definido. Os outros 4 itens das requisições ainda não têm.
 - Preços de anos diferentes não são corrigidos pela inflação, e a unidade de fornecimento pode variar entre compras.

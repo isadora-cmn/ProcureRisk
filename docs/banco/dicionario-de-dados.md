@@ -1,6 +1,6 @@
 # Dicionário de dados
 
-Todas as tabelas e colunas do banco do ProcureRisk, conferidas no banco depois de aplicar as 7 migrações. A visão geral e o DER estão em [docs/banco](README.md).
+Todas as tabelas e colunas do banco do ProcureRisk, conferidas no banco depois de aplicar as 8 migrações. A visão geral e o DER estão em [docs/banco](README.md).
 
 **Como ler:** "Obrigatória: não" quer dizer que a coluna aceita `NULL`. Pela regra D04, `NULL` significa "não informado" e nunca é trocado por 0. Os mesmos textos estão no próprio banco (`COMMENT ON`) e aparecem no pgAdmin, em **Properties** de cada tabela.
 
@@ -147,7 +147,7 @@ Decisões do projeto (D01, D02...) e decisões de compra registradas na platafor
 
 ## Dados do robô de coleta
 
-**Tabelas:** [fornecedores](#fornecedores) · [precos_publicos](#precos_publicos) · [emails_propostas](#emails_propostas) · [migracoes_aplicadas](#migracoes_aplicadas)
+**Tabelas:** [fornecedores](#fornecedores) · [precos_publicos](#precos_publicos) · [emails_propostas](#emails_propostas) · [migracoes_aplicadas](#migracoes_aplicadas) · [eventos_analise](#eventos_analise)
 
 Estas tabelas guardam dados de **referência**, nunca de regra (D08): elas não mudam o ranking das propostas. Como funciona o robô que as preenche: [Robô de coleta](../coleta-dados-publicos.md).
 
@@ -234,12 +234,40 @@ E-mails de propostas que o projeto usa nos testes e nas demonstrações: fictíc
 | `arquivo_origem` | `text` | sim | Arquivo do repositório de onde o e-mail foi carregado | `exemplos/estudo-de-caso/manifesto.json` |
 | `carregado_em` | `timestamptz` | sim | Quando o robô gravou (padrão: agora) | `2026-12-15 17:20:00-03` |
 
+## Registro de eventos do Chronos
+
+### eventos_analise
+
+Registro de eventos do Chronos Espacial: cada mudança que o navegador registrou numa análise (proposta recebida, preço alterado, revisão do comprador, premissa de risco, decisão…). É uma **cópia auditável** do registro local da plataforma (`site/assets/js/app/tempo.js`) e **só aceita acréscimo**.
+
+- **Quem preenche:** a plataforma, sozinha, quando está aberta pelo servidor local, com login e com banco configurado (`POST /api/eventos`, em `cotacao/eventos.py`). Sem banco, nada é enviado e o registro local continua valendo.
+- **Chave primária:** `id`. **Valor único:** `analise_id` + `seq`. **Índice:** `analise_id`, `seq`.
+- **Regras:** um gatilho recusa `UPDATE`, `DELETE` e `TRUNCATE`; gravar o mesmo evento de novo não muda nada. Só entram eventos registrados no navegador (nunca reconstruídos). Eventos dos exemplos entram como `ficticio`. Apagar a análise no navegador não apaga daqui.
+- **Migração:** 008. **Especificação:** [SPEC-004](../../specs/004-chronos-melhorias/spec.md).
+
+| Coluna | Tipo | Obrigatória | Descrição | Exemplo |
+|---|---|:---:|---|---|
+| `id` | `text` | sim | Identificador do evento no navegador: análise + `#` + número | `a8f3k2#4` |
+| `analise_id` | `text` | sim | Identificador da análise no navegador (ainda não ligado a `requisicoes`) | `a8f3k2` |
+| `seq` | `integer` | sim | Ordem do evento dentro da análise. Maior que 0 | `4` |
+| `tipo` | `text` | sim | O que aconteceu | `preco_alterado` |
+| `origem` | `text` | sim | `registrado` (aconteceu na plataforma) ou `demonstracao` (exemplo fictício) | `registrado` |
+| `natureza` | `text` | sim | `real` ou `ficticio` (vem da origem). Filtre por ela antes de qualquer análise | `real` |
+| `data_conhecimento` | `timestamptz` | sim | Quando a plataforma ficou sabendo | `2026-12-15 18:02:00-03` |
+| `data_efetiva` | `timestamptz` | não | Quando o fato aconteceu (ex.: data do e-mail). `NULL` = não se sabe | `2026-12-15 09:40:00-03` |
+| `autor` | `text` | não | Quem fez a mudança | `Ana` |
+| `versao_regras` | `text` | não | Versão do motor de regras naquele momento | `2.0` |
+| `dados` | `jsonb` | sim | O evento completo, como o navegador gravou: valores antes e depois, fonte e trecho de evidência | `{"campo": "preco", "antes": "410,00", "depois": "379,00", ...}` |
+| `gravado_em` | `timestamptz` | sim | Quando chegou ao banco (padrão: agora) | `2026-12-15 18:02:02-03` |
+
+## Controle
+
 ### migracoes_aplicadas
 
 Tabela de controle: registra quais migrações já rodaram, para que nenhuma rode duas vezes. É criada pelo `cotacao/banco.py`, não por uma migração.
 
 | Coluna | Tipo | Obrigatória | Descrição | Exemplo |
 |---|---|:---:|---|---|
-| `versao` | `text` | sim | Número da migração (chave primária) | `007` |
-| `arquivo` | `text` | sim | Nome do arquivo | `007_natureza_requisicoes.sql` |
+| `versao` | `text` | sim | Número da migração (chave primária) | `008` |
+| `arquivo` | `text` | sim | Nome do arquivo | `008_eventos.sql` |
 | `aplicada_em` | `timestamptz` | sim | Quando foi aplicada (padrão: agora) | `2026-12-15 17:50:00-03` |

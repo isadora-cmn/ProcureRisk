@@ -252,7 +252,7 @@ O **robô de coleta** grava esses dados no banco, com a fonte e a data de cada r
 <details>
 <summary><b>🗄️ Banco de dados e robô de coleta</b></summary>
 
-Banco **PostgreSQL** opcional, com 11 tabelas: requisições, propostas, riscos e decisões, mais os dados públicos reais trazidos pelo **robô de coleta** (preços do Compras.gov.br e fornecedores da BrasilAPI). Cada dado guarda a fonte e a data, e nenhum CPF, sócio, telefone ou e-mail pessoal é gravado.
+Banco **PostgreSQL** opcional, com 12 tabelas: requisições, propostas, riscos e decisões, os dados públicos reais trazidos pelo **robô de coleta** (preços do Compras.gov.br e fornecedores da BrasilAPI) e o registro de eventos do Chronos, só de acréscimo. Cada dado guarda a fonte e a data, e nenhum CPF, sócio, telefone ou e-mail pessoal é gravado.
 
 ```bash
 pip install -e ".[banco]"                 # e DATABASE_URL no .env
