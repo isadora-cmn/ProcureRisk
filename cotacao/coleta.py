@@ -204,3 +204,50 @@ def consultar_fornecedor(cnpj: str, http: Http = obter_json) -> Fornecedor:
     if not isinstance(dados, dict):
         raise ErroFonte("a BrasilAPI não devolveu os dados do CNPJ")
     return ler_fornecedor(dados, doc)
+
+
+# ---------- banco ----------
+
+_COLUNAS_PRECO = ("catmat", "chave_origem", "preco_unitario", "descricao_item", "quantidade", "unidade",
+                  "fornecedor_cnpj", "fornecedor_nome", "marca", "orgao", "uasg", "municipio", "uf",
+                  "data_compra", "data_resultado", "id_compra", "fonte_url")
+_COLUNAS_FORNECEDOR = ("cnpj", "razao_social", "nome_fantasia", "situacao", "data_situacao", "data_abertura",
+                       "porte", "cnae_codigo", "cnae_descricao", "municipio", "uf", "fonte_url")
+
+
+def gravar_precos(conexao, precos: list[PrecoPublico]) -> int:
+    """Grava os preços e devolve quantos são novos. Um registro já coletado antes não é duplicado."""
+    sql = (f"INSERT INTO precos_publicos ({', '.join(_COLUNAS_PRECO)}) "
+           f"VALUES ({', '.join(['%s'] * len(_COLUNAS_PRECO))}) ON CONFLICT (chave_origem) DO NOTHING")
+    novos = 0
+    with conexao.transaction():
+        for preco in precos:
+            novos += conexao.execute(sql, [getattr(preco, c) for c in _COLUNAS_PRECO]).rowcount
+    return novos
+
+
+def cnpjs_sem_cadastro(conexao, limite: int | None = None) -> list[str]:
+    """CNPJs que aparecem nos preços e ainda não foram consultados na BrasilAPI."""
+    sql = ("SELECT DISTINCT p.fornecedor_cnpj FROM precos_publicos p "
+           "LEFT JOIN fornecedores f ON f.cnpj = p.fornecedor_cnpj "
+           "WHERE p.fornecedor_cnpj IS NOT NULL AND f.cnpj IS NULL ORDER BY 1")
+    cnpjs = [linha[0] for linha in conexao.execute(sql).fetchall()]
+    return cnpjs[:limite] if limite else cnpjs
+
+
+def gravar_fornecedor(conexao, fornecedor: Fornecedor) -> None:
+    """Grava o fornecedor; se ele já existir, atualiza os dados e a data da consulta."""
+    atualizar = ", ".join(f"{c} = EXCLUDED.{c}" for c in _COLUNAS_FORNECEDOR if c != "cnpj")
+    sql = (f"INSERT INTO fornecedores ({', '.join(_COLUNAS_FORNECEDOR)}) "
+           f"VALUES ({', '.join(['%s'] * len(_COLUNAS_FORNECEDOR))}) "
+           f"ON CONFLICT (cnpj) DO UPDATE SET {atualizar}, consultado_em = now()")
+    with conexao.transaction():
+        conexao.execute(sql, [getattr(fornecedor, c) for c in _COLUNAS_FORNECEDOR])
+
+
+def resumo(conexao) -> list[tuple]:
+    """Por CATMAT: quantos preços, mediana, mínimo, máximo e a última coleta."""
+    sql = ("SELECT catmat, count(*), percentile_cont(0.5) WITHIN GROUP (ORDER BY preco_unitario), "
+           "min(preco_unitario), max(preco_unitario), max(coletado_em) "
+           "FROM precos_publicos GROUP BY catmat ORDER BY catmat")
+    return conexao.execute(sql).fetchall()
