@@ -52,13 +52,13 @@ def ler_requisicoes(pasta: Path = EXEMPLOS) -> list[RequisicaoExemplo]:
 
 
 def gravar_requisicoes(conexao, requisicoes: list[RequisicaoExemplo]) -> int:
-    """Grava as requisições e os requisitos; uma requisição que já existe não é alterada."""
+    """Grava as requisições (marcadas como fictícias, migração 007) e os requisitos; uma que já existe não é alterada."""
     novas = 0
     with conexao.transaction():
         for r in requisicoes:
             linha = conexao.execute(
-                "INSERT INTO requisicoes (codigo, item, quantidade, prazo_maximo_dias, catmat) "
-                "VALUES (%s, %s, %s, %s, %s) ON CONFLICT (codigo) DO NOTHING RETURNING id",
+                "INSERT INTO requisicoes (codigo, item, quantidade, prazo_maximo_dias, catmat, natureza) "
+                "VALUES (%s, %s, %s, %s, %s, 'ficticio') ON CONFLICT (codigo) DO NOTHING RETURNING id",
                 (r.codigo, r.item, r.quantidade, r.prazo_maximo_dias, r.catmat)).fetchone()
             if linha is None:
                 continue

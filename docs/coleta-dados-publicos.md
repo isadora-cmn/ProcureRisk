@@ -122,3 +122,9 @@ ORDER BY r.codigo;
 - A amostra depende do que os órgãos registraram; itens muito específicos podem ter poucos preços.
 - Preços de anos diferentes não são corrigidos pela inflação.
 - Se uma fonte estiver fora do ar, a coleta avisa e segue para o próximo código; nada do que já estava no banco é apagado.
+
+## Fictício separado do real
+
+As requisições dos exemplos que o comando `emails` carrega ficam com `natureza = 'ficticio'` (migração 007).
+Requisições cadastradas de verdade ficam `real`. Antes de qualquer análise, filtre por `natureza = 'real'`.
+Nos e-mails, a mesma separação está em `emails_propostas.natureza`.

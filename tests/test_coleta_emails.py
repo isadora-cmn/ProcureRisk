@@ -106,3 +106,14 @@ def test_comando_emails_no_banco(conexao, monkeypatch, capsys):  # noqa: F811
     assert "164 e-mail(s) lido(s) (15 público(s), 149 fictício(s)), 164 novo(s) no banco." in primeira
     assert coleta.main(["emails"]) == 0
     assert "0 novo(s) no banco." in capsys.readouterr().out
+
+
+# ---------- revisão (Alessandra): fictício nunca se mistura com real ----------
+
+def test_requisicoes_de_exemplo_ficam_marcadas_como_ficticias(conexao):  # noqa: F811
+    """As requisições dos exemplos são fictícias; as cadastradas de verdade continuam 'real' por padrão."""
+    coleta_emails.gravar_requisicoes(conexao, coleta_emails.ler_requisicoes())
+    conexao.execute("INSERT INTO requisicoes (codigo, item, quantidade, prazo_maximo_dias) VALUES ('REQ-REAL-1', 'Item real', 1, 5)")
+    naturezas = dict(conexao.execute("SELECT codigo, natureza FROM requisicoes").fetchall())
+    assert naturezas.pop("REQ-REAL-1") == "real"
+    assert set(naturezas.values()) == {"ficticio"}
