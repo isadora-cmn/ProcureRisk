@@ -53,3 +53,24 @@ Cadeia real de evidência, extração, cálculo e decisão.
 
 ## Orientações para implementação
 Priorizar Chronos, manter Nexus e Cota local, motor determinístico, evidências, dados reais e testes. Agrupar mais de três elementos quando necessário, preservar legibilidade, oferecer alternativa 2D. Nenhuma alteração em produção sem autorização. As seis imagens referenciadas remotamente foram localizadas em pesquisa externa; não são necessariamente as mesmas capturas dos carrosséis anteriores. Os demais tópicos possuem links para demonstrações e projetos, não imagens locais confirmadas.
+
+## Capturas locais (pasta `capturas/`)
+Imagens que a Alessandra juntou em 15/12/2026 como **exemplo de direção visual**. São capturas de telas de terceiros
+(origem exata não registrada): servem só de referência interna, não entram no produto e não devem ser publicadas.
+Foram recortadas (sem as barras do celular) para pesar menos.
+
+| Arquivo | Visão | O que aproveitar |
+|---|---|---|
+| [chronos-01-evolucao-do-codigo.jpg](capturas/chronos-01-evolucao-do-codigo.jpg) | Chronos | Árvore 3D que cresce por evento; controles Início/Reproduzir/Passo/Velocidade; painel de estatísticas; legenda por tipo. **Usada no Chronos Espacial (SPEC-003).** |
+| [chronos-02-agrupamentos-gource.jpg](capturas/chronos-02-agrupamentos-gource.jpg) | Chronos | Agrupamentos estilo Gource e "feixes" de quem mudou o quê. **Usada: feixes da caixa de entrada e do comprador.** |
+| [prism-01-vista-explodida-cad.jpg](capturas/prism-01-vista-explodida-cad.jpg) | Prism | Vista explodida monocromática sobre grade, interface técnica. |
+| [prism-02-camadas-translucidas.jpg](capturas/prism-02-camadas-translucidas.jpg) | Prism | Camadas translúcidas empilhadas com conexões entre blocos. |
+| [prism-03-montagem-explodida.jpg](capturas/prism-03-montagem-explodida.jpg) | Prism | Montagem explodida com eixo comum. |
+| [atlas-01-globo-arcos.jpg](capturas/atlas-01-globo-arcos.jpg) | Atlas | Globo noturno com arcos (Globe.GL). Só com coordenadas reais. |
+| [atlas-02-hexbin-colunas.jpg](capturas/atlas-02-hexbin-colunas.jpg) | Atlas | Colunas hexagonais sobre mapa (Deck.GL/Kepler). |
+| [horizon-01-superficie-3d.jpg](capturas/horizon-01-superficie-3d.jpg) | Horizon | Superfície 3D (Plotly). Só com cenários calculados, nunca superfície inventada. |
+| [horizon-02-fronteira-pareto-3d.jpg](capturas/horizon-02-fronteira-pareto-3d.jpg) | Horizon | Fronteira de Pareto em 3D. |
+| [horizon-03-pareto-dispersao.jpg](capturas/horizon-03-pareto-dispersao.jpg) | Horizon | Dispersão com barra de cor. |
+| [city-01-skyline-barras.jpg](capturas/city-01-skyline-barras.jpg) | City | Prédios por métrica sobre grade (estilo GitHub Skyline/CodeCharta). |
+| [constellation-01-nuvem-de-pontos.jpg](capturas/constellation-01-nuvem-de-pontos.jpg) | Constellation/Oracle | Nuvem de pontos com controle de densidade (Embedding Projector). |
+| [constellation-02-grafo-de-forca.jpg](capturas/constellation-02-grafo-de-forca.jpg) | Constellation | Grafo de força 3D. |
