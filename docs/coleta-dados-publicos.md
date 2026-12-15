@@ -1,6 +1,18 @@
-# Coleta de dados públicos reais
+# Robô de coleta de dados públicos reais
 
-O banco (D09) guarda dois tipos de dado público real, das mesmas fontes que a plataforma já consulta:
+O **robô de coleta** (`cotacao/coleta.py`) é um programa que pergunta a duas APIs públicas quanto o governo pagou por cada item e quem vendeu, e grava as respostas no banco (D09). Ele só roda quando alguém dá o comando, e pode rodar de novo quando quiser, sem duplicar nada.
+
+## Como o robô funciona
+
+1. **Recebe os códigos CATMAT** dos itens que vão ser pesquisados.
+2. **Pergunta ao Compras.gov.br** os preços pagos por órgãos públicos para cada código, página por página, com uma pausa entre as perguntas.
+3. **Filtra as respostas:** descarta preço zerado ou de outro código e tira os dados pessoais (CPF e nome de pessoa física, CPF no nome de MEI).
+4. **Grava em `precos_publicos`**, com o link da consulta e a data. Registro que já estava no banco não é duplicado.
+5. **Pergunta à BrasilAPI** os dados de cada CNPJ que apareceu nesses preços e ainda não está no banco.
+6. **Grava em `fornecedores`** só os dados da empresa, sem sócios, e-mail ou telefone.
+7. **Mostra o resumo:** quantos preços por item e a mediana.
+
+O robô guarda dois tipos de dado público real, das mesmas fontes que a plataforma já consulta:
 
 | Tabela | Fonte | O que guarda |
 |---|---|---|
@@ -9,7 +21,7 @@ O banco (D09) guarda dois tipos de dado público real, das mesmas fontes que a p
 
 Os dados são **referência, nunca regra** (D08): mostram quanto o governo pagou, não o "preço justo", e não mudam o ranking.
 
-## Como coletar
+## Como rodar o robô
 
 Com o banco configurado (`.env`) e em dia (`python -m cotacao.banco migrar`):
 

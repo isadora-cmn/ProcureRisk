@@ -1,4 +1,4 @@
-"""Coleta de dados públicos reais para o banco (docs/coleta-dados-publicos.md).
+"""Robô de coleta: busca dados públicos reais e grava no banco (docs/coleta-dados-publicos.md).
 
 Duas fontes, as mesmas que a plataforma já usa (D08: referência, nunca regra):
 - Compras.gov.br, módulo Pesquisa de Preço: quanto órgãos públicos pagaram por um código CATMAT;
@@ -277,7 +277,7 @@ def _reais(valor: Any) -> str:
 
 def main(argv: list[str] | None = None, http: Http = obter_json, pausa: float = PAUSA_S) -> int:
     parser = argparse.ArgumentParser(prog="python -m cotacao.coleta",
-                                     description="Coleta dados públicos reais (Compras.gov.br e BrasilAPI) para o banco.")
+                                     description="Robô de coleta: busca dados públicos reais (Compras.gov.br e BrasilAPI) e grava no banco.")
     comandos = parser.add_subparsers(dest="comando", required=True)
     p_precos = comandos.add_parser("precos", help="preços pagos por órgãos públicos para códigos CATMAT")
     p_precos.add_argument("catmat", nargs="+", help="um ou mais códigos CATMAT, ex.: 464619")
