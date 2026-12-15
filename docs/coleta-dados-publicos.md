@@ -1,6 +1,6 @@
 # Robô de coleta de dados públicos reais
 
-O **robô de coleta** (`cotacao/coleta.py`) é um programa que pergunta a duas APIs públicas quanto o governo pagou por cada item e quem vendeu, e grava as respostas no banco (D09). Ele só roda quando alguém dá o comando, e pode rodar de novo quando quiser, sem duplicar nada.
+O **robô de coleta** (`cotacao/coleta.py` e `cotacao/coleta_emails.py`) é um programa que junta no banco (D09) três fontes de dados: duas APIs públicas, que dizem quanto o governo pagou por cada item e quem vendeu, e os e-mails de propostas que o próprio projeto já usa. Ele só roda quando alguém dá o comando, e pode rodar de novo quando quiser, sem duplicar nada.
 
 ## Como o robô funciona
 
@@ -9,15 +9,18 @@ O **robô de coleta** (`cotacao/coleta.py`) é um programa que pergunta a duas A
 3. **Filtra as respostas:** descarta preço zerado ou de outro código e tira os dados pessoais (CPF e nome de pessoa física, CPF no nome de MEI).
 4. **Grava em `precos_publicos`**, com o link da consulta e a data. Registro que já estava no banco não é duplicado.
 5. **Pergunta à BrasilAPI** os dados de cada CNPJ que apareceu nesses preços e ainda não está no banco.
-6. **Grava em `fornecedores`** só os dados da empresa, sem sócios, e-mail ou telefone.
+6. **Grava em `fornecedores`** só os dados da empresa, sem sócios nem telefone. Do e-mail, só o comercial genérico (`vendas@`, `contato@`...) em domínio da própria empresa.
 7. **Mostra o resumo:** quantos preços por item e a mediana.
+8. **Carrega os e-mails do projeto:** lê as requisições (`requisicao.json`) e os e-mails de propostas da pasta `exemplos/`, com o texto dos anexos, e grava em `requisicoes` e `emails_propostas`.
 
-O robô guarda dois tipos de dado público real, das mesmas fontes que a plataforma já consulta:
+O que o robô guarda:
 
 | Tabela | Fonte | O que guarda |
 |---|---|---|
 | `precos_publicos` | [Compras.gov.br, Dados Abertos](https://dadosabertos.compras.gov.br/), módulo Pesquisa de Preço | Preço unitário pago por órgãos públicos para um código CATMAT, com órgão, UF, data, fornecedor e marca |
-| `fornecedores` | [BrasilAPI, CNPJ](https://brasilapi.com.br/) (dados públicos da Receita Federal) | Situação cadastral, abertura, porte, atividade (CNAE) e município dos fornecedores que apareceram nos preços |
+| `fornecedores` | [BrasilAPI, CNPJ](https://brasilapi.com.br/) (dados públicos da Receita Federal) | Situação cadastral, abertura, porte, atividade (CNAE), município e e-mail comercial genérico dos fornecedores que apareceram nos preços |
+| `requisicoes` | Arquivos `requisicao.json` de `exemplos/` | As requisições de exemplo (REQ-001, REQ-002, REQ-201 a REQ-203, REQ-301 a REQ-304) |
+| `emails_propostas` | Pasta `exemplos/` | 164 e-mails de propostas: 149 fictícios e 15 propostas públicas reais (com fonte e dados pessoais mascarados), com o texto dos anexos |
 
 Os dados são **referência, nunca regra** (D08): mostram quanto o governo pagou, não o "preço justo", e não mudam o ranking.
 
@@ -29,6 +32,8 @@ Com o banco configurado (`.env`) e em dia (`python -m cotacao.banco migrar`):
 python -m cotacao.coleta precos 464619          # preços do termo-higrômetro digital
 python -m cotacao.coleta fornecedores           # CNPJs que apareceram nesses preços
 python -m cotacao.coleta resumo                 # quantos preços e a mediana por CATMAT
+python -m cotacao.coleta emails                 # requisições e e-mails de propostas do projeto
+python -m cotacao.coleta fornecedores --atualizar   # consulta de novo os já cadastrados (traz o e-mail comercial)
 ```
 
 - `precos` aceita vários códigos de uma vez e lê até 3 páginas de 100 registros por código (`--paginas` muda isso).
@@ -55,7 +60,8 @@ Para achar um código: pesquise a descrição no [Catálogo do Compras.gov.br](h
 
 - **Só dados de empresas.** Quando o fornecedor da compra é pessoa física (CPF), o preço é guardado, mas o nome vira "Pessoa física (dado pessoal omitido)" e o CPF não é gravado em lugar nenhum.
 - **MEI:** o nome de um MEI costuma terminar com o CPF do dono. Esses dígitos são removidos na coleta.
-- **BrasilAPI:** sócios (`qsa`), e-mails e telefones vêm na resposta, mas nunca são gravados.
+- **BrasilAPI:** sócios (`qsa`) e telefones vêm na resposta, mas nunca são gravados. O e-mail só é gravado quando é uma caixa de setor (`vendas@`, `contato@`, `comercial@`, `orcamento@`...) num domínio da própria empresa. E-mail com nome de pessoa (`joao.silva@empresa`) ou de provedor gratuito (Gmail, Hotmail, Outlook, Yahoo, UOL...) identifica alguém e é descartado. O e-mail da Receita pode ser do escritório de contabilidade que registrou o CNPJ.
+- **E-mails de propostas:** só entram os do projeto, que são fictícios ou públicos com os dados pessoais já mascarados (`docs/publicas.md`). E-mails reais do Gmail não vão para o banco, porque trazem informação comercial sigilosa.
 - O banco e os dumps não vão para o Git (`.gitignore`).
 
 ## Consultas úteis (Query Tool do pgAdmin)
@@ -88,6 +94,27 @@ FROM precos_publicos p
 JOIN fornecedores f ON f.cnpj = p.fornecedor_cnpj
 GROUP BY f.razao_social, f.situacao, f.porte, f.uf
 ORDER BY vendas DESC;
+```
+
+E-mails de propostas de uma requisição:
+
+```sql
+SELECT codigo, fornecedor, assunto, natureza, anexo
+FROM emails_propostas
+WHERE requisicao_codigo = 'REQ-201'
+ORDER BY codigo;
+```
+
+Requisição, propostas recebidas e mediana pública exata do mesmo item (sem `float`, como em `coleta.resumo`), tudo junto:
+
+```sql
+SELECT r.codigo, r.item,
+       (SELECT count(*) FROM emails_propostas e WHERE e.requisicao_codigo = r.codigo) AS emails_de_propostas,
+       (SELECT (percentile_disc(0.5) WITHIN GROUP (ORDER BY p.preco_unitario)
+              + percentile_disc(0.5) WITHIN GROUP (ORDER BY p.preco_unitario DESC)) / 2
+        FROM precos_publicos p WHERE p.catmat = r.catmat) AS mediana_publica
+FROM requisicoes r
+ORDER BY r.codigo;
 ```
 
 ## Limites
