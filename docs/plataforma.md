@@ -10,6 +10,10 @@
 
 </div>
 
+<img src="img/demo.gif" alt="Demonstração da plataforma em 9 passos" width="100%">
+
+<sub>Demonstração em 9 passos, com dados fictícios: a Cota lê cinco e-mails difíceis, o Nexus mostra a árvore, o motor compara, a simulação testa outro risco e o relatório indica quem aprova.</sub>
+
 ---
 
 ## Sumário
@@ -81,7 +85,8 @@ Um atraso custaria R$ 20.000. Olhando só o preço, a escolha seria A. Com o ris
 flowchart LR
     A["📋 Requisição<br/>item, quantidade, prazo"] --> B["📬 Propostas<br/>Gmail, PDF, texto"]
     B --> C{{"🤖 Cota lê<br/>valor + trecho"}}
-    C --> D["✅ Pessoa confere<br/>e confirma"]
+    C --> N["🌳 Nexus<br/>árvore + evidências"]
+    N --> D["✅ Pessoa confere<br/>e confirma"]
     D --> E["⚖️ Comparação<br/>custo direto D"]
     E --> F["📈 Risco<br/>custo esperado E"]
     F --> G["📄 Relatório<br/>recomendação + alçada"]
@@ -112,6 +117,10 @@ flowchart LR
 
 ## 6. Tela por tela
 
+<img src="img/nexus.webp" alt="Nexus: a árvore da requisição" width="100%">
+
+**Nexus, a árvore da requisição.** A requisição fica no centro e cada fornecedor é um galho, com o selo "Lida pela Cota" quando ela leu a proposta. Um clique abre a situação, o custo direto, a origem de cada valor e o trecho destacado no e-mail. Pelo servidor local, "Ler documento completo" busca o PDF, TXT ou CSV original no Gmail, sob demanda e sem gravar em disco. "Simular risco" testa outro cenário e "Restaurar" volta ao salvo. Requisição sem propostas mostra um galho vazio com os caminhos para importar.
+
 | Tela | Para que serve | |
 |---|---|---|
 | **Início** | O que pede atenção agora, o fluxo das compras e as sugestões da Cota. | <img src="img/painel.webp" width="260"> |
@@ -122,7 +131,7 @@ flowchart LR
 | **Risco** (passo 4) | Chance de atraso, perda e fonte; os dois rankings lado a lado. | <img src="img/risco.webp" width="260"> |
 | **Relatório** (passo 5) | Recomendação, alçada, evidências; JSON, PDF e registro da decisão. | <img src="img/relatorio.webp" width="260"> |
 | **Cota · agente** | Painel do agente e conversa com as fontes do projeto. | <img src="img/agente.webp" width="260"> |
-| **Nexus · árvore** | A requisição no centro e cada fornecedor como galho: evidências destacadas, anexo original do Gmail, simulação de risco temporária e pergunta pronta para a Cota. | <img src="img/nexus.png" width="260"> |
+| **Nexus · árvore** | A requisição no centro e cada fornecedor como galho: evidências destacadas, anexo original do Gmail, simulação de risco temporária e pergunta pronta para a Cota. | <img src="img/nexus.webp" width="260"> |
 | **Fornecedores** | Consulta de CNPJ em base pública e preços já propostos. | <img src="img/fornecedores.webp" width="260"> |
 | **Preços de referência** | Quanto o governo pagou pelo mesmo item (Compras.gov.br). | <img src="img/precos.webp" width="260"> |
 | **Decisões** | Registro das decisões do projeto e das compras, com contexto e alternativas. | — |

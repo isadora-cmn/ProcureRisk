@@ -122,3 +122,11 @@
   .nx .leaves>div { padding-top:16px }
 }
 .nx .leaf small.cota { background:#e3f6f4; color:#0b7f79 }
+.nx .leaves:empty, .nx .leaves:empty:before { display:none }
+.nx .nx-vazio { position:relative; max-width:520px; margin:70px auto 0; padding:26px 28px; border:2px dashed #b9d9f4; border-radius:24px; background:#f8fcff }
+.nx .nx-vazio:before { content:''; position:absolute; left:50%; top:-72px; height:70px; border-left:2px dashed #8fd3f5 }
+.nx .nx-vazio .folha-vazia { width:54px; height:54px; margin:0 auto 12px; display:grid; place-items:center; border-radius:16px; background:#e8f4ff; color:#2b78d6; font:700 24px var(--font-head, sans-serif) }
+.nx .nx-vazio h3 { font-size:19px; margin:0 0 6px }
+.nx .nx-vazio p { color:#55627f; margin:0 0 16px }
+.nx .nx-vazio .row { justify-content:center; gap:10px; flex-wrap:wrap }
+.nx .nx-vazio .row { display:flex }

@@ -120,7 +120,8 @@
           return `<div><button class="leaf" data-i="${i}"><span class="paper">${e((p.texto || '').slice(0,95))}<b>${docs.length>1?docs.length+' docs':/\.pdf$/i.test(p.arquivo)?'PDF':/\.csv$/i.test(p.arquivo)?'CSV':'TXT'}</b></span>
           <span><strong>${e(p.fornecedor || 'Sem nome')}</strong><em>${money(v.D)}</em><small class="${v.situacao} ${result.recomendacao?.id===v.id?'recommended':''}" >${status(v)}</small>${p.cota?.estado==='lida'?' <small class="cota">Lida pela Cota</small>':''}
           ${zoom>1.1?`<br>${e(p.prazo || '—')} dias · ${e(p.arquivo)}`:''}</span></button></div>`;
-        }).join('') || '<a class="btn btn-grad" href="#/caixa">Importar do Gmail</a>'}</div>`;
+        }).join('')}</div>
+        ${groups.size?'':`<div class="nx-vazio"><div class="folha-vazia"><span>?</span></div><h3>Nenhuma proposta nesta requisição ainda</h3><p>Cada fornecedor vira um galho assim que a proposta chega. A Cota lê o e-mail e mostra de onde saiu cada valor.</p><div class="row"><a class="btn btn-grad" href="#/caixa">Importar do Gmail</a><a class="btn btn-line" href="${path}2">Colar texto ou enviar arquivo</a></div></div>`}`;
       const leaves = find('.leaves');
       leaves.classList.toggle('many',groups.size > 3);
       branches.querySelector('.root').onclick = summary;
