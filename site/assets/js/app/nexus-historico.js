@@ -87,7 +87,7 @@
   /* ---------- Barra comum: abas da Nexus + período ---------- */
   function barra(ativo, extra) {
     const p = periodo();
-    const abas = [['req', 'Árvore da requisição', '#/nexus'], ['tema', 'Árvore por tema', '#/nexus/tema'], ['forn', 'Galeria de fornecedores', '#/nexus/fornecedores']];
+    const abas = [['req', 'Árvore da requisição', '#/nexus'], ['tema', 'Árvore por tema', '#/nexus/tema'], ['forn', 'Galeria de fornecedores', '#/nexus/fornecedores'], ['chronos', 'Chronos 3D', '#/nexus/chronos']];
     return `<div class="nx-barra"><nav class="nx-abas" aria-label="Visões da Nexus">${abas.map(([k, t, h]) => `<a href="${h}"${k === ativo ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
       <div class="nx-periodo"><label for="nx-per">Comparar</label><select class="select" id="nx-per">${PERIODOS.map(([k, t]) => `<option value="${k}"${k === p.tipo ? ' selected' : ''}>${t}</option>`).join('')}</select>
       <span class="nx-custom"${p.tipo === 'custom' ? '' : ' hidden'}><input class="input" type="date" id="nx-de" value="${e(p.de || '')}" aria-label="De"><span>até</span><input class="input" type="date" id="nx-ate" value="${e(p.ate || '')}" aria-label="Até"></span>${extra || ''}<button class="btn btn-line btn-sm nx-cheia-btn" type="button">Tela cheia</button></div></div>`;

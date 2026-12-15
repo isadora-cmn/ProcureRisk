@@ -46,7 +46,7 @@ with sync_playwright() as pw:
     abas = page.locator('.nx-abas a').all_inner_texts()
     assert abas[:3] == ['Árvore da requisição', 'Árvore por tema', 'Galeria de fornecedores'], abas
     page.click('.nx-abas a[href^="#/nexus/chronos"]')
-    page.wait_for_selector('.chr-galho')
+    page.wait_for_selector('.chr-galho .chr-cartao')
 
     # CA-01.1: 3 galhos, momento final; invariante 2: líder final = recomendação do motor
     assert page.locator('.chr-galho').count() == 3
@@ -103,7 +103,7 @@ with sync_playwright() as pw:
     # Abrir o Chronos não grava nada (invariante 1)
     antes = page.evaluate("localStorage.getItem('procurerisk.analises.v1')")
     page.evaluate('PRApp.rerender()')
-    page.wait_for_selector('.chr-galho')
+    page.wait_for_selector('.chr-galho .chr-cartao')
     assert page.evaluate("localStorage.getItem('procurerisk.analises.v1')") == antes
 
     # Celular
