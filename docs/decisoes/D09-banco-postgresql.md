@@ -46,3 +46,7 @@ Assim não há histórico: não dá para comparar uma compra com as anteriores, 
 - Para usar o banco é preciso instalar o PostgreSQL e o psycopg. Sem eles, nada muda para quem usa a plataforma.
 - Os testes do banco só rodam com `DATABASE_URL_TESTE` definida. Sem ela, são pulados e os outros testes continuam passando.
 - Toda mudança de tabela entra como uma migração nova. Uma migração já aplicada nunca é editada.
+
+## Documentação
+
+A documentação completa do banco (DER, dicionário de dados, robô de coleta, LGPD e segurança) está em [docs/banco](../banco/README.md).
