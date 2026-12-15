@@ -18,7 +18,7 @@
 
 ### Fase 2: Implementação incremental das regras
 
-- [ ] **T02: Caso principal (CA-01.1, CA-01.2, CA-01.3)**
+- [x] **T02: Caso principal (CA-01.1, CA-01.2, CA-01.3)**
   - **Arquivos:** os mesmos.
   - **Ação:** testar o exemplo do PRD (L* = R$ 8.000,00, abaixo A e acima B), o empate dos custos esperados em L* via `risk.custo_esperado` e a simetria.
   - **Critério Red:** os testes falham (a função ainda não calcula).

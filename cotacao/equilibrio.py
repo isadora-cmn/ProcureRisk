@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .pricing import dividir_half_up, formatar_brl
 from .risk import ESCALA_P
 
 
@@ -32,4 +33,8 @@ def _validar(D, p) -> None:
 def ponto_equilibrio(nome_a: str, D_a: int, p_a: int, nome_b: str, D_b: int, p_b: int) -> Equilibrio:
     _validar(D_a, p_a)
     _validar(D_b, p_b)
-    return Equilibrio(L=None)
+    # Normaliza: "barata" é a de menor D (empate: menor p). Garante a simetria.
+    (nb, Db, pb), (nc, Dc, pc) = sorted([(nome_a, D_a, p_a), (nome_b, D_b, p_b)], key=lambda x: (x[1], x[2]))
+    L = dividir_half_up((Dc - Db) * ESCALA_P, pb - pc)
+    return Equilibrio(L=L, abaixo=nb, acima=nc,
+                      motivo=f"Até {formatar_brl(L)} de perda vence {nb}; acima disso vence {nc}.")
