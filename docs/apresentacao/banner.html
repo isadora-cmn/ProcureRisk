@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Banner do README</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<!-- Gera docs/img/banner.webp (1600 × 600). -->
+<style>
+  html, body { margin: 0; width: 1600px; height: 600px; overflow: hidden; }
+  body { position: relative; font-family: Inter, sans-serif; color: #fff; background:
+    radial-gradient(45% 70% at 88% 20%, rgba(18, 194, 185, .55), transparent 70%),
+    radial-gradient(45% 70% at 8% 100%, rgba(58, 85, 238, .7), transparent 70%),
+    radial-gradient(30% 50% at 62% 100%, rgba(107, 77, 230, .5), transparent 70%), #0B1638; }
+  .grade { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 46px 46px; }
+  .marca { position: absolute; left: 80px; top: 64px; display: flex; align-items: center; gap: 14px; font: 700 34px Outfit; letter-spacing: -.02em; }
+  .marca img { height: 54px; }
+  .k { position: absolute; left: 80px; top: 170px; font: 600 15px Inter; letter-spacing: .16em; text-transform: uppercase; color: #9FE9E4; }
+  h1 { position: absolute; left: 80px; top: 196px; width: 820px; margin: 0; font: 800 66px/1.02 Outfit; letter-spacing: -.035em; }
+  h1 em { font-style: normal; color: #6FE3DA; }
+  p { position: absolute; left: 80px; top: 420px; width: 700px; margin: 0; font: 500 21px/1.45 Inter; color: #C9D5EE; }
+  .chips { position: absolute; left: 80px; bottom: 56px; display: flex; gap: 10px; }
+  .chips span { padding: 8px 16px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); font: 600 15px Inter; }
+  .chips span:first-child { background: linear-gradient(90deg, #12C2B9, #1E88EE 55%, #3A55EE); border: 0; }
+  .cubo { position: absolute; right: 30px; top: 40px; width: 520px; filter: drop-shadow(0 30px 50px rgba(0,0,0,.45)); }
+  .cota { position: absolute; right: 470px; bottom: 50px; width: 130px; filter: drop-shadow(0 14px 22px rgba(0,0,0,.4)); }
+  .balao { position: absolute; right: 610px; bottom: 150px; padding: 12px 18px; border-radius: 18px 18px 4px 18px; background: #fff; color: #0B1638; font: 600 17px Inter; box-shadow: 0 14px 30px -12px rgba(0,0,0,.5); }
+</style>
+</head>
+<body>
+  <div class="grade"></div>
+  <div class="marca"><img src="../../site/assets/img/logo-simbolo.png" alt="">ProcureRisk</div>
+  <div class="k">Cotação Certa · agente de propostas</div>
+  <h1>Toda compra começa numa <em>caixa de entrada bagunçada.</em></h1>
+  <p>A Cota lê os e-mails dos fornecedores, o motor de regras calcula custo e risco, e a pessoa aprova.</p>
+  <div class="chips"><span>96% de acerto</span><span>0 valores inventados</span><span>IA local</span><span>196 testes</span></div>
+  <img class="cubo" src="../identidade/cubo.png" alt="">
+  <img class="cota" src="../identidade/cota-mascote.png" alt="">
+  <div class="balao">Deixa que eu leio. 📬</div>
+</body>
+</html>

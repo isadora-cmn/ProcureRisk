@@ -1,11 +1,11 @@
 <div align="center">
 
-<img src="docs/img/logo-readme.png" alt="ProcureRisk" width="380">
+<img src="docs/img/banner.webp" alt="ProcureRisk: toda compra começa numa caixa de entrada bagunçada" width="100%">
 
-### Cotação Certa · decisões de compras mais inteligentes
+### A Cota lê · o motor decide · a pessoa aprova
 
-Compare propostas de fornecedores, custos e riscos de atraso em um só lugar,<br>
-com regras claras de alçada e dados públicos reais como referência.
+Transforme os e-mails dos fornecedores numa decisão de compra clara:<br>
+custo real, risco de atraso e quem aprova, com a origem de cada número.
 
 ![HTML, CSS e JS](https://img.shields.io/badge/HTML%20%C2%B7%20CSS%20%C2%B7%20JS-sem%20build-0B1033?style=flat-square)
 ![Python](https://img.shields.io/badge/servidor-Python%203-2EE6D6?style=flat-square&logo=python&logoColor=white)
@@ -15,6 +15,16 @@ com regras claras de alçada e dados públicos reais como referência.
 ![Dados](https://img.shields.io/badge/dados-Compras.gov.br%20%C2%B7%20BrasilAPI-1F5FD6?style=flat-square)
 
 [**A proposta**](site/proposta.html) · [**Cota, o agente**](#-cota-o-agente-de-propostas) · [**Como rodar**](#-como-rodar) · [**Demo online**](#-demo-online-vercel) · [**Funcionalidades**](#-funcionalidades) · [**Telas**](#telas) · [**Dados reais**](#-dados-públicos-reais) · [**Atividade da Aula 04**](#-atividade-da-aula-04-protótipo-clicável) · [**PRD**](docs/prd.md) · [**Tech Design**](docs/design.md)
+
+<br>
+
+<table>
+<tr>
+<td align="center" width="33%"><a href="docs/ProcureRisk-Apresentacao.pdf"><b>📕 Apresentação em PDF</b></a><br><sub>a ideia em 12 páginas, com capa e telas</sub></td>
+<td align="center" width="33%"><a href="docs/plataforma.md"><b>🗺️ O que temos hoje</b></a><br><sub>mapa completo da plataforma</sub></td>
+<td align="center" width="33%"><a href="site/proposta.html"><b>🌐 A proposta</b></a><br><sub>a dor, o custo de errar e os números</sub></td>
+</tr>
+</table>
 
 <img src="docs/img/site.webp" alt="Página inicial do ProcureRisk com o cubo da identidade visual" width="100%">
 
@@ -121,6 +131,29 @@ flowchart LR
 | <img src="docs/img/painel.webp" alt="Início"><br>**Início:** o que precisa de atenção e o fluxo das compras | <img src="docs/img/proposta.webp" alt="A proposta"><br>**A proposta:** a dor, o custo de errar e os números |
 | <img src="docs/img/comparacao.webp" alt="Comparação"><br>**Comparação:** situação, motivos e ranking-base | <img src="docs/img/risco.webp" alt="Risco"><br>**Risco:** dois rankings lado a lado (CA12) |
 | <img src="docs/img/relatorio.webp" alt="Relatório"><br>**Relatório:** recomendação, alçada e evidências | <img src="docs/img/fornecedores.webp" alt="Fornecedores"><br>**Fornecedores:** CNPJ em base pública |
+| <img src="docs/img/caixa.webp" alt="Caixa de propostas"><br>**Caixa de propostas:** orçamentos do Gmail, só leitura | <img src="docs/img/precos.webp" alt="Preços de referência"><br>**Preços de referência:** compras públicas reais |
+| <img src="docs/img/cota-lendo.webp" alt="Cota lendo"><br>**Cota trabalhando:** selo "Cota lendo…" na proposta | <img src="docs/img/requisicoes.webp" alt="Requisições"><br>**Requisições:** situação, recomendação e alçada |
+
+<p align="center">
+<img src="docs/img/celular-site.webp" width="200" alt="Site no celular">&nbsp;&nbsp;
+<img src="docs/img/celular-proposta.webp" width="200" alt="Proposta no celular">&nbsp;&nbsp;
+<img src="docs/img/celular-inicio.webp" width="200" alt="Plataforma no celular">
+</p>
+
+### 🎨 Identidade visual v4
+
+<table>
+<tr>
+<td align="center" width="20%"><img src="docs/identidade/cubo.png" width="120" alt=""><br><sub><b>Cubo</b><br>cotação, risco e fornecedores</sub></td>
+<td align="center" width="20%"><img src="docs/identidade/cota-mascote.png" width="96" alt=""><br><sub><b>Cota</b><br>a agente que lê as propostas</sub></td>
+<td align="center" width="15%"><img src="docs/identidade/icone-email.png" width="56" alt=""><br><sub>receber</sub></td>
+<td align="center" width="15%"><img src="docs/identidade/icone-balanca.png" width="56" alt=""><br><sub>comparar</sub></td>
+<td align="center" width="15%"><img src="docs/identidade/icone-pessoas.png" width="56" alt=""><br><sub>aprovar</sub></td>
+<td align="center" width="15%"><img src="docs/identidade/icone-ia.png" width="56" alt=""><br><sub>IA</sub></td>
+</tr>
+</table>
+
+Fundo claro `#F2F6FC`, texto `#0B1638`, degradê `#12C2B9 → #1E88EE → #3A55EE`, destaque amarelo `#FFC21A`. Títulos em **Outfit**, texto em **Inter**. As artes originais estão em [`docs/identidade/`](docs/identidade/).
 
 ---
 
@@ -311,6 +344,9 @@ ProcureRisk/
 ├── exemplos/                   # PRD, pendências, pdf/ (orçamento em PDF), corpus/ (30 e-mails + gabarito do P1) estudo-de-caso/ (30 ofertas + envio pelo Gmail) ofertas/ (41 PDF + 39 CSV) e publicas/ (15 propostas reais)
 ├── schemas/                    # JSON Schema da requisição e das premissas de risco
 ├── docs/
+│   ├── ProcureRisk-Apresentacao.pdf  # apresentação da ideia (12 páginas)
+│   ├── plataforma.md           # o que temos hoje: mapa completo
+│   ├── apresentacao/           # fonte HTML do PDF e do banner
 │   ├── prd.md                  # requisitos, regras e critérios de aceite
 │   ├── design.md               # Tech Design
 │   ├── propostas-ia.md         # propostas de IA e agentes (P1–P7)
