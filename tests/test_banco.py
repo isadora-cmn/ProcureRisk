@@ -160,3 +160,13 @@ def test_migracao_com_erro_nao_deixa_nada_pela_metade(conexao, tmp_path):
         "SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema()").fetchall()}
     assert "ok_temporaria" in nomes
     assert "meio_caminho" not in nomes
+
+
+def test_probabilidade_guarda_6_casas_como_a_plataforma(conexao):
+    """A plataforma e o motor usam milionésimos (risk.ESCALA_P). O banco não pode arredondar p."""
+    from decimal import Decimal
+    prop = nova_proposta(conexao, nova_requisicao(conexao))
+    conexao.execute("INSERT INTO premissas_risco (proposta_id, probabilidade_atraso) VALUES (%s, %s)",
+                    (prop, Decimal("0.123456")))
+    p = conexao.execute("SELECT probabilidade_atraso FROM premissas_risco").fetchone()[0]
+    assert p == Decimal("0.123456")
