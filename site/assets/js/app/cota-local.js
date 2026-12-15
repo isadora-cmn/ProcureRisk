@@ -205,5 +205,36 @@
     return achados.length === 1 ? achados[0] : null;
   }
 
-  global.PRCotaLocal = { responder: responder, proposta: proposta, afirmativo: afirmativo, negativo: negativo, escolherDoc: escolherDoc, _norm: norm };
+  /* ---------- conversa simples (oi, obrigada, quem é você...) ----------
+     Respondida aqui, sem IA: a IA procura nos documentos e não sabe responder a um "oi". */
+  var ENCHIMENTO = ['chat', 'cota', 'ai', 'ae', 'ei', 'hey', 'e', 'tudo', 'bem', 'blz', 'beleza', 'ne', 'pessoal', 'amiga', 'amigo', 'querida'];
+  var CONVERSA = [
+    ['saudacao', /^(oi+|ola+|eai|eae|e ai|e ae|opa|salve|hello|hi|hey|bom dia|boa tarde|boa noite|oi oi)\b/],
+    ['comoVai', /\b(tudo bem|tudo bom|como vai|como voce esta|como vc esta|como ce ta|beleza)\b/],
+    ['obrigado', /\b(obrigad[oa]|obg|brigad[oa]|valeu|vlw|agradec\w*)\b/],
+    ['tchau', /\b(tchau|ate mais|ate logo|falou|flw|bye)\b/],
+    ['quem', /\b(quem (e|eh) voce|quem e vc|quem voce e|o que (voce|vc) (faz|sabe|pode)|para que (voce|vc) serve|pra que (voce|vc) serve|ajuda|help|como (voce|vc) funciona|o que da pra perguntar)\b/]
+  ];
+  function exemplosPerguntas() {
+    return '<ul><li><i>alguma empresa que vende sensor entrou em contato?</i></li><li><i>quais valores a Sigma Lab propôs?</i></li>' +
+      '<li><i>mostra quando a Alfa baixou o preço</i> (abre o Chronos)</li></ul>';
+  }
+  function conversa(q, nome) {
+    var w = palavras(q);
+    if (!w.length || w.length > 8) return null;
+    var qn = w.join(' ');
+    var tipos = CONVERSA.filter(function (c) { return c[1].test(qn); }).map(function (c) { return c[0]; });
+    if (!tipos.length) return null;
+    /* "oi, quais valores a Sigma propôs?" tem pergunta de verdade: não é só conversa */
+    var resto = w.filter(function (x) { return ENCHIMENTO.indexOf(x) < 0 && !CONVERSA.some(function (c) { return c[1].test(x); }); });
+    if (tipos.indexOf('quem') < 0 && resto.length > 2) return null;
+    var oi = 'Oi' + (nome ? ', ' + esc(nome) : '') + '!';
+    if (tipos.indexOf('quem') >= 0) return '<p>Sou a <b>Cota</b>, a assistente do ProcureRisk. Eu leio as propostas e os e-mails, mostro de onde saiu cada valor e ajudo a navegar pela linha do tempo da cotação. Quem calcula custo e recomendação é o motor de regras, não eu.</p><p>Experimente:</p>' + exemplosPerguntas();
+    if (tipos.indexOf('obrigado') >= 0) return '<p>De nada! Se precisar de mais alguma coisa, é só chamar.</p>';
+    if (tipos.indexOf('tchau') >= 0) return '<p>Até mais' + (nome ? ', ' + esc(nome) : '') + '! Boas compras.</p>';
+    if (tipos.indexOf('comoVai') >= 0) return '<p>' + (tipos.indexOf('saudacao') >= 0 ? oi + ' ' : '') + 'Tudo ótimo por aqui, obrigada por perguntar. Em que posso ajudar com as cotações?</p>' + exemplosPerguntas();
+    return '<p>' + oi + ' Em que posso ajudar? Pergunte sobre as propostas e os e-mails, por exemplo:</p>' + exemplosPerguntas();
+  }
+
+  global.PRCotaLocal = { conversa: conversa, responder: responder, proposta: proposta, afirmativo: afirmativo, negativo: negativo, escolherDoc: escolherDoc, _norm: norm };
 })(window);

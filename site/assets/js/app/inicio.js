@@ -399,6 +399,9 @@
       if (PRCotaLocal.afirmativo(q)) { chat.oferta = oferta; return responderLocal(r, '<p>De qual empresa? ' + oferta.docs.map(function (x) { return '<b>' + esc(x.nome) + '</b>'; }).join(', ') + '.</p>'); }
       if (PRCotaLocal.negativo(q)) return responderLocal(r, '<p>Tudo bem! Se precisar, é só pedir.</p>');
     }
+    /* 1b. Conversa simples (oi, obrigada, quem é você): resposta direta, sem IA. */
+    var papo = !ctx && PRCotaLocal.conversa(q, A.usuario && A.usuario.nome ? A.usuario.nome.split(' ')[0] : '');
+    if (papo) return responderLocal(r, papo);
     /* 2. Pergunta vinda da Nexus com a IA ligada: a IA explica e depois a Cota oferece o documento. */
     var ia = chat.ia && chat.ia.disponivel;
     if (ctx && ia) { r.ia = true; r.docs = [ctx]; return perguntarIA(q, r); }
