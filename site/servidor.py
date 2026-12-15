@@ -103,6 +103,8 @@ class Manipulador(SimpleHTTPRequestHandler):
         self.send_header("Referrer-Policy", "same-origin")
         if (self.path.split("?")[0] or "/").endswith((".html", "/")):
             self.send_header("Cache-Control", "no-store")
+        elif (self.path.split("?")[0]).endswith((".css", ".js")):
+            self.send_header("Cache-Control", "no-cache")  # confere a versão a cada visita: nada de estilo velho
         super().end_headers()
 
     def responder_json(self, status: int, corpo: bytes, cookie: str | None = None) -> None:
