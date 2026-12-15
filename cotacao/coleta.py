@@ -12,6 +12,7 @@ que costumam aparecer no fim do nome de um MEI são removidos.
 Uso (com o banco configurado e migrado; veja docs/decisoes/D09-banco-postgresql.md):
     python -m cotacao.coleta precos 464619 255181    # preços pagos para esses códigos CATMAT
     python -m cotacao.coleta fornecedores             # CNPJs que apareceram nesses preços
+    python -m cotacao.coleta fornecedores --atualizar # consulta de novo os já cadastrados
     python -m cotacao.coleta resumo                   # quantos preços e a mediana por CATMAT
 """
 from __future__ import annotations
@@ -279,6 +280,13 @@ def cnpjs_sem_cadastro(conexao, limite: int | None = None) -> list[str]:
     return cnpjs[:limite] if limite else cnpjs
 
 
+def cnpjs_cadastrados(conexao, limite: int | None = None) -> list[str]:
+    """CNPJs já gravados, do consultado há mais tempo para o mais recente (para --atualizar)."""
+    cnpjs = [linha[0] for linha in conexao.execute(
+        "SELECT cnpj FROM fornecedores ORDER BY consultado_em, cnpj").fetchall()]
+    return cnpjs[:limite] if limite else cnpjs
+
+
 def gravar_fornecedor(conexao, fornecedor: Fornecedor) -> None:
     """Grava o fornecedor; se ele já existir, atualiza os dados e a data da consulta."""
     atualizar = ", ".join(f"{c} = EXCLUDED.{c}" for c in _COLUNAS_FORNECEDOR if c != "cnpj")
@@ -315,6 +323,8 @@ def main(argv: list[str] | None = None, http: Http = obter_json, pausa: float = 
     p_precos.add_argument("--paginas", type=int, default=3, help="páginas de 100 registros por código (padrão: 3)")
     p_forn = comandos.add_parser("fornecedores", help="consulta na BrasilAPI os CNPJs que apareceram nos preços")
     p_forn.add_argument("--limite", type=int, default=50, help="máximo de CNPJs por vez (padrão: 50)")
+    p_forn.add_argument("--atualizar", action="store_true",
+                        help="consulta de novo os fornecedores já cadastrados (ex.: para trazer o e-mail comercial)")
     comandos.add_parser("resumo", help="quantos preços e a mediana por CATMAT")
     args = parser.parse_args(argv)
 
@@ -338,7 +348,8 @@ def main(argv: list[str] | None = None, http: Http = obter_json, pausa: float = 
                     print(f"CATMAT {codigo}: {len(precos)} preço(s) lido(s), {novos} novo(s) no banco.")
 
             elif args.comando == "fornecedores":
-                pendentes = cnpjs_sem_cadastro(conexao, args.limite)
+                pendentes = (cnpjs_cadastrados(conexao, args.limite) if args.atualizar
+                             else cnpjs_sem_cadastro(conexao, args.limite))
                 gravados = 0
                 for i, cnpj in enumerate(pendentes):
                     if i:

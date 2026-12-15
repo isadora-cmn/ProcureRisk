@@ -239,3 +239,24 @@ def test_resumo_mediana_exata_em_decimal(conexao):  # noqa: F811
     _, total, mediana, *_ = coleta.resumo(conexao)[0]
     assert total == 2
     assert isinstance(mediana, Decimal) and mediana == Decimal("75.01725")
+
+
+def test_atualizar_consulta_de_novo_os_ja_cadastrados(conexao, monkeypatch, capsys):  # noqa: F811
+    esquema = conexao.execute("SELECT current_schema()").fetchone()[0]
+    base = banco.url("DATABASE_URL_TESTE", obrigatoria=False)
+    separador = "&" if "?" in base else "?"
+    monkeypatch.setenv("DATABASE_URL", f"{base}{separador}options=-csearch_path%3D{esquema}")
+    sem_email = dict(BRASILAPI, email=None)
+    respostas = {"brasilapi": sem_email}
+
+    def http(url, cabecalhos):
+        return respostas["brasilapi"] if "brasilapi" in url else RESPOSTA
+    coleta.main(["precos", CATMAT], http=http, pausa=0)
+    coleta.main(["fornecedores"], http=http, pausa=0)
+    assert conexao.execute("SELECT count(*) FROM fornecedores WHERE email_comercial IS NOT NULL").fetchone()[0] == 0
+    respostas["brasilapi"] = BRASILAPI
+    assert coleta.main(["fornecedores"], http=http, pausa=0) == 0          # sem --atualizar: nada pendente
+    assert "0 de 0" in capsys.readouterr().out
+    assert coleta.main(["fornecedores", "--atualizar"], http=http, pausa=0) == 0
+    assert "2 de 2" in capsys.readouterr().out
+    assert conexao.execute("SELECT count(*) FROM fornecedores WHERE email_comercial IS NOT NULL").fetchone()[0] == 2
