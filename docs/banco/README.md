@@ -37,3 +37,44 @@ A plataforma continua funcionando sem banco. A demo online não tem servidor e s
 | Testes automáticos do banco e do robô | 62 |
 
 <sub>Coleta feita em 15/12/2026. O banco não vai para o Git: quem rodar o robô monta o seu, com os dados do dia.</sub>
+
+## 2. Arquitetura
+
+```mermaid
+flowchart LR
+    subgraph fontes["Fontes de dados"]
+        compras["Compras.gov.br<br/>preços pagos pelo governo"]
+        brasilapi["BrasilAPI<br/>CNPJ na Receita Federal"]
+        exemplos["Pasta exemplos/<br/>requisições e e-mails do projeto"]
+    end
+
+    robo{{"Robô de coleta<br/>cotacao/coleta.py"}}
+    filtro["Filtro de privacidade<br/>tira CPF, nomes de pessoas,<br/>sócios e telefones"]
+    banco[("PostgreSQL<br/>11 tabelas")]
+    migracoes["Migrações SQL<br/>banco/migracoes/"]
+    pgadmin["pgAdmin<br/>consultas e DER"]
+    plataforma["Plataforma e API<br/>site/servidor.py"]
+
+    compras --> robo
+    brasilapi --> robo
+    exemplos --> robo
+    robo --> filtro --> banco
+    migracoes -->|criam e atualizam as tabelas| banco
+    pgadmin --- banco
+    banco -.->|próximo passo| plataforma
+```
+
+Como os dados chegam ao banco:
+
+1. As **migrações** criam e atualizam as tabelas. Cada uma roda uma única vez e fica registrada.
+2. O **robô de coleta** busca os dados nas fontes, passa tudo pelo filtro de privacidade e grava no banco.
+3. O **pgAdmin** serve para consultar os dados e gerar o DER.
+4. A **plataforma** ainda busca os preços direto nas APIs e guarda as análises no navegador. Ligar a plataforma ao banco é o próximo passo ([seção 14](#14-limitações-e-próximos-passos)).
+
+| Arquivo | Papel |
+|---|---|
+| `cotacao/banco.py` | Conexão, migrações e o comando `python -m cotacao.banco` |
+| `cotacao/coleta.py` | Robô de coleta: preços, fornecedores e o comando `python -m cotacao.coleta` |
+| `cotacao/coleta_emails.py` | Parte do robô que carrega as requisições e os e-mails do projeto |
+| `banco/migracoes/*.sql` | O esquema do banco, em ordem |
+| `tests/test_banco.py`, `tests/test_coleta.py`, `tests/test_coleta_emails.py` | Testes automáticos |
