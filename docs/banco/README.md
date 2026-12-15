@@ -374,3 +374,49 @@ O projeto segue os princípios da LGPD (Lei 13.709/2018), principalmente **final
 | Separação | Dado fictício marcado e separado do real (`natureza`) |
 
 Os testes automáticos conferem esses cuidados: CPF no nome, pessoa física, sócios, telefones e e-mails pessoais ([seção 11](#11-qualidade-e-testes)).
+
+## 9. Segurança
+
+- **Senha fora do código:** a conexão vem de `DATABASE_URL`, no arquivo `.env`, que está no `.gitignore`. O `.env.example` só tem o modelo, sem senha.
+- **Senha escondida nos erros:** quando a conexão falha, a mensagem mostra o endereço com a senha trocada por `***`.
+- **Banco fora do Git:** o banco, os dumps e os backups (`*.dump`, `*.backup`, `*.sql.gz`, `dumps/`) estão no `.gitignore`.
+- **Usuário próprio:** o projeto usa o usuário `procurerisk`, dono só dos bancos do projeto, e não o administrador `postgres`.
+- **Consultas parametrizadas:** os valores vão separados do SQL (`%s` do psycopg), o que evita injeção de SQL.
+- **Migração inteira ou nada:** cada migração roda numa transação. Se der erro, nada fica pela metade.
+- **Teste não toca no banco real:** os testes usam outro banco (`DATABASE_URL_TESTE`) e um esquema temporário, apagado no fim.
+
+## 10. Migrações
+
+O esquema evolui por arquivos SQL numerados em `banco/migracoes/`. Cada um roda uma única vez, em ordem, e fica registrado em `migracoes_aplicadas`. **Uma migração já aplicada nunca é editada:** toda mudança entra como um arquivo novo.
+
+| Migração | O que faz | Autoria |
+|---|---|---|
+| `001_requisicoes.sql` | Requisições e requisitos | Isadora |
+| `002_propostas.sql` | Propostas, conferência dos requisitos e evidências | Isadora |
+| `003_riscos_decisoes.sql` | Premissas de risco e decisões | Isadora |
+| `004_probabilidade_6_casas.sql` | p com 6 casas, como a plataforma | Alessandra |
+| `005_dados_publicos.sql` | Fornecedores e preços públicos | Isadora |
+| `006_emails.sql` | E-mail comercial e e-mails de propostas | Isadora |
+| `007_natureza_requisicoes.sql` | Requisição fictícia separada da real | Alessandra |
+
+```bash
+python -m cotacao.banco status    # o que já foi aplicado e o que falta
+python -m cotacao.banco migrar    # aplica o que falta
+```
+
+## 11. Qualidade e testes
+
+São **62 testes automáticos** em `tests/test_banco.py`, `tests/test_coleta.py` e `tests/test_coleta_emails.py`. Eles conferem que:
+
+- as migrações rodam em ordem, uma vez só, e uma migração com erro não deixa nada pela metade;
+- o banco recusa dado errado (quantidade 0, p fora de 0 a 1, CNPJ fora do formato) e guarda `NULL` em vez de 0;
+- o robô lê as APIs com respostas simuladas, sem internet, e não duplica nada ao rodar de novo;
+- os cuidados de privacidade funcionam (CPF, pessoa física, sócios, telefones, e-mail pessoal);
+- a mediana é exata, sem `float`.
+
+```bash
+# no .env: DATABASE_URL_TESTE=postgresql://procurerisk:SUA_SENHA@localhost:5432/procurerisk_teste
+python -m pytest tests/test_banco.py tests/test_coleta.py tests/test_coleta_emails.py
+```
+
+Sem `DATABASE_URL_TESTE`, os testes que precisam do banco são pulados e o resto continua passando.
