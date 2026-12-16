@@ -37,7 +37,7 @@ A plataforma continua funcionando sem banco. A demo online não tem servidor e s
 | Fornecedores consultados na Receita | 34 |
 | E-mails de propostas | 164 (15 públicos reais e 149 fictícios) |
 | Requisições de exemplo | 9, marcadas como fictícias |
-| Testes automáticos do banco, do robô, do robô automático, do registro de eventos, das análises, dos e-mails e dos preços e fornecedores na plataforma | 146 |
+| Testes automáticos do banco, do robô, do robô automático, do registro de eventos, das análises, dos e-mails e dos preços e fornecedores na plataforma | 147 |
 
 <sub>Coleta feita em 15/12/2026. O banco não vai para o Git: quem rodar o robô monta o seu, com os dados do dia.</sub>
 
@@ -518,7 +518,7 @@ python -m cotacao.banco migrar    # aplica o que falta
 
 ## 11. Qualidade e testes
 
-São **146 testes automáticos** em `tests/test_banco.py`, `tests/test_coleta.py`, `tests/test_coleta_emails.py`, `tests/test_eventos.py`, `tests/test_precos_banco.py`, `tests/test_fornecedores_banco.py`, `tests/test_robo_automatico.py`, `tests/test_analises_banco.py`, `tests/test_sincronia.py`, `tests/test_emails_banco.py` e `tests/test_emails_banco_tela.py` (os de sincronia e de tela abrem o navegador, Edge ou Chrome, e precisam do Playwright). Eles conferem que:
+São **147 testes automáticos** em `tests/test_banco.py`, `tests/test_coleta.py`, `tests/test_coleta_emails.py`, `tests/test_eventos.py`, `tests/test_precos_banco.py`, `tests/test_fornecedores_banco.py`, `tests/test_robo_automatico.py`, `tests/test_analises_banco.py`, `tests/test_sincronia.py`, `tests/test_emails_banco.py` e `tests/test_emails_banco_tela.py` (os de sincronia e de tela abrem o navegador, Edge ou Chrome, e precisam do Playwright). Eles conferem que:
 
 - as migrações rodam em ordem, uma vez só, e uma migração com erro não deixa nada pela metade;
 - o banco recusa dado errado (quantidade 0, p fora de 0 a 1, CNPJ fora do formato) e guarda `NULL` em vez de 0;

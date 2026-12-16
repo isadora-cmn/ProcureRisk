@@ -45,6 +45,23 @@ def test_simulados_mostra_os_emails_do_codigo_e_importa(srv, conexao, navegador,
     assert not pg.erros
 
 
+def test_proposta_removida_pode_ser_importada_de_novo(srv, conexao, navegador, monkeypatch):  # noqa: F811
+    url, _ = srv
+    carregar(conexao)
+    conexao.commit()
+    no_esquema(conexao, monkeypatch)
+    pg = pessoa(navegador, url, _entrar(url))
+    id_ = abrir_passo_2(pg, "REQ-201")
+    assert esperar(lambda: linhas(pg) == 10)
+    botao = '#painel-emails-banco [data-act="banco-email-importar"][data-cod="201-01-alfa"]'
+    pg.click(botao)
+    assert esperar(lambda: pg.evaluate(f"PRDados.obterAnalise('{id_}').propostas.length") == 1)
+    pg.evaluate(f"var a = PRDados.obterAnalise('{id_}'); a.propostas = []; PRDados.salvarAnalise(a); PRApp.rerender()")
+    assert esperar(lambda: pg.locator(botao).count() == 1)
+    pg.click(botao)
+    assert esperar(lambda: pg.evaluate(f"PRDados.obterAnalise('{id_}').propostas.length") == 1)
+
+
 def test_simulados_sem_emails_do_codigo_diz_onde_ha(srv, conexao, navegador, monkeypatch):  # noqa: F811
     url, _ = srv
     carregar(conexao)
