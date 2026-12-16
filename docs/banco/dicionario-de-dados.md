@@ -1,6 +1,6 @@
 # Dicionário de dados
 
-Todas as tabelas e colunas do banco do ProcureRisk, conferidas no banco depois de aplicar as 9 migrações. A visão geral e o DER estão em [docs/banco](README.md).
+Todas as tabelas e colunas do banco do ProcureRisk, conferidas no banco depois de aplicar as 10 migrações. A visão geral e o DER estão em [docs/banco](README.md).
 
 **Como ler:** "Obrigatória: não" quer dizer que a coluna aceita `NULL`. Pela regra D04, `NULL` significa "não informado" e nunca é trocado por 0. Os mesmos textos estão no próprio banco (`COMMENT ON`) e aparecem no pgAdmin, em **Properties** de cada tabela.
 
@@ -260,6 +260,26 @@ Registro de eventos do Chronos Espacial: cada mudança que o navegador registrou
 | `versao_regras` | `text` | não | Versão do motor de regras naquele momento | `2.0` |
 | `dados` | `jsonb` | sim | O evento completo, como o navegador gravou: valores antes e depois, fonte e trecho de evidência | `{"campo": "preco", "antes": "410,00", "depois": "379,00", ...}` |
 | `gravado_em` | `timestamptz` | sim | Quando chegou ao banco (padrão: agora) | `2026-12-15 18:02:02-03` |
+
+## Análises da plataforma
+
+### analises
+
+As análises da plataforma (requisição, propostas, riscos e passo), como estão na tela. Guarda rascunho também, porque as tabelas do núcleo da cotação só aceitam requisição completa.
+
+- **Quem preenche:** o servidor, quando a plataforma grava uma análise com login e com banco configurado (`POST /api/analises`, em `cotacao/analises_banco.py`).
+- **Chave primária:** `id`. **Índice:** `modo`, `atualizada_em`.
+- **Regras:** simulados e reais nunca se misturam, e uma análise não troca de modo. Cada gravação sobe a `versao`; quem grava com versão velha recebe conflito, para não apagar a mudança da outra pessoa. Antes de gravar, CPF, telefone e e-mail viram pontos do mesmo tamanho, e a proposta que veio do Gmail perde o texto inteiro e o remetente (seção 8 da [documentação do banco](README.md#8-privacidade-e-lgpd)).
+- **Migração:** 010.
+
+| Coluna | Tipo | Obrigatória | Descrição | Exemplo |
+|---|---|:---:|---|---|
+| `id` | `text` | sim | O mesmo id da análise no navegador (letras, números, `-` e `_`, até 64) | `EX-M4K2P9ABC` |
+| `modo` | `text` | sim | `simulados` (e-mails criados pela dupla) ou `reais` (propostas públicas) | `reais` |
+| `documento` | `jsonb` | sim | A análise inteira em JSON, sem dados pessoais | `{"requisicao": {"codigo": "REQ-PUB-01", ...}, "propostas": [...]}` |
+| `versao` | `integer` | sim | Sobe 1 a cada gravação. Começa em 1 | `3` |
+| `criada_em` | `timestamptz` | sim | Quando a análise chegou ao banco (padrão: agora) | `2026-12-16 16:20:00-03` |
+| `atualizada_em` | `timestamptz` | sim | Última gravação (padrão: agora) | `2026-12-16 16:45:00-03` |
 
 ## Controle
 
