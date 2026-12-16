@@ -45,6 +45,19 @@ def test_mascara_dentro_de_listas_e_objetos_e_mantem_as_posicoes():
     assert limpo["propostas"][0]["cnpj"] == "11.222.333/0001-81"
 
 
+def test_proposta_do_gmail_vai_sem_o_texto_inteiro_e_sem_o_remetente():
+    doc = analise()
+    doc["propostas"].append(dict(doc["propostas"][0], id="P-2", texto="E-mail com informação comercial",
+                                 origemEmail={"id": "18c2f0a1b2", "remetente": "vendas@empresa.com.br", "assunto": "Proposta"}))
+    doc["propostas"].append(dict(doc["propostas"][0], id="P-3", origemEmail={"id": "demo-P-3", "assunto": "Proposta (fictícia)"}))
+    limpo = ab.sem_email_do_gmail(doc)
+    gmail, demo = limpo["propostas"][1], limpo["propostas"][2]
+    assert gmail["texto"] is None and gmail["textoSoNoNavegador"] is True
+    assert gmail["origemEmail"] == {"id": "18c2f0a1b2", "assunto": "Proposta"} and gmail["evidencias"]
+    assert demo["texto"] == doc["propostas"][0]["texto"] and "textoSoNoNavegador" not in demo
+    assert limpo["propostas"][0] == doc["propostas"][0] and doc["propostas"][1]["texto"]   # o original não muda
+
+
 @pytest.mark.parametrize("modo, doc, erro", [
     ("outro", analise(), "Modo"), ("reais", [], "objeto"), ("reais", {"id": "com espaço"}, "Id"),
     ("reais", {"id": "EX-1", "texto": "x" * (ab.LIMITE_BYTES + 1)}, "grande"),
@@ -74,6 +87,14 @@ def test_grava_sem_dados_pessoais(conexao):  # noqa: F811
     ab.salvar(conexao, "reais", analise("EX-LGPD", texto="Att. vendas, tel. (11) 98765-4321, CPF 123.456.789-09"))
     texto = conexao.execute("SELECT documento::text FROM analises WHERE id = 'EX-LGPD'").fetchone()[0]
     assert "98765" not in texto and "123.456" not in texto
+
+
+def test_texto_do_gmail_nao_chega_ao_banco(conexao):  # noqa: F811
+    doc = analise("EX-GMAIL", texto="Segredo comercial do e-mail")
+    doc["propostas"][0]["origemEmail"] = {"id": "18c2f0a1b2", "remetente": "vendas@empresa.com.br"}
+    ab.salvar(conexao, "simulados", doc)
+    texto = conexao.execute("SELECT documento::text FROM analises WHERE id = 'EX-GMAIL'").fetchone()[0]
+    assert "Segredo comercial" not in texto and "vendas@" not in texto
 
 
 def test_cada_gravacao_sobe_a_versao(conexao):  # noqa: F811

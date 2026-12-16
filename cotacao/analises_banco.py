@@ -6,7 +6,8 @@ para não apagar a mudança que a outra pessoa acabou de fazer.
 
 Privacidade (LGPD): CPF, telefone e e-mail viram pontos do mesmo tamanho em qualquer texto da
 análise. O tamanho igual mantém certas as posições das evidências (o trecho de onde saiu cada valor).
-O CNPJ fica, porque é da empresa.
+O CNPJ fica, porque é da empresa. E-mail real do Gmail nunca vai para o banco (docs/banco, seção 8):
+da proposta que veio de lá ficam os valores lidos e as evidências, sem o texto inteiro e sem o remetente.
 """
 from __future__ import annotations
 
@@ -54,6 +55,22 @@ def mascarar(valor: Any) -> Any:
     return valor
 
 
+def sem_email_do_gmail(documento: dict[str, Any]) -> dict[str, Any]:
+    """Tira o texto inteiro e o remetente das propostas importadas do Gmail. Os exemplos
+    fictícios do Chronos (id "demo-...") não são do Gmail e ficam como estão."""
+    propostas = documento.get("propostas")
+    if not isinstance(propostas, list):
+        return documento
+    novas = []
+    for p in propostas:
+        origem = p.get("origemEmail") if isinstance(p, dict) else None
+        if isinstance(origem, dict) and not str(origem.get("id") or "").startswith("demo-"):
+            p = dict(p, texto=None, textoSoNoNavegador=True,
+                     origemEmail={k: v for k, v in origem.items() if k != "remetente"})
+        novas.append(p)
+    return dict(documento, propostas=novas)
+
+
 def conferir(modo: Any, documento: Any) -> None:
     if modo not in MODOS:
         raise AnaliseInvalida("Modo inválido: use simulados ou reais.")
@@ -87,7 +104,7 @@ def salvar(conexao, modo: str, documento: dict[str, Any], versao: int | None = N
     """Grava a análise. Sem versão, só cria (se já existir, é Conflito); com versão, só atualiza
     se o banco ainda estiver nela. Devolve a análise gravada, com a versão nova."""
     conferir(modo, documento)
-    limpo = json.dumps(mascarar(documento), ensure_ascii=False)
+    limpo = json.dumps(mascarar(sem_email_do_gmail(documento)), ensure_ascii=False)
     with conexao.transaction():
         atual = conexao.execute("SELECT modo, versao FROM analises WHERE id = %s FOR UPDATE",
                                 (documento["id"],)).fetchone()
