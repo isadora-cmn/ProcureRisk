@@ -37,7 +37,7 @@ A plataforma continua funcionando sem banco. A demo online não tem servidor e s
 | Fornecedores consultados na Receita | 34 |
 | E-mails de propostas | 164 (15 públicos reais e 149 fictícios) |
 | Requisições de exemplo | 9, marcadas como fictícias |
-| Testes automáticos do banco, do robô, do registro de eventos e dos preços e fornecedores na plataforma | 86 |
+| Testes automáticos do banco, do robô, do robô automático, do registro de eventos e dos preços e fornecedores na plataforma | 91 |
 
 <sub>Coleta feita em 15/12/2026. O banco não vai para o Git: quem rodar o robô monta o seu, com os dados do dia.</sub>
 
@@ -475,7 +475,7 @@ python -m cotacao.banco migrar    # aplica o que falta
 
 ## 11. Qualidade e testes
 
-São **86 testes automáticos** em `tests/test_banco.py`, `tests/test_coleta.py`, `tests/test_coleta_emails.py`, `tests/test_eventos.py`, `tests/test_precos_banco.py` e `tests/test_fornecedores_banco.py`. Eles conferem que:
+São **91 testes automáticos** em `tests/test_banco.py`, `tests/test_coleta.py`, `tests/test_coleta_emails.py`, `tests/test_eventos.py`, `tests/test_precos_banco.py`, `tests/test_fornecedores_banco.py` e `tests/test_robo_automatico.py`. Eles conferem que:
 
 - as migrações rodam em ordem, uma vez só, e uma migração com erro não deixa nada pela metade;
 - o banco recusa dado errado (quantidade 0, p fora de 0 a 1, CNPJ fora do formato) e guarda `NULL` em vez de 0;
@@ -485,11 +485,12 @@ São **86 testes automáticos** em `tests/test_banco.py`, `tests/test_coleta.py`
 - o registro de eventos grava uma vez só, recusa lote com evento inválido, não aceita alteração nem apagamento, e as rotas exigem login;
 - a rota de preços usa o banco quando há dados recentes, guarda o que vem da API pública sem dado pessoal, cai para o banco quando a API está fora do ar e, sem banco, funciona como antes;
 - coletar de novo um preço que já existe renova o `visto_em` sem mudar a data de chegada, e a resposta da API também chega à tela sem nome nem CPF de pessoa física;
-- a rota de fornecedores exige login, lista as empresas não ativas primeiro, conta as vendas ao governo e, sem banco, responde 503; o preço traz a situação do vendedor na Receita.
+- a rota de fornecedores exige login, lista as empresas não ativas primeiro, conta as vendas ao governo e, sem banco, responde 503; o preço traz a situação do vendedor na Receita;
+- o robô automático pega o endereço do banco só do segredo do GitHub, só lê o repositório e roda os mesmos comandos desta documentação; o resumo mostra a hora no fuso do computador, mesmo com o Supabase respondendo em UTC.
 
 ```bash
 # no .env: DATABASE_URL_TESTE=postgresql://procurerisk:SUA_SENHA@localhost:5432/procurerisk_teste
-python -m pytest tests/test_banco.py tests/test_coleta.py tests/test_coleta_emails.py tests/test_eventos.py tests/test_precos_banco.py tests/test_fornecedores_banco.py
+python -m pytest tests/test_banco.py tests/test_coleta.py tests/test_coleta_emails.py tests/test_eventos.py tests/test_precos_banco.py tests/test_fornecedores_banco.py tests/test_robo_automatico.py
 ```
 
 Sem `DATABASE_URL_TESTE`, os testes que precisam do banco são pulados e o resto continua passando.
