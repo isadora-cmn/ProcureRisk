@@ -571,7 +571,25 @@ Quando chegar código novo na `main`:
 4. Rode o robô de novo para trazer os dados mais recentes. Ele não duplica nada.
 5. Ligue o servidor de novo: `cd site` e `python servidor.py`.
 
-No Supabase, só uma pessoa precisa fazer os passos 3 e 4, porque o banco é o mesmo para as duas.
+No Supabase, só uma pessoa precisa fazer os passos 3 e 4, porque o banco é o mesmo para as duas. Com o robô automático ligado, nem isso: ele aplica as migrações novas e roda a coleta sozinho.
+
+### Robô automático (GitHub Actions)
+
+Com o banco no Supabase, o robô roda sozinho no GitHub **segunda, quarta e sexta, às 6h17 de Brasília** (arquivo `.github/workflows/robo-coleta.yml`). Ele aplica as migrações novas e roda os mesmos comandos dos passos comuns: preços, fornecedores, e-mails e resumo. Rodar de tempos em tempos também deixa o projeto ativo, porque o plano grátis do Supabase pausa depois de 1 semana sem uso.
+
+**Para ligar** (uma vez só, por quem é dona do repositório):
+
+1. No GitHub, abra o repositório e vá em **Settings → Secrets and variables → Actions**.
+2. Clique em **New repository secret**.
+3. Em **Name**, escreva `DATABASE_URL`.
+4. Em **Secret**, cole o endereço do Supabase, o mesmo do `.env`, **sem** o `DATABASE_URL=` do começo.
+5. Clique em **Add secret**.
+
+**Para rodar na hora:** aba **Actions** → **Robô de coleta** → **Run workflow**.
+
+**Para ver como foi:** na aba **Actions**, cada rodada aparece com ✅ ou ❌. Clique nela e abra o passo **Resumo** para ver quantos preços o banco tem. Se um passo falhar (por exemplo, uma API do governo fora do ar), os outros rodam mesmo assim, e a rodada fica com ❌ para alguém olhar.
+
+O endereço com a senha nunca aparece nos registros: o GitHub esconde o valor do segredo, e o robô só mostra o endereço com a senha trocada por `***`. Sem o segredo, o robô para no primeiro passo e explica o que falta.
 
 ## 13. Consultas de exemplo
 
