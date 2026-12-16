@@ -20,16 +20,17 @@
   function chave(a) { return DB.modo() + '|' + (DB.modo() === 'reais' ? '' : (a.requisicao.codigo || '').trim().toUpperCase()); }
 
   function carregar(a, forcar) {
-    var k = chave(a);
-    if (cache[k] && !forcar) return cache[k];
+    var k = chave(a), c = cache[k];
+    if (c && !forcar && (c.carregando || Date.now() - c.em < 60000)) return c;   // depois de 1 minuto, lê de novo
     cache[k] = { carregando: true };
     var url = 'api/emails?modo=' + encodeURIComponent(DB.modo()) + '&codigo=' + encodeURIComponent((a.requisicao.codigo || '').trim());
     fetch(url, { cache: 'no-store' })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { st: r.status, d: d }; }); })
       .then(function (x) {
         cache[k] = x.st === 200 ? { dados: x.d } : x.st === 404 ? { semServidor: true } : { erro: x.d.erro || 'O servidor respondeu com erro (' + x.st + ').', semBanco: !!x.d.semBanco };
+        cache[k].em = Date.now();
       })
-      .catch(function () { cache[k] = { semServidor: true }; })
+      .catch(function () { cache[k] = { semServidor: true, em: Date.now() }; })
       .then(function () { var painel = document.getElementById('painel-emails-banco'); if (painel) painel.remove(); encaixar(); });
     return cache[k];
   }
@@ -86,6 +87,8 @@
   }
 
   function importar(a, e) {
+    var id = 'banco-' + e.codigo;   // removida da análise antes: pode entrar de novo
+    if (a.gmail && Array.isArray(a.gmail.itens) && !jaNaAnalise(a, e)) a.gmail.itens = a.gmail.itens.filter(function (x) { return x !== id; });
     return A.importarDoGmail(a, { id: 'banco-' + e.codigo, texto: e.texto, arquivo: e.anexo || e.codigo + '.txt', assunto: e.assunto || '', data: null });
   }
   function acharEmail(a, codigo) {
@@ -112,6 +115,6 @@
   };
 
   new MutationObserver(encaixar).observe(A.view, { childList: true });
-  global.addEventListener('hashchange', function () { setTimeout(encaixar, 0); });
+  global.addEventListener('hashchange', function () { cache = {}; setTimeout(encaixar, 0); });   // abrir a tela de novo lê o banco de novo
   encaixar();
 })(window);
