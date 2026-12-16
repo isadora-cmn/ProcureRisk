@@ -20,7 +20,8 @@ from typing import Any, Callable
 from cotacao import banco, coleta
 
 DIAS_RECENTE = 7
-FONTE = "Banco de dados local (preços do Compras.gov.br guardados pelo robô de coleta)"
+FONTE = ("Banco de dados local: todos os preços do Compras.gov.br já guardados para este código pelo robô "
+         "de coleta e pela plataforma. A API mostra até 100 por consulta, por isso a amostra pode ser maior")
 AVISO_API_FORA = "A API pública não respondeu agora. Estes são os preços que o banco já tinha."
 
 _SQL_PRECOS = """
