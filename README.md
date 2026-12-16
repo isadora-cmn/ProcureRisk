@@ -219,6 +219,36 @@ Bases de teste: [30 e-mails anotados](exemplos/corpus), [estudo de caso](docs/es
 | <img src="site/assets/img/logo-simbolo.png" width="28" alt=""> | [Gmail](docs/gmail.md) · [Dados públicos](docs/publicas.md) | Integrações e fontes reais |
 | 🗄️ | [Banco de dados](docs/banco/README.md) · [Dicionário de dados](docs/banco/dicionario-de-dados.md) | PostgreSQL, DER, robô de coleta, LGPD e segurança |
 
+<a id="banco"></a>
+
+### 🤖 Robô de coleta e banco de dados
+
+O **robô de coleta** é um programa em Python que traz dados reais para o ProcureRisk. **Ele só usa dados públicos e abertos**, que o próprio governo publica para qualquer pessoa consultar: o Portal de Dados Abertos do Compras.gov.br e o cadastro público de empresas (CNPJ) da Receita Federal, acessado pela BrasilAPI. Antes de gravar, ele tira os dados pessoais, seguindo os cuidados da LGPD.
+
+**Os dados se atualizam a cada coleta:** cada vez que o robô roda, ele traz o que é novo, renova a data do que já existia e não repete nada. Até agora ele trouxe **48 preços reais**, **34 empresas** e **164 e-mails** (15 públicos reais e 149 fictícios, criados para teste).
+
+<details>
+<summary><b>Como o robô trabalha (5 passos)</b></summary>
+
+1. Busca no **Compras.gov.br** os preços que órgãos públicos pagaram por um item (pelo código CATMAT).
+2. Consulta na **BrasilAPI** o cadastro de cada empresa que vendeu: situação na Receita, porte e atividade.
+3. Lê os **e-mails de propostas** do projeto, junto com o texto dos anexos em PDF.
+4. **Tira os dados pessoais**: CPF, nome de pessoa física, sócios, telefones e e-mail pessoal.
+5. **Grava tudo no banco**, com a fonte e a data de cada dado, sem duplicar.
+
+</details>
+
+Tudo fica num banco **PostgreSQL** opcional, com 12 tabelas, administrado pelo pgAdmin.
+
+| Documento | O que mostra |
+|---|---|
+| [Robô de coleta](docs/coleta-dados-publicos.md) | Como o robô funciona, os itens coletados e as consultas |
+| [Documentação do banco](docs/banco/README.md) | Visão geral, arquitetura, regras, migrações e testes |
+| [DER](docs/banco/README.md#3-der) | O desenho das tabelas e das ligações, com a imagem do pgAdmin |
+| [Dicionário de dados](docs/banco/dicionario-de-dados.md) | Cada tabela e coluna explicada |
+| [Privacidade e LGPD](docs/banco/README.md#8-privacidade-e-lgpd) | O que nunca é guardado e por quê |
+| [Decisão D09](docs/decisoes/D09-banco-postgresql.md) | Por que escolhemos o PostgreSQL |
+
 <a id="regras"></a>
 <details>
 <summary><b>🧮 Regras de negócio</b></summary>
@@ -246,22 +276,6 @@ Bases de teste: [30 e-mails anotados](exemplos/corpus), [estudo de caso](docs/es
 Para testar: CATMAT `464619` (termo-higrômetro) e `255181` (pirômetro). Os dados públicos são **referência, nunca regra**: não mudam o ranking (D08).
 
 O **robô de coleta** grava esses dados no banco, com a fonte e a data de cada registro ([Banco de dados](#banco)).
-
-</details>
-
-<a id="banco"></a>
-<details>
-<summary><b>🗄️ Banco de dados e robô de coleta</b></summary>
-
-Banco **PostgreSQL** opcional, com 12 tabelas: requisições, propostas, riscos e decisões, os dados públicos reais trazidos pelo **robô de coleta** (preços do Compras.gov.br e fornecedores da BrasilAPI) e o registro de eventos do Chronos, só de acréscimo. Cada dado guarda a fonte e a data, e nenhum CPF, sócio, telefone ou e-mail pessoal é gravado.
-
-```bash
-pip install -e ".[banco]"                 # e DATABASE_URL no .env
-python -m cotacao.banco migrar            # cria as tabelas
-python -m cotacao.coleta precos 464619    # roda o robô de coleta
-```
-
-DER, dicionário de dados, privacidade e segurança em [`docs/banco`](docs/banco/README.md). Responsável: Isadora.
 
 </details>
 
