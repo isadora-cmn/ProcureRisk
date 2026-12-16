@@ -4,8 +4,10 @@ Nenhum teste acessa a internet: as respostas das APIs são gravadas aqui, com os
 campos do manual da API do Compras.gov.br e da BrasilAPI. Os testes que gravam no banco
 usam a mesma fixture `conexao` de tests/test_banco.py (esquema temporário, apagado no fim).
 """
+import time
 import urllib.parse
 from dataclasses import asdict
+from datetime import datetime, timezone
 from decimal import Decimal
 
 import pytest
@@ -260,3 +262,15 @@ def test_atualizar_consulta_de_novo_os_ja_cadastrados(conexao, monkeypatch, caps
     assert coleta.main(["fornecedores", "--atualizar"], http=http, pausa=0) == 0
     assert "2 de 2" in capsys.readouterr().out
     assert conexao.execute("SELECT count(*) FROM fornecedores WHERE email_comercial IS NOT NULL").fetchone()[0] == 2
+
+
+@pytest.mark.skipif(not hasattr(time, "tzset"), reason="time.tzset só existe em Linux e macOS")
+def test_hora_da_coleta_no_fuso_do_computador(monkeypatch):
+    # O Supabase devolve as datas em UTC; o resumo mostra a hora de quem está rodando.
+    monkeypatch.setenv("TZ", "America/Sao_Paulo")
+    time.tzset()
+    try:
+        assert coleta._hora_local(datetime(2026, 12, 16, 17, 54, tzinfo=timezone.utc)) == "16/12/2026 14:54"
+    finally:
+        monkeypatch.undo()
+        time.tzset()

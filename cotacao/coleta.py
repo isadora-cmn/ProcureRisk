@@ -319,6 +319,11 @@ def _reais(valor: Any) -> str:
     return "R$ " + texto.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
+def _hora_local(quando) -> str:
+    """Hora no fuso do computador: o Supabase responde em UTC (17:54 em vez de 14:54 em Brasília)."""
+    return f"{quando.astimezone():%d/%m/%Y %H:%M}"
+
+
 def main(argv: list[str] | None = None, http: Http = obter_json, pausa: float = PAUSA_S) -> int:
     parser = argparse.ArgumentParser(prog="python -m cotacao.coleta",
                                      description="Robô de coleta: busca dados públicos reais (Compras.gov.br e BrasilAPI) e grava no banco.")
@@ -384,7 +389,7 @@ def main(argv: list[str] | None = None, http: Http = obter_json, pausa: float = 
                     print("Ainda não há preços no banco. Rode: python -m cotacao.coleta precos 464619")
                 for catmat, total, mediana, minimo, maximo, quando in linhas:
                     print(f"CATMAT {catmat}: {total} preço(s), mediana {_reais(mediana)} "
-                          f"(de {_reais(minimo)} a {_reais(maximo)}), última coleta em {quando:%d/%m/%Y %H:%M}")
+                          f"(de {_reais(minimo)} a {_reais(maximo)}), última coleta em {_hora_local(quando)}")
             return 0
     except banco.ErroBanco as erro:
         print(f"Erro: {erro}", file=sys.stderr)
