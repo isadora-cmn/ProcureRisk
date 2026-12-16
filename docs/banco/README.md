@@ -345,7 +345,7 @@ Estas regras estão no próprio esquema (tipos, `CHECK`, `UNIQUE` e chaves estra
 
 ## 6. Robô de coleta
 
-O **robô de coleta** é o programa que alimenta as tabelas de referência. Ele busca dados públicos reais em duas APIs do governo e da comunidade, junta os e-mails de propostas que o projeto já usa e grava tudo no banco, depois de tirar os dados pessoais. Ele só roda quando alguém dá o comando e pode rodar de novo sem duplicar nada.
+O **robô de coleta** é o programa que alimenta as tabelas de referência. Ele busca dados públicos reais em duas APIs do governo e da comunidade, junta os e-mails de propostas que o projeto já usa e grava tudo no banco, depois de tirar os dados pessoais. Ele roda quando alguém dá o comando ou sozinho, 3 vezes por semana, no GitHub ([seção 12](#12-como-montar-e-rodar-o-banco)), e pode rodar de novo sem duplicar nada.
 
 ```mermaid
 flowchart TD
@@ -647,7 +647,7 @@ WHERE natureza = 'real';
 **Limitações de hoje:**
 
 - A plataforma grava no banco a cópia dos eventos do Chronos (`eventos_analise`) e usa o banco nos preços públicos e na tela Fornecedores. As análises ainda ficam no navegador: as tabelas do núcleo da cotação estão prontas, mas vazias.
-- A coleta roda por comando, sem agendamento.
+- O robô automático grava só no banco da nuvem (Supabase). O banco local de cada pessoa continua sendo atualizado por comando.
 - Só 2 itens têm CATMAT definido. Os outros 4 itens das requisições ainda não têm.
 - Preços de anos diferentes não são corrigidos pela inflação, e a unidade de fornecimento pode variar entre compras.
 - O e-mail comercial da Receita pode ser do escritório de contabilidade, não da empresa.
@@ -659,9 +659,8 @@ WHERE natureza = 'real';
 1. **Ligar as análises ao banco:** gravar requisições, propostas, evidências e premissas no banco.
 2. Definir o CATMAT dos 4 itens que faltam e coletar os preços.
 3. Comparar só preços com a mesma unidade de fornecimento.
-4. Rodar o robô sozinho no GitHub Actions, algumas vezes por semana, gravando no Supabase. Isso também evita a pausa do plano grátis.
-5. Montar o histórico de atrasos por fornecedor, para preencher `premissas_risco` com natureza `Histórico`.
-6. Backup com `pg_dump`, guardado fora do Git.
+4. Montar o histórico de atrasos por fornecedor, para preencher `premissas_risco` com natureza `Histórico`.
+5. Backup com `pg_dump`, guardado fora do Git.
 
 ## 15. Glossário
 
