@@ -4,7 +4,7 @@
 |---|---|
 | Responsável | Isadora ([@isadora-cmn](https://github.com/isadora-cmn)) |
 | Banco | PostgreSQL, administrado pelo pgAdmin |
-| Situação | Esquema pronto (8 migrações), robô de coleta funcionando e registro de eventos do Chronos já gravado pela plataforma. Ligar propostas e preços à plataforma é o próximo passo |
+| Situação | Esquema pronto (8 migrações), robô de coleta funcionando e registro de eventos do Chronos já gravado pela plataforma e preços públicos chegando à plataforma pelo banco. Ligar as propostas é o próximo passo |
 | Decisão | [D09: Banco de dados PostgreSQL local](../decisoes/D09-banco-postgresql.md) |
 
 Este documento explica o banco de dados do ProcureRisk: o que ele guarda, como as tabelas se ligam, de onde vem cada dado, como funciona o **robô de coleta** e quais cuidados de privacidade e segurança o projeto segue.
@@ -37,7 +37,7 @@ A plataforma continua funcionando sem banco. A demo online não tem servidor e s
 | Fornecedores consultados na Receita | 34 |
 | E-mails de propostas | 164 (15 públicos reais e 149 fictícios) |
 | Requisições de exemplo | 9, marcadas como fictícias |
-| Testes automáticos do banco, do robô e do registro de eventos | 68 |
+| Testes automáticos do banco, do robô, do registro de eventos e dos preços na plataforma | 75 |
 
 <sub>Coleta feita em 15/12/2026. O banco não vai para o Git: quem rodar o robô monta o seu, com os dados do dia.</sub>
 
@@ -65,7 +65,8 @@ flowchart LR
     migracoes -->|criam e atualizam as tabelas| banco
     pgadmin --- banco
     plataforma -->|eventos do Chronos<br/>só acréscimo| banco
-    banco -.->|próximo passo:<br/>propostas e preços| plataforma
+    banco -->|preços públicos| plataforma
+    banco -.->|próximo passo:<br/>propostas| plataforma
 ```
 
 Como os dados chegam ao banco:
@@ -73,7 +74,7 @@ Como os dados chegam ao banco:
 1. As **migrações** criam e atualizam as tabelas. Cada uma roda uma única vez e fica registrada.
 2. O **robô de coleta** busca os dados nas fontes, passa tudo pelo filtro de privacidade e grava no banco.
 3. O **pgAdmin** serve para consultar os dados e gerar o DER.
-4. A **plataforma** grava no banco uma cópia dos eventos do Chronos (`POST /api/eventos`, com login), sem nunca alterar ou apagar o que já está lá. Ela ainda busca os preços direto nas APIs e guarda as análises no navegador: ligar essa parte é o próximo passo ([seção 14](#14-limitações-e-próximos-passos)).
+4. A **plataforma** grava no banco uma cópia dos eventos do Chronos (`POST /api/eventos`, com login), sem nunca alterar ou apagar o que já está lá. Nos preços públicos, ela usa o banco: preços recentes saem dele, e o que vem da API pública fica guardado nele ([seção 6](#preços-públicos-na-plataforma)). As análises ainda ficam no navegador: ligar essa parte é o próximo passo ([seção 14](#14-limitações-e-próximos-passos)).
 
 | Arquivo | Papel |
 |---|---|
@@ -82,7 +83,8 @@ Como os dados chegam ao banco:
 | `cotacao/coleta_emails.py` | Parte do robô que carrega as requisições e os e-mails do projeto |
 | `cotacao/eventos.py` | Grava e lista o registro de eventos do Chronos (rotas `GET/POST /api/eventos` em `site/servidor.py`) |
 | `banco/migracoes/*.sql` | O esquema do banco, em ordem |
-| `tests/test_banco.py`, `tests/test_coleta.py`, `tests/test_coleta_emails.py`, `tests/test_eventos.py` | Testes automáticos |
+| `cotacao/precos_banco.py` | Entrega à plataforma os preços públicos do banco (rota `GET /api/precos` em `site/servidor.py`) |
+| `tests/test_banco.py`, `tests/test_coleta.py`, `tests/test_coleta_emails.py`, `tests/test_eventos.py`, `tests/test_precos_banco.py` | Testes automáticos |
 
 ## 3. DER
 
@@ -371,6 +373,19 @@ Como o robô se comporta:
 
 Mais detalhes, os itens que valem a pena coletar e outras consultas estão em [Robô de coleta de dados públicos reais](../coleta-dados-publicos.md).
 
+### Preços públicos na plataforma
+
+Quando o banco está ligado, a tela de preços da plataforma (rota `GET /api/precos` do `servidor.py`) usa o banco assim:
+
+| Situação | De onde sai o preço |
+|---|---|
+| O banco tem preços desse CATMAT coletados há até 7 dias | Do **banco**, sem chamar a API pública |
+| O banco não tem, ou os preços têm mais de 7 dias | Da **API pública**, como antes. O que vem é **guardado no banco**, com o mesmo filtro de privacidade do robô de coleta |
+| A API pública está fora do ar | Do **banco**, mesmo com dados antigos, com um aviso na tela |
+| O banco está desligado ou com erro | Da **API pública**, exatamente como antes |
+
+A tela mostra de onde veio cada consulta: "Banco de dados local" com a data da coleta, ou "Compras.gov.br" com a hora da consulta. Assim o banco cresce sozinho com o uso, e a plataforma continua mostrando preços mesmo sem internet. Os preços seguem como **referência, nunca regra** (D08): eles não mudam o ranking.
+
 ## 7. Origem dos dados
 
 Todo dado que vem de fora guarda **de onde veio** e **quando chegou**. Assim, qualquer número pode ser conferido na fonte. No mercado, isso se chama **linhagem de dados** (*data lineage*).
@@ -443,18 +458,19 @@ python -m cotacao.banco migrar    # aplica o que falta
 
 ## 11. Qualidade e testes
 
-São **68 testes automáticos** em `tests/test_banco.py`, `tests/test_coleta.py`, `tests/test_coleta_emails.py` e `tests/test_eventos.py`. Eles conferem que:
+São **75 testes automáticos** em `tests/test_banco.py`, `tests/test_coleta.py`, `tests/test_coleta_emails.py`, `tests/test_eventos.py` e `tests/test_precos_banco.py`. Eles conferem que:
 
 - as migrações rodam em ordem, uma vez só, e uma migração com erro não deixa nada pela metade;
 - o banco recusa dado errado (quantidade 0, p fora de 0 a 1, CNPJ fora do formato) e guarda `NULL` em vez de 0;
 - o robô lê as APIs com respostas simuladas, sem internet, e não duplica nada ao rodar de novo;
 - os cuidados de privacidade funcionam (CPF, pessoa física, sócios, telefones, e-mail pessoal);
 - a mediana é exata, sem `float`;
-- o registro de eventos grava uma vez só, recusa lote com evento inválido, não aceita alteração nem apagamento, e as rotas exigem login.
+- o registro de eventos grava uma vez só, recusa lote com evento inválido, não aceita alteração nem apagamento, e as rotas exigem login;
+- a rota de preços usa o banco quando há dados recentes, guarda o que vem da API pública sem dado pessoal, cai para o banco quando a API está fora do ar e, sem banco, funciona como antes.
 
 ```bash
 # no .env: DATABASE_URL_TESTE=postgresql://procurerisk:SUA_SENHA@localhost:5432/procurerisk_teste
-python -m pytest tests/test_banco.py tests/test_coleta.py tests/test_coleta_emails.py tests/test_eventos.py
+python -m pytest tests/test_banco.py tests/test_coleta.py tests/test_coleta_emails.py tests/test_eventos.py tests/test_precos_banco.py
 ```
 
 Sem `DATABASE_URL_TESTE`, os testes que precisam do banco são pulados e o resto continua passando.
@@ -535,7 +551,7 @@ WHERE natureza = 'real';
 
 **Limitações de hoje:**
 
-- A plataforma só grava no banco a cópia dos eventos do Chronos (`eventos_analise`). As análises ainda ficam no navegador e os preços vêm direto das APIs: as tabelas do núcleo da cotação estão prontas, mas vazias.
+- A plataforma grava no banco a cópia dos eventos do Chronos (`eventos_analise`) e usa o banco nos preços públicos. As análises ainda ficam no navegador: as tabelas do núcleo da cotação estão prontas, mas vazias.
 - A coleta roda por comando, sem agendamento.
 - Só 2 itens têm CATMAT definido. Os outros 4 itens das requisições ainda não têm.
 - Preços de anos diferentes não são corrigidos pela inflação, e a unidade de fornecimento pode variar entre compras.
@@ -545,7 +561,7 @@ WHERE natureza = 'real';
 
 **Próximos passos:**
 
-1. **Ligar a plataforma ao banco:** o `servidor.py` passa a ler preços e fornecedores do banco quando ele estiver ligado e continua funcionando sem banco.
+1. **Ligar as análises ao banco:** gravar requisições, propostas, evidências e premissas no banco, e mostrar na tela a situação cadastral do fornecedor guardada pelo robô.
 2. Definir o CATMAT dos 4 itens que faltam e coletar os preços.
 3. Comparar só preços com a mesma unidade de fornecimento.
 4. Agendar a coleta, por exemplo uma vez por semana.
