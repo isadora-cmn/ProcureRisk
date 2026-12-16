@@ -37,7 +37,7 @@ A plataforma continua funcionando sem banco. A demo online não tem servidor e s
 | Fornecedores consultados na Receita | 34 |
 | E-mails de propostas | 164 (15 públicos reais e 149 fictícios) |
 | Requisições de exemplo | 9, marcadas como fictícias |
-| Testes automáticos do banco, do robô, do registro de eventos e dos preços na plataforma | 75 |
+| Testes automáticos do banco, do robô, do registro de eventos e dos preços na plataforma | 76 |
 
 <sub>Coleta feita em 15/12/2026. O banco não vai para o Git: quem rodar o robô monta o seu, com os dados do dia.</sub>
 
@@ -458,7 +458,7 @@ python -m cotacao.banco migrar    # aplica o que falta
 
 ## 11. Qualidade e testes
 
-São **75 testes automáticos** em `tests/test_banco.py`, `tests/test_coleta.py`, `tests/test_coleta_emails.py`, `tests/test_eventos.py` e `tests/test_precos_banco.py`. Eles conferem que:
+São **76 testes automáticos** em `tests/test_banco.py`, `tests/test_coleta.py`, `tests/test_coleta_emails.py`, `tests/test_eventos.py` e `tests/test_precos_banco.py`. Eles conferem que:
 
 - as migrações rodam em ordem, uma vez só, e uma migração com erro não deixa nada pela metade;
 - o banco recusa dado errado (quantidade 0, p fora de 0 a 1, CNPJ fora do formato) e guarda `NULL` em vez de 0;
