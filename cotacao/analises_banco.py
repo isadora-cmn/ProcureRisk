@@ -82,37 +82,51 @@ def conferir(modo: Any, documento: Any) -> None:
         raise AnaliseInvalida("Análise grande demais para o banco.")
 
 
-def _linha(id_, documento, versao, atualizada_em) -> dict[str, Any]:
-    return {"id": id_, "documento": documento, "versao": versao, "atualizadaEm": atualizada_em.isoformat()}
+def _linha(id_, documento, versao, atualizada_em, apagada_em=None) -> dict[str, Any]:
+    linha = {"id": id_, "documento": documento, "versao": versao, "atualizadaEm": atualizada_em.isoformat()}
+    if apagada_em is not None:
+        linha["apagada"] = True
+    return linha
 
 
 def listar(conexao, modo: str) -> list[dict[str, Any]]:
     if modo not in MODOS:
         raise AnaliseInvalida("Modo inválido: use simulados ou reais.")
-    linhas = conexao.execute("SELECT id, documento, versao, atualizada_em FROM analises WHERE modo = %s "
-                             "ORDER BY atualizada_em DESC, id", (modo,)).fetchall()
+    linhas = conexao.execute("SELECT id, documento, versao, atualizada_em FROM analises "
+                             "WHERE modo = %s AND apagada_em IS NULL ORDER BY atualizada_em DESC, id", (modo,)).fetchall()
     return [_linha(*linha) for linha in linhas]
 
 
+def apagadas(conexao, modo: str) -> list[str]:
+    """Ids das análises apagadas no modo, para os outros navegadores apagarem a cópia deles."""
+    if modo not in MODOS:
+        raise AnaliseInvalida("Modo inválido: use simulados ou reais.")
+    return [i for (i,) in conexao.execute("SELECT id FROM analises WHERE modo = %s AND apagada_em IS NOT NULL "
+                                          "ORDER BY id", (modo,)).fetchall()]
+
+
 def obter(conexao, id_: str) -> dict[str, Any] | None:
-    linha = conexao.execute("SELECT id, documento, versao, atualizada_em FROM analises WHERE id = %s",
+    linha = conexao.execute("SELECT id, documento, versao, atualizada_em, apagada_em FROM analises WHERE id = %s",
                             (id_,)).fetchone()
     return _linha(*linha) if linha else None
 
 
 def salvar(conexao, modo: str, documento: dict[str, Any], versao: int | None = None) -> dict[str, Any]:
     """Grava a análise. Sem versão, só cria (se já existir, é Conflito); com versão, só atualiza
-    se o banco ainda estiver nela. Devolve a análise gravada, com a versão nova."""
+    se o banco ainda estiver nela. Análise apagada não volta: é Conflito com "apagada". Devolve a
+    análise gravada, com a versão nova."""
     conferir(modo, documento)
     limpo = json.dumps(mascarar(sem_email_do_gmail(documento)), ensure_ascii=False)
     with conexao.transaction():
-        atual = conexao.execute("SELECT modo, versao FROM analises WHERE id = %s FOR UPDATE",
+        atual = conexao.execute("SELECT modo, versao, apagada_em FROM analises WHERE id = %s FOR UPDATE",
                                 (documento["id"],)).fetchone()
         if atual is None and versao is None:
             linha = conexao.execute("INSERT INTO analises (id, modo, documento) VALUES (%s, %s, %s::jsonb) "
                                     "RETURNING id, documento, versao, atualizada_em",
                                     (documento["id"], modo, limpo)).fetchone()
             return _linha(*linha)
+        if atual is not None and atual[2] is not None:
+            raise Conflito({"id": documento["id"], "versao": atual[1], "apagada": True})
         if atual is not None and atual[0] != modo:
             raise AnaliseInvalida("Esta análise é de outro modo (simulados ou reais), que nunca se misturam.")
         if atual is None or versao != atual[1]:
@@ -124,8 +138,11 @@ def salvar(conexao, modo: str, documento: dict[str, Any], versao: int | None = N
 
 
 def excluir(conexao, modo: str, id_: str) -> bool:
-    """Apaga a análise do modo. Devolve False se ela não existia."""
+    """Apaga a análise do modo: o conteúdo sai e fica só a marca, para os outros navegadores
+    apagarem a cópia deles e ela não voltar. Devolve False se ela não existia ou já estava apagada."""
     if modo not in MODOS:
         raise AnaliseInvalida("Modo inválido: use simulados ou reais.")
     with conexao.transaction():
-        return conexao.execute("DELETE FROM analises WHERE id = %s AND modo = %s", (id_, modo)).rowcount > 0
+        return conexao.execute("UPDATE analises SET documento = jsonb_build_object('id', id), apagada_em = now(), "
+                               "versao = versao + 1, atualizada_em = now() "
+                               "WHERE id = %s AND modo = %s AND apagada_em IS NULL", (id_, modo)).rowcount > 0

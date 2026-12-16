@@ -126,7 +126,19 @@ def test_excluir_so_no_proprio_modo(conexao):  # noqa: F811
     ab.salvar(conexao, "reais", analise("EX-X"))
     assert ab.excluir(conexao, "simulados", "EX-X") is False
     assert ab.excluir(conexao, "reais", "EX-X") is True
-    assert ab.obter(conexao, "EX-X") is None
+    assert ab.excluir(conexao, "reais", "EX-X") is False                 # já estava apagada
+    assert ab.listar(conexao, "reais") == [] and ab.apagadas(conexao, "reais") == ["EX-X"]
+
+
+def test_apagada_fica_sem_conteudo_e_nao_volta(conexao):  # noqa: F811
+    ab.salvar(conexao, "reais", analise("EX-AP"))
+    ab.excluir(conexao, "reais", "EX-AP")
+    marca = ab.obter(conexao, "EX-AP")
+    assert marca["apagada"] is True and marca["documento"] == {"id": "EX-AP"}   # o conteúdo saiu
+    for versao in (None, 1, marca["versao"]):                                   # ninguém traz de volta
+        with pytest.raises(ab.Conflito) as erro:
+            ab.salvar(conexao, "reais", analise("EX-AP"), versao=versao)
+        assert erro.value.atual["apagada"] is True
 
 
 def test_excluir_recusa_modo_errado(conexao):  # noqa: F811
