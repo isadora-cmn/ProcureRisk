@@ -732,7 +732,7 @@
     if (fb.erro) return h + banner('info', fb.semBanco ? 'Banco de dados desligado' : 'Fornecedores do banco indisponíveis', ' ' + esc(fb.erro)) + '</section>';
     var d = fb.dados;
     if (!d.total) return h + '<p class="muted">O banco ainda não tem fornecedores. Rode o robô de coleta: <code>python -m cotacao.coleta fornecedores</code>.</p></section>';
-    h += '<div class="grid-3" style="margin-top:4px"><div class="kpi accent"><p>Empresas no banco</p><strong>' + d.total + '</strong></div><div class="kpi"><p>Ativas na Receita</p><strong>' + (d.total - d.naoAtivos) + '</strong></div><div class="kpi"><p>Não ativas</p><strong>' + d.naoAtivos + '</strong></div></div>';
+    h += '<div class="grid-3" style="margin-top:4px"><div class="kpi accent"><p>Empresas no banco</p><strong>' + d.total + '</strong></div><div class="kpi"><p>Ativas na Receita</p><strong>' + d.ativos + '</strong></div><div class="kpi"><p>Não ativas</p><strong>' + d.naoAtivos + '</strong></div></div>';
     if (d.naoAtivos) h += banner('warn', d.naoAtivos + (d.naoAtivos === 1 ? ' empresa não está ativa' : ' empresas não estão ativas') + ' na Receita Federal', ' Elas venderam ao governo, mas hoje estão baixadas, inaptas ou suspensas. Confira antes de contratar.');
     h += '<div class="table-wrap" style="margin-top:12px"><table class="table"><thead><tr><th>Empresa</th><th>CNPJ</th><th>Situação na Receita</th><th>Porte</th><th>UF</th><th class="num">Vendas ao governo</th><th></th></tr></thead><tbody>' +
       d.fornecedores.map(function (f) {

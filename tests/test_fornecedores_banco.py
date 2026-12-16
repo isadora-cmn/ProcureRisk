@@ -11,6 +11,7 @@ from tests.test_precos_banco import API, CATMAT, URL, _entrar
 
 ATIVA = "11222333000181"
 BAIXADA = "11444777000161"
+SEM_SITUACAO = "99999999000191"
 
 
 def empresa(cnpj, nome, situacao):
@@ -42,6 +43,15 @@ def test_listar_poe_as_nao_ativas_primeiro_e_conta_as_vendas(conexao):  # noqa: 
     assert primeira["cnpj"] == BAIXADA and primeira["ativa"] is False and primeira["vendas"] == 1
     assert segunda["cnpj"] == ATIVA and segunda["ativa"] is True and segunda["vendas"] == 2
     assert d["atualizadoEm"]
+
+
+def test_empresa_sem_situacao_nao_conta_como_nao_ativa(conexao):  # noqa: F811
+    preparar(conexao)
+    coleta.gravar_fornecedor(conexao, empresa(SEM_SITUACAO, "EMPRESA SEM SITUACAO LTDA", None))
+    d = fornecedores_banco.listar(conexao)
+    assert (d["total"], d["ativos"], d["naoAtivos"], d["semSituacao"]) == (3, 1, 1, 1)
+    assert [f["cnpj"] for f in d["fornecedores"]] == [BAIXADA, ATIVA, SEM_SITUACAO]
+    assert d["fornecedores"][-1]["ativa"] is None
 
 
 def test_situacoes_so_dos_cnpjs_conhecidos(conexao):  # noqa: F811

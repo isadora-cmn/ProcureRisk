@@ -3,6 +3,7 @@
 A rota GET /api/fornecedores do servidor (site/servidor.py) lista as empresas que o robô de
 coleta consultou na BrasilAPI (dados públicos da Receita Federal), com quantas vezes cada uma
 vendeu ao governo. As que não estão ATIVAS na Receita vêm primeiro, porque são um sinal de risco.
+Empresa sem situação (NULL) é "não informado" (D04): não conta como não ativa e fica por último.
 
 Só dados de empresa: sócios, telefones e e-mails pessoais nunca entram no banco (LGPD).
 O banco é opcional (D09): sem banco, a rota responde 503 e a tela segue sem esta lista.
@@ -22,12 +23,14 @@ SELECT f.cnpj, f.razao_social, f.nome_fantasia, f.situacao, f.data_situacao, f.p
 FROM fornecedores f
 LEFT JOIN precos_publicos p ON p.fornecedor_cnpj = f.cnpj
 GROUP BY f.cnpj
-ORDER BY (coalesce(f.situacao, '') <> 'ATIVA') DESC, count(p.id) DESC, f.razao_social
+ORDER BY CASE WHEN f.situacao IS NULL THEN 2 WHEN upper(trim(f.situacao)) = 'ATIVA' THEN 1 ELSE 0 END,
+         count(p.id) DESC, f.razao_social
 """
 
 
-def ativa(situacao: Any) -> bool:
-    return str(situacao or "").strip().upper() == "ATIVA"
+def ativa(situacao: Any) -> bool | None:
+    """True ou False conforme a situação na Receita; None quando ela não foi informada (D04)."""
+    return None if situacao is None else str(situacao).strip().upper() == "ATIVA"
 
 
 def _iso(valor: Any) -> str | None:
@@ -47,7 +50,9 @@ def listar(conexao) -> dict:
     return {
         "fornecedores": fornecedores,
         "total": len(fornecedores),
-        "naoAtivos": sum(1 for f in fornecedores if not f["ativa"]),
+        "ativos": sum(1 for f in fornecedores if f["ativa"] is True),
+        "naoAtivos": sum(1 for f in fornecedores if f["ativa"] is False),
+        "semSituacao": sum(1 for f in fornecedores if f["ativa"] is None),
         "fonte": FONTE,
         "atualizadoEm": max(datas).isoformat() if datas else None,
     }
