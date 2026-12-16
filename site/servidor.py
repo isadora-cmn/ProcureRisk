@@ -39,7 +39,7 @@ from cotacao import acesso  # noqa: E402
 SESSOES = acesso.Sessoes()
 COOKIE = "pr_sessao"
 PROTEGIDAS = ("/app.html",)                       # páginas que só abrem com login
-API_PROTEGIDA = ("/api/gmail/", "/api/ia/", "/api/precos", "/api/catalogo", "/api/eventos", "/api/fornecedores")
+API_PROTEGIDA = ("/api/gmail/", "/api/ia/", "/api/precos", "/api/catalogo", "/api/eventos", "/api/fornecedores", "/api/analises")
 LOCAIS = ("localhost", "127.0.0.1")
 API = "https://dadosabertos.compras.gov.br"
 ROTAS = {
@@ -61,6 +61,8 @@ def gmail():
 
 _IA_TRAVA = threading.Lock()  # uma resposta por vez: a GPU só aguenta um modelo gerando
 LIMITE_IA = 300_000           # bytes; o pedido leva o histórico e as análises do navegador
+ROTAS_ANALISES = ("/api/analises", "/api/analises/excluir")
+LIMITE_ANALISE = 2_100_000     # bytes; a análise inteira com os textos das propostas (cotacao/analises_banco.py)
 
 
 def ia():
@@ -186,6 +188,9 @@ class Manipulador(SimpleHTTPRequestHandler):
             return self.rota_gmail(partes)
         if partes.path == "/api/fornecedores":
             return self.rota_fornecedores()
+        if partes.path == "/api/analises":
+            modo = urllib.parse.parse_qs(partes.query).get("modo", [""])[0]
+            return self.rota_analises(lambda m, c: {"analises": m.listar(c, modo)})
         if partes.path == "/api/eventos":
             analise = urllib.parse.parse_qs(partes.query).get("analise", [""])[0]
             if not analise or len(analise) > 100:
@@ -213,7 +218,7 @@ class Manipulador(SimpleHTTPRequestHandler):
             tam = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             tam = -1
-        limite = LIMITE_IA if partes.path in ("/api/ia/perguntar", "/api/ia/ler") else 400_000 if partes.path in ("/api/auth/foto", "/api/eventos") else 10_000
+        limite = LIMITE_IA if partes.path in ("/api/ia/perguntar", "/api/ia/ler") else 400_000 if partes.path in ("/api/auth/foto", "/api/eventos") else LIMITE_ANALISE if partes.path in ROTAS_ANALISES else 10_000
         if not 0 <= tam <= limite:
             self.close_connection = True
             resto = min(tam, 4_000_000)  # descarta o corpo antes de responder (no Windows, senão a conexão cai)
@@ -224,7 +229,7 @@ class Manipulador(SimpleHTTPRequestHandler):
                 resto -= len(lido)
             return self.json(413, {"erro": "Pedido grande demais."})
         bruto = self.rfile.read(tam)  # lê antes de responder (no Windows, responder antes derruba a conexão)
-        if not partes.path.startswith("/api/auth/") and partes.path not in ("/api/ia/perguntar", "/api/ia/ler", "/api/eventos"):
+        if not partes.path.startswith("/api/auth/") and partes.path not in ("/api/ia/perguntar", "/api/ia/ler", "/api/eventos") + ROTAS_ANALISES:
             return self.json(404, {"erro": "Rota desconhecida."})
         if not self.origem_local():
             return self.json(403, {"erro": "Acesso permitido só a partir deste computador."})
@@ -245,6 +250,15 @@ class Manipulador(SimpleHTTPRequestHandler):
             if not self.usuario():
                 return self.json(401, {"erro": "Sua sessão terminou. Entre de novo.", "login": True})
             return self.rota_eventos(lambda m, c: {"gravados": m.gravar(c, dados.get("eventos"))})
+        if partes.path in ROTAS_ANALISES:
+            if not self.usuario():
+                return self.json(401, {"erro": "Sua sessão terminou. Entre de novo.", "login": True})
+            if partes.path == "/api/analises/excluir":
+                return self.rota_analises(lambda m, c: {"excluida": m.excluir(c, dados.get("modo"), txt("id"))})
+            versao = dados.get("versao")
+            if versao is not None and (isinstance(versao, bool) or not isinstance(versao, int)):
+                return self.json(400, {"erro": "Versão inválida."})
+            return self.rota_analises(lambda m, c: {"analise": m.salvar(c, dados.get("modo"), dados.get("documento"), versao)})
         if partes.path == "/api/ia/perguntar":
             if not self.usuario():
                 return self.json(401, {"erro": "Sua sessão terminou. Entre de novo.", "login": True})
@@ -314,6 +328,22 @@ class Manipulador(SimpleHTTPRequestHandler):
             return self.json(503, {"erro": str(e), "semBanco": True})
         except Exception:  # noqa: BLE001 - ex.: migração 008 não aplicada
             return self.json(503, {"erro": "Não foi possível usar o registro de eventos no banco. Rode: python -m cotacao.banco migrar", "semBanco": True})
+
+    def rota_analises(self, acao) -> None:
+        """Análises da plataforma no banco (cotacao/analises_banco.py). Sem banco, responde 503
+        e a tela segue guardando no navegador. Versão velha responde 409 com a análise atual."""
+        from cotacao import analises_banco, banco
+        try:
+            if not banco.url(obrigatoria=False):
+                return self.json(503, {"erro": "Banco não configurado.", "semBanco": True})
+            with banco.conectar() as conexao:
+                return self.json(200, acao(analises_banco, conexao))
+        except analises_banco.AnaliseInvalida as e:
+            return self.json(400, {"erro": str(e)})
+        except analises_banco.Conflito as e:
+            return self.json(409, {"erro": str(e), "conflito": True, "atual": e.atual})
+        except Exception:  # noqa: BLE001 - banco desligado ou migração 010 não aplicada
+            return self.json(503, {"erro": "Não foi possível usar as análises no banco. Confira o endereço no .env e rode: python -m cotacao.banco migrar", "semBanco": True})
 
     def rota_fornecedores(self) -> None:
         """Empresas reais do banco (cotacao/fornecedores_banco.py), com a situação na Receita.

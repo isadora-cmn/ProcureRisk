@@ -4,7 +4,7 @@
 |---|---|
 | Responsável | Isadora ([@isadora-cmn](https://github.com/isadora-cmn)) |
 | Banco | PostgreSQL, no seu computador (pgAdmin) ou na nuvem (Supabase) |
-| Situação | Esquema pronto (9 migrações), robô de coleta funcionando e registro de eventos do Chronos já gravado pela plataforma e preços públicos e fornecedores chegando à plataforma pelo banco. Ligar as propostas é o próximo passo |
+| Situação | Esquema pronto (10 migrações), robô de coleta funcionando sozinho, registro de eventos do Chronos já gravado pela plataforma, preços públicos e fornecedores chegando à plataforma pelo banco e servidor pronto para guardar as análises. Ligar as telas às análises do banco é o próximo passo |
 | Decisões | [D09: Banco de dados PostgreSQL local](../decisoes/D09-banco-postgresql.md) e [D10: Banco compartilhado na nuvem (Supabase)](../decisoes/D10-banco-supabase.md) |
 
 Este documento explica o banco de dados do ProcureRisk: o que ele guarda, como as tabelas se ligam, de onde vem cada dado, como funciona o **robô de coleta** e quais cuidados de privacidade e segurança o projeto segue.
@@ -37,7 +37,7 @@ A plataforma continua funcionando sem banco. A demo online não tem servidor e s
 | Fornecedores consultados na Receita | 34 |
 | E-mails de propostas | 164 (15 públicos reais e 149 fictícios) |
 | Requisições de exemplo | 9, marcadas como fictícias |
-| Testes automáticos do banco, do robô, do robô automático, do registro de eventos e dos preços e fornecedores na plataforma | 91 |
+| Testes automáticos do banco, do robô, do robô automático, do registro de eventos, das análises e dos preços e fornecedores na plataforma | 124 |
 
 <sub>Coleta feita em 15/12/2026. O banco não vai para o Git: quem rodar o robô monta o seu, com os dados do dia.</sub>
 
@@ -53,7 +53,7 @@ flowchart LR
 
     robo{{"Robô de coleta<br/>cotacao/coleta.py"}}
     filtro["Filtro de privacidade<br/>tira CPF, nomes de pessoas,<br/>sócios e telefones"]
-    banco[("PostgreSQL<br/>12 tabelas")]
+    banco[("PostgreSQL<br/>13 tabelas")]
     migracoes["Migrações SQL<br/>banco/migracoes/"]
     pgadmin["pgAdmin<br/>consultas e DER"]
     plataforma["Plataforma e API<br/>site/servidor.py"]
@@ -85,6 +85,7 @@ Como os dados chegam ao banco:
 | `banco/migracoes/*.sql` | O esquema do banco, em ordem |
 | `cotacao/precos_banco.py` | Entrega à plataforma os preços públicos do banco (rota `GET /api/precos` em `site/servidor.py`) |
 | `cotacao/fornecedores_banco.py` | Entrega à plataforma as empresas do banco, com a situação na Receita (rota `GET /api/fornecedores`) |
+| `cotacao/analises_banco.py` | Grava, lista e apaga as análises da plataforma, sem dados pessoais e com controle de versão (rotas `/api/analises`) |
 | `tests/test_banco.py`, `tests/test_coleta.py`, `tests/test_coleta_emails.py`, `tests/test_eventos.py`, `tests/test_precos_banco.py`, `tests/test_fornecedores_banco.py` | Testes automáticos |
 
 ## 3. DER
@@ -297,6 +298,22 @@ erDiagram
 
 <sub>Sem chave estrangeira: a análise ainda vive no navegador (`analise_id` é o identificador dela lá). Um gatilho recusa `UPDATE`, `DELETE` e `TRUNCATE`.</sub>
 
+### Análises da plataforma
+
+```mermaid
+erDiagram
+    analises {
+        text id PK "mesmo id do navegador"
+        text modo "simulados ou reais"
+        jsonb documento "a análise inteira, sem dados pessoais"
+        integer versao "sobe a cada gravação"
+        timestamptz criada_em
+        timestamptz atualizada_em
+    }
+```
+
+<sub>Guarda a análise como está na tela, rascunho ou completa. O `id` é o mesmo de `eventos_analise.analise_id`. As tabelas do núcleo só aceitam requisição completa; elas recebem a cópia organizada num passo seguinte.</sub>
+
 ### Imagem gerada no pgAdmin
 
 DER gerado pela ferramenta ERD do pgAdmin a partir do banco real em 15/12/2026, com as 8 primeiras migrações. A coluna `visto_em` (migração 009) aparece nos diagramas acima.
@@ -318,6 +335,7 @@ DER gerado pela ferramenta ERD do pgAdmin a partir do banco real em 15/12/2026, 
 | `precos_publicos` | Preços pagos por órgãos públicos, por código CATMAT | Robô de coleta (Compras.gov.br) |
 | `emails_propostas` | E-mails de propostas do projeto, fictícios e públicos | Robô de coleta (pasta `exemplos/`) |
 | `eventos_analise` | Registro de eventos do Chronos, só de acréscimo | A plataforma, quando há banco e login |
+| `analises` | As análises da plataforma, como estão na tela, separadas por modo (simulados ou reais) | O servidor (`POST /api/analises`); as telas passam a usar no próximo passo |
 | `migracoes_aplicadas` | Quais migrações já rodaram | `python -m cotacao.banco migrar` |
 
 Cada coluna, com tipo, se é obrigatória, descrição e exemplo, está no **[Dicionário de dados](dicionario-de-dados.md)**.
@@ -427,7 +445,8 @@ O projeto segue os princípios da LGPD (Lei 13.709/2018), principalmente **final
 | Sócios | Vêm na resposta da BrasilAPI e são descartados |
 | Telefones | Descartados |
 | E-mail | Só fica a caixa de setor da empresa (`vendas@`, `contato@`, `comercial@`...) em domínio próprio. E-mail com nome de pessoa ou de provedor gratuito (Gmail, Hotmail, Outlook...) é descartado |
-| E-mails reais do Gmail | Nunca vão para o banco, porque trazem informação comercial sigilosa |
+| E-mails reais do Gmail | Nunca vão para o banco, porque trazem informação comercial sigilosa. Numa análise, a proposta que veio do Gmail guarda só os valores lidos e as evidências: o texto inteiro e o remetente ficam no navegador de quem importou |
+| Análises da plataforma | CPF, telefone e e-mail viram pontos do mesmo tamanho antes de gravar (tabela `analises`). Nome de pessoa numa assinatura não é reconhecido |
 | Propostas públicas | Entram só com os dados pessoais já mascarados na origem ([docs/publicas.md](../publicas.md)) |
 
 | Princípio | Como aparece no projeto |
@@ -467,6 +486,7 @@ O esquema evolui por arquivos SQL numerados em `banco/migracoes/`. Cada um roda 
 | `007_natureza_requisicoes.sql` | Requisição fictícia separada da real | Alessandra |
 | `008_eventos.sql` | Registro de eventos do Chronos, só de acréscimo | Alessandra |
 | `009_visto_em.sql` | Preço público guarda quando chegou e quando foi visto pela última vez | Isadora |
+| `010_analises.sql` | Tabela `analises`, para guardar as análises da plataforma | Isadora |
 
 ```bash
 python -m cotacao.banco status    # o que já foi aplicado e o que falta
@@ -475,7 +495,7 @@ python -m cotacao.banco migrar    # aplica o que falta
 
 ## 11. Qualidade e testes
 
-São **91 testes automáticos** em `tests/test_banco.py`, `tests/test_coleta.py`, `tests/test_coleta_emails.py`, `tests/test_eventos.py`, `tests/test_precos_banco.py`, `tests/test_fornecedores_banco.py` e `tests/test_robo_automatico.py`. Eles conferem que:
+São **124 testes automáticos** em `tests/test_banco.py`, `tests/test_coleta.py`, `tests/test_coleta_emails.py`, `tests/test_eventos.py`, `tests/test_precos_banco.py`, `tests/test_fornecedores_banco.py`, `tests/test_robo_automatico.py` e `tests/test_analises_banco.py`. Eles conferem que:
 
 - as migrações rodam em ordem, uma vez só, e uma migração com erro não deixa nada pela metade;
 - o banco recusa dado errado (quantidade 0, p fora de 0 a 1, CNPJ fora do formato) e guarda `NULL` em vez de 0;
@@ -486,11 +506,12 @@ São **91 testes automáticos** em `tests/test_banco.py`, `tests/test_coleta.py`
 - a rota de preços usa o banco quando há dados recentes, guarda o que vem da API pública sem dado pessoal, cai para o banco quando a API está fora do ar e, sem banco, funciona como antes;
 - coletar de novo um preço que já existe renova o `visto_em` sem mudar a data de chegada, e a resposta da API também chega à tela sem nome nem CPF de pessoa física;
 - a rota de fornecedores exige login, lista as empresas não ativas primeiro, conta as vendas ao governo e, sem banco, responde 503; o preço traz a situação do vendedor na Receita;
-- o robô automático pega o endereço do banco só do segredo do GitHub, só lê o repositório e roda os mesmos comandos desta documentação; o resumo mostra a hora no fuso do computador, mesmo com o Supabase respondendo em UTC.
+- o robô automático pega o endereço do banco só do segredo do GitHub, só lê o repositório e roda os mesmos comandos desta documentação; o resumo mostra a hora no fuso do computador, mesmo com o Supabase respondendo em UTC;
+- as análises guardam rascunho também, separam simulados de reais, sobem a versão a cada gravação e devolvem conflito (409) para quem grava com versão velha; CPF, telefone e e-mail viram pontos do mesmo tamanho; proposta do Gmail chega sem o texto inteiro e sem o remetente; as rotas exigem login e, sem banco, respondem 503.
 
 ```bash
 # no .env: DATABASE_URL_TESTE=postgresql://procurerisk:SUA_SENHA@localhost:5432/procurerisk_teste
-python -m pytest tests/test_banco.py tests/test_coleta.py tests/test_coleta_emails.py tests/test_eventos.py tests/test_precos_banco.py tests/test_fornecedores_banco.py tests/test_robo_automatico.py
+python -m pytest tests/test_banco.py tests/test_coleta.py tests/test_coleta_emails.py tests/test_eventos.py tests/test_precos_banco.py tests/test_fornecedores_banco.py tests/test_robo_automatico.py tests/test_analises_banco.py
 ```
 
 Sem `DATABASE_URL_TESTE`, os testes que precisam do banco são pulados e o resto continua passando.
@@ -647,7 +668,8 @@ WHERE natureza = 'real';
 
 **Limitações de hoje:**
 
-- A plataforma grava no banco a cópia dos eventos do Chronos (`eventos_analise`) e usa o banco nos preços públicos e na tela Fornecedores. As análises ainda ficam no navegador: as tabelas do núcleo da cotação estão prontas, mas vazias.
+- A plataforma grava no banco a cópia dos eventos do Chronos (`eventos_analise`) e usa o banco nos preços públicos e na tela Fornecedores. O servidor já guarda as análises (`analises`), mas as telas ainda leem e gravam no navegador. As tabelas do núcleo da cotação estão prontas, mas vazias.
+- Nas análises, o banco esconde CPF, telefone e e-mail, mas não reconhece nome de pessoa numa assinatura de e-mail.
 - O robô automático grava só no banco da nuvem (Supabase). O banco local de cada pessoa continua sendo atualizado por comando.
 - Só 2 itens têm CATMAT definido. Os outros 4 itens das requisições ainda não têm.
 - Preços de anos diferentes não são corrigidos pela inflação, e a unidade de fornecimento pode variar entre compras.
