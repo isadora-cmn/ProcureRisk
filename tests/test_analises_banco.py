@@ -58,6 +58,12 @@ def test_proposta_do_gmail_vai_sem_o_texto_inteiro_e_sem_o_remetente():
     assert limpo["propostas"][0] == doc["propostas"][0] and doc["propostas"][1]["texto"]   # o original não muda
 
 
+def test_proposta_que_veio_dos_emails_do_banco_fica_com_o_texto():
+    doc = analise()
+    doc["propostas"][0]["origemEmail"] = {"id": "banco-r01-weg", "assunto": "Proposta pública real"}
+    assert ab.sem_email_do_gmail(doc)["propostas"][0]["texto"] == doc["propostas"][0]["texto"]
+
+
 @pytest.mark.parametrize("modo, doc, erro", [
     ("outro", analise(), "Modo"), ("reais", [], "objeto"), ("reais", {"id": "com espaço"}, "Id"),
     ("reais", {"id": "EX-1", "texto": "x" * (ab.LIMITE_BYTES + 1)}, "grande"),
