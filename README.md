@@ -227,6 +227,17 @@ O **robô de coleta** é um programa em Python que traz dados reais para o Procu
 
 **Os dados ficam sempre atualizados:** cada vez que o robô roda, ele traz o que é novo, renova a data do que já existia e não repete nada. Até agora ele trouxe **48 preços reais**, **34 empresas** e **164 e-mails**.
 
+<details>
+<summary><b>Como o robô trabalha (5 passos)</b></summary>
+
+1. Busca no **Compras.gov.br** os preços que órgãos públicos pagaram por um item (pelo código CATMAT).
+2. Consulta na **BrasilAPI** o cadastro de cada empresa que vendeu: situação na Receita, porte e atividade.
+3. Lê os **e-mails de propostas** do projeto, junto com o texto dos anexos em PDF.
+4. **Tira os dados pessoais**: CPF, nome de pessoa física, sócios, telefones e e-mail pessoal.
+5. **Grava tudo no banco**, com a fonte e a data de cada dado, sem duplicar.
+
+</details>
+
 Tudo fica num banco **PostgreSQL** opcional, com 12 tabelas, administrado pelo pgAdmin.
 
 | Documento | O que mostra |
