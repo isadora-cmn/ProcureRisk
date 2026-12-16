@@ -4,7 +4,7 @@
 |---|---|
 | Responsável | Isadora ([@isadora-cmn](https://github.com/isadora-cmn)) |
 | Banco | PostgreSQL, administrado pelo pgAdmin |
-| Situação | Esquema pronto (9 migrações), robô de coleta funcionando e registro de eventos do Chronos já gravado pela plataforma e preços públicos chegando à plataforma pelo banco. Ligar as propostas é o próximo passo |
+| Situação | Esquema pronto (9 migrações), robô de coleta funcionando e registro de eventos do Chronos já gravado pela plataforma e preços públicos e fornecedores chegando à plataforma pelo banco. Ligar as propostas é o próximo passo |
 | Decisão | [D09: Banco de dados PostgreSQL local](../decisoes/D09-banco-postgresql.md) |
 
 Este documento explica o banco de dados do ProcureRisk: o que ele guarda, como as tabelas se ligam, de onde vem cada dado, como funciona o **robô de coleta** e quais cuidados de privacidade e segurança o projeto segue.
@@ -37,7 +37,7 @@ A plataforma continua funcionando sem banco. A demo online não tem servidor e s
 | Fornecedores consultados na Receita | 34 |
 | E-mails de propostas | 164 (15 públicos reais e 149 fictícios) |
 | Requisições de exemplo | 9, marcadas como fictícias |
-| Testes automáticos do banco, do robô, do registro de eventos e dos preços na plataforma | 77 |
+| Testes automáticos do banco, do robô, do registro de eventos e dos preços e fornecedores na plataforma | 85 |
 
 <sub>Coleta feita em 15/12/2026. O banco não vai para o Git: quem rodar o robô monta o seu, com os dados do dia.</sub>
 
@@ -65,7 +65,7 @@ flowchart LR
     migracoes -->|criam e atualizam as tabelas| banco
     pgadmin --- banco
     plataforma -->|eventos do Chronos<br/>só acréscimo| banco
-    banco -->|preços públicos| plataforma
+    banco -->|preços e fornecedores| plataforma
     banco -.->|próximo passo:<br/>propostas| plataforma
 ```
 
@@ -74,7 +74,7 @@ Como os dados chegam ao banco:
 1. As **migrações** criam e atualizam as tabelas. Cada uma roda uma única vez e fica registrada.
 2. O **robô de coleta** busca os dados nas fontes, passa tudo pelo filtro de privacidade e grava no banco.
 3. O **pgAdmin** serve para consultar os dados e gerar o DER.
-4. A **plataforma** grava no banco uma cópia dos eventos do Chronos (`POST /api/eventos`, com login), sem nunca alterar ou apagar o que já está lá. Nos preços públicos, ela usa o banco: preços recentes saem dele, e o que vem da API pública fica guardado nele ([seção 6](#preços-públicos-na-plataforma)). As análises ainda ficam no navegador: ligar essa parte é o próximo passo ([seção 14](#14-limitações-e-próximos-passos)).
+4. A **plataforma** grava no banco uma cópia dos eventos do Chronos (`POST /api/eventos`, com login), sem nunca alterar ou apagar o que já está lá. Nos preços públicos, ela usa o banco: preços recentes saem dele, e o que vem da API pública fica guardado nele ([seção 6](#preços-públicos-na-plataforma)). Na tela Fornecedores, ela mostra as empresas reais do banco, com a situação na Receita ([seção 6](#fornecedores-na-plataforma)). As análises ainda ficam no navegador: ligar essa parte é o próximo passo ([seção 14](#14-limitações-e-próximos-passos)).
 
 | Arquivo | Papel |
 |---|---|
@@ -84,7 +84,8 @@ Como os dados chegam ao banco:
 | `cotacao/eventos.py` | Grava e lista o registro de eventos do Chronos (rotas `GET/POST /api/eventos` em `site/servidor.py`) |
 | `banco/migracoes/*.sql` | O esquema do banco, em ordem |
 | `cotacao/precos_banco.py` | Entrega à plataforma os preços públicos do banco (rota `GET /api/precos` em `site/servidor.py`) |
-| `tests/test_banco.py`, `tests/test_coleta.py`, `tests/test_coleta_emails.py`, `tests/test_eventos.py`, `tests/test_precos_banco.py` | Testes automáticos |
+| `cotacao/fornecedores_banco.py` | Entrega à plataforma as empresas do banco, com a situação na Receita (rota `GET /api/fornecedores`) |
+| `tests/test_banco.py`, `tests/test_coleta.py`, `tests/test_coleta_emails.py`, `tests/test_eventos.py`, `tests/test_precos_banco.py`, `tests/test_fornecedores_banco.py` | Testes automáticos |
 
 ## 3. DER
 
@@ -389,6 +390,16 @@ A tela mostra de onde veio cada consulta: "Banco de dados local" com a data da �
 
 A amostra pode mudar conforme a origem: a API pública devolve até 100 preços por consulta, e o banco devolve todos os que já guardou daquele código, pelo robô e pela plataforma. Por isso a mediana do banco pode ser diferente da mediana de uma consulta direta, e a tela avisa isso. Assim o banco cresce sozinho com o uso, e a plataforma continua mostrando preços mesmo sem internet. Os preços seguem como **referência, nunca regra** (D08): eles não mudam o ranking.
 
+### Fornecedores na plataforma
+
+A tela **Fornecedores** mostra as empresas reais que o robô de coleta guardou no banco (rota `GET /api/fornecedores`, com login):
+
+- a razão social, o CNPJ, a **situação na Receita**, o porte, a UF e quantas vezes cada uma vendeu ao governo;
+- as empresas que **não estão ativas** (baixadas, inaptas, suspensas) aparecem primeiro, com um aviso, porque são um sinal de risco;
+- quando um fornecedor das suas análises tem CNPJ que o banco conhece, a situação aparece ao lado dele.
+
+Na tela **Preços**, cada compra vencida por empresa não ativa ganha um selo vermelho com a situação, e um aviso conta quantas são. Isso vale para o preço vindo do banco e da API pública. Sem banco, a tela Fornecedores segue só com a consulta de CNPJ na hora. Os dados continuam como **referência, nunca regra** (D08).
+
 ## 7. Origem dos dados
 
 Todo dado que vem de fora guarda **de onde veio** e **quando chegou**. Assim, qualquer número pode ser conferido na fonte. No mercado, isso se chama **linhagem de dados** (*data lineage*).
@@ -462,7 +473,7 @@ python -m cotacao.banco migrar    # aplica o que falta
 
 ## 11. Qualidade e testes
 
-São **77 testes automáticos** em `tests/test_banco.py`, `tests/test_coleta.py`, `tests/test_coleta_emails.py`, `tests/test_eventos.py` e `tests/test_precos_banco.py`. Eles conferem que:
+São **85 testes automáticos** em `tests/test_banco.py`, `tests/test_coleta.py`, `tests/test_coleta_emails.py`, `tests/test_eventos.py`, `tests/test_precos_banco.py` e `tests/test_fornecedores_banco.py`. Eles conferem que:
 
 - as migrações rodam em ordem, uma vez só, e uma migração com erro não deixa nada pela metade;
 - o banco recusa dado errado (quantidade 0, p fora de 0 a 1, CNPJ fora do formato) e guarda `NULL` em vez de 0;
@@ -471,11 +482,12 @@ São **77 testes automáticos** em `tests/test_banco.py`, `tests/test_coleta.py`
 - a mediana é exata, sem `float`;
 - o registro de eventos grava uma vez só, recusa lote com evento inválido, não aceita alteração nem apagamento, e as rotas exigem login;
 - a rota de preços usa o banco quando há dados recentes, guarda o que vem da API pública sem dado pessoal, cai para o banco quando a API está fora do ar e, sem banco, funciona como antes;
-- coletar de novo um preço que já existe renova o `visto_em` sem mudar a data de chegada, e a resposta da API também chega à tela sem nome nem CPF de pessoa física.
+- coletar de novo um preço que já existe renova o `visto_em` sem mudar a data de chegada, e a resposta da API também chega à tela sem nome nem CPF de pessoa física;
+- a rota de fornecedores exige login, lista as empresas não ativas primeiro, conta as vendas ao governo e, sem banco, responde 503; o preço traz a situação do vendedor na Receita.
 
 ```bash
 # no .env: DATABASE_URL_TESTE=postgresql://procurerisk:SUA_SENHA@localhost:5432/procurerisk_teste
-python -m pytest tests/test_banco.py tests/test_coleta.py tests/test_coleta_emails.py tests/test_eventos.py tests/test_precos_banco.py
+python -m pytest tests/test_banco.py tests/test_coleta.py tests/test_coleta_emails.py tests/test_eventos.py tests/test_precos_banco.py tests/test_fornecedores_banco.py
 ```
 
 Sem `DATABASE_URL_TESTE`, os testes que precisam do banco são pulados e o resto continua passando.
@@ -556,7 +568,7 @@ WHERE natureza = 'real';
 
 **Limitações de hoje:**
 
-- A plataforma grava no banco a cópia dos eventos do Chronos (`eventos_analise`) e usa o banco nos preços públicos. As análises ainda ficam no navegador: as tabelas do núcleo da cotação estão prontas, mas vazias.
+- A plataforma grava no banco a cópia dos eventos do Chronos (`eventos_analise`) e usa o banco nos preços públicos e na tela Fornecedores. As análises ainda ficam no navegador: as tabelas do núcleo da cotação estão prontas, mas vazias.
 - A coleta roda por comando, sem agendamento.
 - Só 2 itens têm CATMAT definido. Os outros 4 itens das requisições ainda não têm.
 - Preços de anos diferentes não são corrigidos pela inflação, e a unidade de fornecimento pode variar entre compras.
@@ -566,7 +578,7 @@ WHERE natureza = 'real';
 
 **Próximos passos:**
 
-1. **Ligar as análises ao banco:** gravar requisições, propostas, evidências e premissas no banco, e mostrar na tela a situação cadastral do fornecedor guardada pelo robô.
+1. **Ligar as análises ao banco:** gravar requisições, propostas, evidências e premissas no banco.
 2. Definir o CATMAT dos 4 itens que faltam e coletar os preços.
 3. Comparar só preços com a mesma unidade de fornecimento.
 4. Agendar a coleta, por exemplo uma vez por semana.
