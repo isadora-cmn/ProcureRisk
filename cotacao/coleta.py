@@ -263,11 +263,11 @@ _COLUNAS_FORNECEDOR = ("cnpj", "razao_social", "nome_fantasia", "situacao", "dat
 
 def gravar_precos(conexao, precos: list[PrecoPublico]) -> int:
     """Grava os preços e devolve quantos são novos. Um registro já coletado antes não é duplicado:
-    só a data da coleta é renovada."""
+    só o visto_em (última vez que a fonte devolveu o preço) é renovado. O coletado_em guarda a chegada."""
     # xmax = 0 só na linha recém-inserida; na atualizada por ON CONFLICT ele é diferente de 0.
     sql = (f"INSERT INTO precos_publicos ({', '.join(_COLUNAS_PRECO)}) "
            f"VALUES ({', '.join(['%s'] * len(_COLUNAS_PRECO))}) "
-           "ON CONFLICT (chave_origem) DO UPDATE SET coletado_em = now() RETURNING (xmax = 0)")
+           "ON CONFLICT (chave_origem) DO UPDATE SET visto_em = now() RETURNING (xmax = 0)")
     novos = 0
     with conexao.transaction():
         for preco in precos:
@@ -307,7 +307,7 @@ def resumo(conexao) -> list[tuple]:
     # Mediana exata em NUMERIC: média dos dois valores do meio (percentile_cont devolveria float).
     sql = ("SELECT catmat, count(*), (percentile_disc(0.5) WITHIN GROUP (ORDER BY preco_unitario) "
            "+ percentile_disc(0.5) WITHIN GROUP (ORDER BY preco_unitario DESC)) / 2, "
-           "min(preco_unitario), max(preco_unitario), max(coletado_em) "
+           "min(preco_unitario), max(preco_unitario), max(visto_em) "
            "FROM precos_publicos GROUP BY catmat ORDER BY catmat")
     return conexao.execute(sql).fetchall()
 

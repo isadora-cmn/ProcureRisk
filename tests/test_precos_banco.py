@@ -69,7 +69,7 @@ def test_resposta_no_formato_da_api_com_origem(conexao):  # noqa: F811
     precos_banco.guardar(conexao, CATMAT, API, URL)
     r = precos_banco.resposta(conexao, CATMAT, aviso="teste")
     assert r["origem"] == "banco" and r["totalRegistros"] == 3 and r["aviso"] == "teste"
-    assert r["fonte"] == precos_banco.FONTE and r["coletadoEm"]
+    assert r["fonte"] == precos_banco.FONTE and r["atualizadoEm"]
     assert r["resultado"][0]["dataResultado"] == "2025-08-01"           # mais recente primeiro
     assert sorted(x["precoUnitario"] for x in r["resultado"]) == [26.89, 99.0, 406.62]
 
@@ -77,17 +77,20 @@ def test_resposta_no_formato_da_api_com_origem(conexao):  # noqa: F811
 def test_recente_respeita_os_dias(conexao):  # noqa: F811
     precos_banco.guardar(conexao, CATMAT, API, URL)
     assert precos_banco.recente(conexao, CATMAT)
-    conexao.execute("UPDATE precos_publicos SET coletado_em = now() - interval '10 days'")
+    conexao.execute("UPDATE precos_publicos SET visto_em = now() - interval '10 days'")
     assert not precos_banco.recente(conexao, CATMAT)
     assert not precos_banco.recente(conexao, "255181")
 
 
-def test_guardar_de_novo_renova_a_data_da_coleta(conexao):  # noqa: F811
+def test_guardar_de_novo_renova_o_visto_em_e_mantem_a_chegada(conexao):  # noqa: F811
     precos_banco.guardar(conexao, CATMAT, API, URL)
-    conexao.execute("UPDATE precos_publicos SET coletado_em = now() - interval '10 days'")
+    conexao.execute("UPDATE precos_publicos SET visto_em = now() - interval '10 days', "
+                    "coletado_em = now() - interval '10 days'")
     assert not precos_banco.recente(conexao, CATMAT)
     assert precos_banco.guardar(conexao, CATMAT, API, URL) == 0
     assert precos_banco.recente(conexao, CATMAT)
+    chegada = conexao.execute("SELECT bool_and(coletado_em < now() - interval '9 days') FROM precos_publicos").fetchone()[0]
+    assert chegada  # a data de chegada não muda
 
 
 # ---------- rota /api/precos ----------
@@ -136,7 +139,7 @@ def test_rota_guarda_usa_e_cai_para_o_banco(srv, conexao, monkeypatch):  # noqa:
     r = json.loads(corpo)
     assert st == 200 and r["origem"] == "banco" and r["totalRegistros"] == 3 and chamadas == ["464619"]
     # 3. antigo e API fora do ar: sai do banco com aviso
-    conexao.execute("UPDATE precos_publicos SET coletado_em = now() - interval '10 days'")
+    conexao.execute("UPDATE precos_publicos SET visto_em = now() - interval '10 days'")
     conexao.commit()
 
     def fora(caminho, params):

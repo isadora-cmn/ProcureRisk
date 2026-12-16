@@ -25,7 +25,7 @@ AVISO_API_FORA = "A API pública não respondeu agora. Estes são os preços que
 
 _SQL_PRECOS = """
 SELECT preco_unitario, quantidade, descricao_item, fornecedor_nome, marca, orgao, uf,
-       data_compra, data_resultado, coletado_em
+       data_compra, data_resultado, visto_em
 FROM precos_publicos
 WHERE catmat = %s
 ORDER BY data_resultado DESC NULLS LAST, id
@@ -63,7 +63,7 @@ def resposta(conexao, catmat: str, aviso: str | None = None) -> dict | None:
         "totalRegistros": len(resultado),
         "origem": "banco",
         "fonte": FONTE,
-        "coletadoEm": max(l[9] for l in linhas).isoformat(),
+        "atualizadoEm": max(l[9] for l in linhas).isoformat(),
     }
     if aviso:
         corpo["aviso"] = aviso
@@ -71,9 +71,9 @@ def resposta(conexao, catmat: str, aviso: str | None = None) -> dict | None:
 
 
 def recente(conexao, catmat: str, dias: int = DIAS_RECENTE) -> bool:
-    """True quando o preço mais novo desse CATMAT foi coletado há até `dias` dias."""
+    """True quando a fonte devolveu algum preço desse CATMAT há até `dias` dias (visto_em)."""
     linha = conexao.execute(
-        "SELECT max(coletado_em) >= now() - make_interval(days => %s) FROM precos_publicos WHERE catmat = %s",
+        "SELECT max(visto_em) >= now() - make_interval(days => %s) FROM precos_publicos WHERE catmat = %s",
         (dias, catmat),
     ).fetchone()
     return bool(linha and linha[0])

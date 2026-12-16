@@ -127,7 +127,7 @@
         }),
         fonte: doBanco ? (d.fonte || 'Banco de dados local') + (d.aviso ? '. ' + d.aviso : '')
                        : 'Compras.gov.br — API de Dados Abertos, módulo Pesquisa de Preço',
-        consultadoEm: doBanco && d.coletadoEm ? d.coletadoEm : new Date().toISOString(),
+        consultadoEm: doBanco && d.atualizadoEm ? d.atualizadoEm : new Date().toISOString(),
         origem: doBanco ? 'banco' : 'api'
       };
     });
