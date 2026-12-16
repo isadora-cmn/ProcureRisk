@@ -47,7 +47,7 @@ def resposta(conexao, catmat: str, aviso: str | None = None) -> dict | None:
     if not linhas:
         return None
     resultado = [{
-        "codigoItemCatalogo": catmat,
+        "codigoItemCatalogo": int(catmat),  # número, como na API pública
         "precoUnitario": _numero(l[0]),
         "quantidade": _numero(l[1]),
         "descricaoItem": l[2],

@@ -86,6 +86,7 @@ def test_resposta_no_formato_da_api_com_origem(conexao):  # noqa: F811
     assert r["origem"] == "banco" and r["totalRegistros"] == 3 and r["aviso"] == "teste"
     assert r["fonte"] == precos_banco.FONTE and r["atualizadoEm"]
     assert r["resultado"][0]["dataResultado"] == "2025-08-01"           # mais recente primeiro
+    assert r["resultado"][0]["codigoItemCatalogo"] == 464619            # número, como na API
     assert sorted(x["precoUnitario"] for x in r["resultado"]) == [26.89, 99.0, 406.62]
 
 
