@@ -267,7 +267,7 @@ Registro de eventos do Chronos Espacial: cada mudança que o navegador registrou
 
 As análises da plataforma (requisição, propostas, riscos e passo), como estão na tela. Guarda rascunho também, porque as tabelas do núcleo da cotação só aceitam requisição completa.
 
-- **Quem preenche:** o servidor, quando a plataforma grava uma análise com login e com banco configurado (`POST /api/analises`, em `cotacao/analises_banco.py`).
+- **Quem preenche:** a plataforma, a cada análise salva, quando está aberta pelo servidor local com login e banco (`site/assets/js/app/sincronia.js` → `POST /api/analises` → `cotacao/analises_banco.py`).
 - **Chave primária:** `id`. **Índice:** `modo`, `atualizada_em`.
 - **Regras:** simulados e reais nunca se misturam, e uma análise não troca de modo. Cada gravação sobe a `versao`; quem grava com versão velha recebe conflito, para não apagar a mudança da outra pessoa. Antes de gravar, CPF, telefone e e-mail viram pontos do mesmo tamanho, e a proposta que veio do Gmail perde o texto inteiro e o remetente (seção 8 da [documentação do banco](README.md#8-privacidade-e-lgpd)).
 - **Migração:** 010.
