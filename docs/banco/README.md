@@ -559,6 +559,18 @@ Uma pessoa cria o projeto e passa o endereço do banco para a outra por mensagem
 3. Abra <http://localhost:8000/app.html> e entre com a sua conta.
 4. As telas **Preços** e **Fornecedores** mostram os dados do banco. Sem banco, Preços busca direto no Compras.gov.br e Fornecedores avisa que o banco está desligado.
 
+### Depois de atualizar o projeto
+
+Quando chegar código novo na `main`:
+
+1. Pare o servidor com **Ctrl+C**.
+2. Atualize o projeto: `git checkout main` e `git pull`.
+3. Aplique as migrações novas: `python -m cotacao.banco migrar`. As que já rodaram não rodam de novo.
+4. Rode o robô de novo para trazer os dados mais recentes. Ele não duplica nada.
+5. Ligue o servidor de novo: `cd site` e `python servidor.py`.
+
+No Supabase, só uma pessoa precisa fazer os passos 3 e 4, porque o banco é o mesmo para as duas.
+
 ## 13. Consultas de exemplo
 
 Para rodar no **Query Tool** do pgAdmin. Mais consultas em [Robô de coleta](../coleta-dados-publicos.md#consultas-úteis-query-tool-do-pgadmin).
