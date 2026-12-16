@@ -190,7 +190,7 @@ class Manipulador(SimpleHTTPRequestHandler):
             return self.rota_fornecedores()
         if partes.path == "/api/analises":
             modo = urllib.parse.parse_qs(partes.query).get("modo", [""])[0]
-            return self.rota_analises(lambda m, c: {"analises": m.listar(c, modo)})
+            return self.rota_analises(lambda m, c: {"analises": m.listar(c, modo), "apagadas": m.apagadas(c, modo)})
         if partes.path == "/api/eventos":
             analise = urllib.parse.parse_qs(partes.query).get("analise", [""])[0]
             if not analise or len(analise) > 100:

@@ -178,6 +178,8 @@ def test_rotas_gravam_listam_e_apagam(srv, conexao, monkeypatch):  # noqa: F811
     assert json.loads(chamar(url + "/api/analises?modo=simulados", cookie=cookie)[2])["analises"] == []
     st, _, corpo = chamar(url + "/api/analises/excluir", {"modo": "reais", "id": "EX-API"}, cookie=cookie)
     assert st == 200 and json.loads(corpo)["excluida"] is True
+    d = json.loads(chamar(url + "/api/analises?modo=reais", cookie=cookie)[2])
+    assert d["analises"] == [] and d["apagadas"] == ["EX-API"]
 
 
 def test_rota_responde_409_com_a_versao_atual(srv, conexao, monkeypatch):  # noqa: F811
