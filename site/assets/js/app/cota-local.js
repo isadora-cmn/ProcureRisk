@@ -359,7 +359,7 @@
   var _nomes = null, _nomesChave = null;
   function nomesDosDados() {
     var chave = null;
-    try { chave = localStorage.getItem('procurerisk.analises.v1') || ''; } catch (e) { chave = null; }
+    try { chave = localStorage.getItem(global.PRDados && PRDados.chaveAnalises ? PRDados.chaveAnalises() : 'procurerisk.analises.v1') || ''; } catch (e) { chave = null; }
     if (_nomes && chave !== null && chave === _nomesChave) return _nomes;   /* só refaz quando as análises mudam */
     var out = [];
     DB.listarAnalises().forEach(function (a) { out.push(a.requisicao.item || ''); (a.propostas || []).forEach(function (p) { if (p.fornecedor) out.push(p.fornecedor); }); });

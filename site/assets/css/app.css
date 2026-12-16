@@ -246,3 +246,9 @@ dialog.modal::backdrop { background: rgba(7, 11, 38, .55); backdrop-filter: blur
   .forn-sit, .forn-acao { grid-column: 2 / -1; text-align: left; }
   .forn-acao:empty { display: none; }
 }
+/* ---------- Botão Simulados | Reais ---------- */
+.modo-dados { display: inline-flex; padding: 3px; border-radius: 999px; background: #fff; border: 1px solid #DCE0EC; }
+.modo-dados button { border: 0; background: transparent; padding: 7px 14px; border-radius: 999px; font: 600 13px var(--font-body); color: #4A5272; cursor: pointer; }
+.modo-dados button:hover { color: var(--navy); }
+.modo-dados button[aria-pressed="true"] { color: #fff; background: linear-gradient(90deg, #6D4AE8, #2563EB); }
+.modo-dados button[data-m="reais"][aria-pressed="true"] { background: linear-gradient(90deg, #0F9F6E, #12B5B0); }

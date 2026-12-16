@@ -3,8 +3,13 @@
 (function (global) {
   'use strict';
 
-  var CHAVE_ANALISES = 'procurerisk.analises.v1';
-  var CHAVE_DECISOES = 'procurerisk.decisoes.v1';
+  /* Dois modos, cada um com a sua gaveta: "simulados" (e-mails criados pela dupla para testar) e
+     "reais" (propostas públicas de verdade). Os dois nunca se misturam (regra do projeto). */
+  var CHAVE_MODO = 'procurerisk.modo.v1';
+  function modo() { try { return localStorage.getItem(CHAVE_MODO) === 'reais' ? 'reais' : 'simulados'; } catch (e) { return 'simulados'; } }
+  function definirModo(m) { try { localStorage.setItem(CHAVE_MODO, m === 'reais' ? 'reais' : 'simulados'); } catch (e) { /* sem localStorage */ } }
+  function chaveAnalises() { return modo() === 'reais' ? 'procurerisk.analises.reais.v1' : 'procurerisk.analises.v1'; }
+  function chaveDecisoes() { return modo() === 'reais' ? 'procurerisk.decisoes.reais.v1' : 'procurerisk.decisoes.v1'; }
 
   function ler(chave, padrao) {
     try { var v = localStorage.getItem(chave); return v ? JSON.parse(v) : padrao; }
@@ -22,22 +27,22 @@
   /* ---------- Análises ---------- */
 
   function listarAnalises() {
-    var mapa = ler(CHAVE_ANALISES, {});
+    var mapa = ler(chaveAnalises(), {});
     return Object.keys(mapa).map(function (k) { return mapa[k]; })
       .sort(function (a, b) { return (b.atualizadaEm || '').localeCompare(a.atualizadaEm || ''); });
   }
-  function obterAnalise(id) { return ler(CHAVE_ANALISES, {})[id] || null; }
+  function obterAnalise(id) { return ler(chaveAnalises(), {})[id] || null; }
   function salvarAnalise(a) {
-    var mapa = ler(CHAVE_ANALISES, {});
+    var mapa = ler(chaveAnalises(), {});
     a.atualizadaEm = new Date().toISOString();
     mapa[a.id] = a;
-    gravar(CHAVE_ANALISES, mapa);
+    gravar(chaveAnalises(), mapa);
     return a;
   }
   function excluirAnalise(id) {
-    var mapa = ler(CHAVE_ANALISES, {});
+    var mapa = ler(chaveAnalises(), {});
     delete mapa[id];
-    gravar(CHAVE_ANALISES, mapa);
+    gravar(chaveAnalises(), mapa);
   }
   function novaAnalise() {
     var agora = new Date();
@@ -122,23 +127,40 @@
   ];
 
   function listarDecisoes() {
-    var proprias = ler(CHAVE_DECISOES, []);
+    var proprias = ler(chaveDecisoes(), []);
     return DECISOES_PROJETO.map(function (d) { return Object.assign({ fixa: true }, d); }).concat(proprias);
   }
   function salvarDecisao(d) {
-    var proprias = ler(CHAVE_DECISOES, []);
+    var proprias = ler(chaveDecisoes(), []);
     if (!d.id) d.id = 'R' + String(proprias.length + 1).padStart(2, '0') + '-' + Date.now().toString(36).slice(-3).toUpperCase();
     d.data = d.data || new Date().toISOString().slice(0, 10);
     proprias.push(d);
-    gravar(CHAVE_DECISOES, proprias);
+    gravar(chaveDecisoes(), proprias);
     return d;
   }
   function excluirDecisao(id) {
-    gravar(CHAVE_DECISOES, ler(CHAVE_DECISOES, []).filter(function (d) { return d.id !== id; }));
+    gravar(chaveDecisoes(), ler(chaveDecisoes(), []).filter(function (d) { return d.id !== id; }));
   }
 
   /* ---------- Exemplos fictícios (docs/prototipo/exemplos.md) ---------- */
   /* chegadas: arquivo -> [dias antes de hoje, hora] em que o e-mail fictício "chegou" (o Chronos mostra a ordem de chegada). */
+
+  /* Propostas REAIS publicadas pela UFES (Anexo V-D-01, cotações de mercado, 2019), dados pessoais mascarados.
+     Os valores foram conferidos no PDF (exemplos/publicas/gabarito.json). A requisição foi montada pela dupla
+     para comparar as três: o pedido original da UFES não está no documento. */
+  var FONTE_UFES = 'https://comprasecontratacoes.ufes.br/sites/comprasecontratacoes.ufes.br/files/field/anexo/anexo_v-d-01_-_cotacoes_de_mercado.pdf';
+  var REAIS = {
+    transformador: {
+      nome: 'Propostas reais: transformador a seco (UFES, 2019)',
+      requisicao: { codigo: 'REQ-PUB-01', item: 'Transformador a seco 500 kVA', quantidade: '1', prazoMaximo: '60', catmat: '', requisitos: [{ id: 'r1', nome: 'Potência 500 kVA' }] },
+      emails: [
+        { arquivo: 'r01-weg.pdf', texto: 'Fornecedor: WEG\nCNPJ 07.175.725/0004-02\nProposta real publicada pela UFES (cotações de mercado, páginas 1 a 6). Valores conferidos no PDF.\nTransformador a seco 500 kVA, 1 unidade, R$ 43.305,00 cada.\nFrete grátis (CIF até a obra). Entrega em 50 dias.\nFonte: ' + FONTE_UFES },
+        { arquivo: 'r13-romagnole.pdf', texto: 'Fornecedor: Romagnole\nProposta real publicada pela UFES (cotações de mercado, páginas 128 e 129). Valores conferidos no PDF.\nTransformador a seco 500 kVA, 1 unidade, R$ 38.496,7373 cada.\nFrete grátis (CIF).\nO documento não traz o prazo de entrega: o número que aparece nele é a previsão de faturamento.\nFonte: ' + FONTE_UFES },
+        { arquivo: 'r12-comtrafo.pdf', texto: 'Fornecedor: Comtrafo\nProposta real publicada pela UFES (cotações de mercado, páginas 120 a 127). Valores conferidos no PDF.\nTransformador a seco 350 kVA, 1 unidade, R$ 33.227,00 cada.\nFrete grátis (CIF Vitória-ES). Entrega em 45 dias.\nFonte: ' + FONTE_UFES }
+      ],
+      riscos: {}
+    }
+  };
 
   var EXEMPLOS = {
     prd: {
@@ -183,6 +205,10 @@
     listarAnalises: listarAnalises, obterAnalise: obterAnalise, salvarAnalise: salvarAnalise,
     excluirAnalise: excluirAnalise, novaAnalise: novaAnalise, novoId: novoId,
     listarDecisoes: listarDecisoes, salvarDecisao: salvarDecisao, excluirDecisao: excluirDecisao,
-    EXEMPLOS: EXEMPLOS
+    EXEMPLOS: EXEMPLOS,
+    REAIS: REAIS,
+    modo: modo,
+    definirModo: definirModo,
+    chaveAnalises: chaveAnalises
   };
 })(window);

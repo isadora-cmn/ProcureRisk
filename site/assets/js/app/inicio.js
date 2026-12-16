@@ -67,6 +67,7 @@
 
     var h = '<section class="inicio-topo"><div class="quem"><img src="assets/img/cota.webp" alt=""><div><h2>' + saudacao() + (A.usuario ? ', ' + esc(A.usuario.nome.split(' ')[0]) : '') + '</h2><p>' + fala + '</p></div></div>' +
       '<div class="row"><a class="btn btn-grad" href="#/nova">Nova requisição</a><a class="btn btn-line" href="#/assistente">Perguntar à Cota</a></div></section>';
+    if (A.bannerModo) h += A.bannerModo();
 
     var cards = [
       { c: 't-amber' + (v.revisar ? ' quente' : ''), ic: SVG.revisar, n: v.revisar, t: 'Para revisar', d: 'Campos lidos esperando confirmação', h: '#/requisicoes' },

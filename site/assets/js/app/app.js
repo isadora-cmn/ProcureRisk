@@ -81,6 +81,7 @@
   }
 
   function atualizarContadores() {
+    marcarModo();
     var n = DB.listarAnalises().length;
     var b = document.querySelector('[data-badge="analises"]'); if (b) b.textContent = n;
     var d = DB.listarDecisoes().length;
@@ -102,7 +103,7 @@
     var pend = resumos.filter(function (x) { return x.res.pendentes.length; }).length;
     var decs = DB.listarDecisoes().length;
 
-    var html = '';
+    var html = bannerModo();
 
     html += '<div class="grid-4"><div class="kpi accent"><p>Análises</p><strong>' + lista.length + '</strong></div><div class="kpi"><p>Concluídas</p><strong>' + concl + '</strong></div>' +
       '<div class="kpi"><p>Com pendências</p><strong>' + pend + '</strong></div><div class="kpi"><p>Decisões registradas</p><strong>' + decs + '</strong></div></div>';
@@ -131,8 +132,29 @@
     view.innerHTML = html;
   }
 
-  function abrirExemplo(chave) {
-    var ex = DB.EXEMPLOS[chave];
+  /* ---------- Dados simulados × dados reais ---------- */
+  var TEXTO_MODO = {
+    simulados: { titulo: 'Dados simulados', texto: ' Requisições e e-mails criados pela dupla para testar a plataforma: uma conta Gmail fez o papel de fornecedor e outra o de comprador. Empresas, preços e riscos são inventados.' },
+    reais: { titulo: 'Dados reais', texto: ' Propostas de verdade de WEG, Romagnole e Comtrafo, publicadas pela UFES em 2019, com dados pessoais mascarados. A requisição foi montada por nós para comparar. Preços públicos e empresas vêm do robô de coleta da Isadora (Compras.gov.br e Receita Federal).' }
+  };
+  function bannerModo() { var t = TEXTO_MODO[DB.modo()]; return banner('info', t.titulo, t.texto); }
+  function marcarModo() {
+    var m = DB.modo();
+    document.querySelectorAll('[data-act="modo-dados"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-m') === m)); });
+    document.documentElement.setAttribute('data-modo', m);
+  }
+  function trocarModo(m) {
+    if (m === DB.modo()) return;
+    DB.definirModo(m);
+    if (m === 'reais' && !DB.listarAnalises().length) abrirExemplo('transformador', true);
+    toast(TEXTO_MODO[m].titulo + ': ' + (m === 'reais' ? 'propostas públicas de verdade e dados do robô de coleta.' : 'exemplos criados pela dupla para testar.'));
+    var r = rota();
+    if (r.nome === 'analise' && !DB.obterAnalise(r.id)) ir('#/requisicoes'); else rerender();
+  }
+
+  function abrirExemplo(chave, semIr) {
+    var real = !!DB.REAIS[chave];
+    var ex = real ? DB.REAIS[chave] : DB.EXEMPLOS[chave];
     var a = DB.novaAnalise();
     a.requisicao = JSON.parse(JSON.stringify(ex.requisicao));
     a.requisicao.requisitos = (a.requisicao.requisitos || []).map(function (r) { return Object.assign({}, r); });
@@ -141,6 +163,7 @@
     var chegadas = ex.chegadas || {};
     var maisAntigo = Math.max.apply(null, [0].concat(Object.keys(chegadas).map(function (k) { return chegadas[k][0]; })));
     a.exemplo = chave;
+    if (real) a.dadosReais = true;
     a.criadaEm = noPassado(maisAntigo + 1, 8);
     ex.emails.forEach(function (e) {
       adicionarProposta(a, e.texto, e.arquivo);
@@ -153,6 +176,7 @@
     });
     a.passo = 2;
     DB.salvarAnalise(a);
+    if (semIr) return a;
     ir('#/analise/' + a.id + '/2');
     toast('Exemplo carregado. Revise e confirme os dados extraídos.');
   }
@@ -744,7 +768,7 @@
 
   function telaFornecedores() {
     topo('Fornecedores', 'Consulta pública de CNPJ e empresas reais do banco');
-    carregarFornBanco(false);
+    if (DB.modo() === 'reais') carregarFornBanco(false);
     var h = '<section class="panel"><div class="panel-head"><div><h2>Consultar CNPJ</h2><p class="muted small">Situação cadastral, atividade principal, porte e município, em base pública real (BrasilAPI, dados da Receita Federal). Dados de sócios não são exibidos.</p></div></div>' +
       '<form class="row" data-form="cnpj" novalidate><label class="sr-only" for="cnpj-in">CNPJ</label><input class="input" id="cnpj-in" style="max-width:320px" inputmode="numeric" placeholder="00.000.000/0000-00" value="' + esc(estado.cnpjBusca || '') + '"><button class="btn btn-grad btn-sm" type="submit">Consultar</button></form>' +
       '<div class="row" style="margin-top:12px"><span class="small muted">Exemplos de empresas abertas:</span>' + EXEMPLOS_CNPJ.map(function (e) { return '<button class="chip chip-btn" type="button" data-act="cnpj-ex" data-cnpj="' + e.cnpj + '">' + esc(e.nome) + '</button>'; }).join('') + '</div></section>';
@@ -762,7 +786,8 @@
         '</div><p class="small muted" style="margin-top:16px">Fonte: ' + esc(d.fonte) + ' · consultado em ' + new Date(d.consultadoEm).toLocaleString('pt-BR') + '. Referência apenas; não altera o ranking.</p></section>';
     }
 
-    h += painelFornBanco();
+    h = bannerModo() + h;
+    if (DB.modo() === 'reais') h += painelFornBanco();
 
     // Situação na Receita dos CNPJs que o banco conhece, para cruzar com os fornecedores das análises
     var naReceita = {};
@@ -1147,8 +1172,9 @@
         if (window.PRApp.acoes[act]) window.PRApp.acoes[act](b, e);
         break;
       case 'limpar':
-        if (confirm('Apagar todas as análises e decisões registradas neste navegador?')) { localStorage.removeItem('procurerisk.analises.v1'); localStorage.removeItem('procurerisk.decisoes.v1'); toast('Dados locais apagados.'); ir('#/inicio'); }
+        if (confirm('Apagar todas as análises e decisões registradas neste navegador (' + TEXTO_MODO[DB.modo()].titulo.toLowerCase() + ')?')) { localStorage.removeItem(DB.chaveAnalises()); localStorage.removeItem(DB.chaveAnalises().replace('analises', 'decisoes')); toast('Dados locais apagados.'); ir('#/inicio'); }
         break;
+      case 'modo-dados': trocarModo(b.getAttribute('data-m')); break;
     }
   });
 
@@ -1174,7 +1200,7 @@
 
   /* ---------- Ponte para as telas em inicio.js ---------- */
   window.PRApp = { telas: {}, acoes: {}, esc: esc, topo: topo, toast: toast, banner: banner, ir: ir, rerender: rerender, brl: brlNum, dataBR: dataBR,
-    view: view, estado: estado, resumoAnalise: resumoAnalise, abrirExemplo: abrirExemplo, importarDoGmail: importarDoGmail, abrirModal: abrirModal, usuario: null, extrair: function (t, f) { return X.extrair(t, f); } };
+    view: view, estado: estado, bannerModo: bannerModo, trocarModo: trocarModo, resumoAnalise: resumoAnalise, abrirExemplo: abrirExemplo, importarDoGmail: importarDoGmail, abrirModal: abrirModal, usuario: null, extrair: function (t, f) { return X.extrair(t, f); } };
 
   window.addEventListener('hashchange', render);
   document.addEventListener('DOMContentLoaded', render);

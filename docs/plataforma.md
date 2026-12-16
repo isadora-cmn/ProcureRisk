@@ -170,7 +170,14 @@ Decisões que guiam tudo: **D01** a IA só lê, nunca calcula · **D04** campo a
 - **BrasilAPI:** situação cadastral do CNPJ.
 - **15 propostas reais** publicadas por UFES, UFSCar e Governo de Rondônia, com a fonte e os dados pessoais mascarados.
 
-Os exemplos da plataforma usam dados fictícios.
+**Botão Simulados | Reais**, no topo da plataforma. Cada modo guarda as suas requisições separadas, e os dois nunca se misturam:
+
+| Modo | O que mostra |
+|---|---|
+| **Simulados** | Requisições e e-mails criados pela dupla para testar: uma conta Gmail fez o papel de fornecedor e outra o de comprador. Empresas, preços e riscos são inventados |
+| **Reais** | As propostas de verdade de WEG, Romagnole e Comtrafo para um transformador a seco, publicadas pela UFES em 2019 e com dados pessoais mascarados. A requisição REQ-PUB-01 foi montada por nós para comparar as três. Os preços públicos e as empresas vêm do robô de coleta da Isadora |
+
+Nos dados reais, a proposta da Romagnole fica pendente: o PDF traz o preço com 4 casas e não informa o prazo de entrega. A plataforma não chuta: pede a confirmação do comprador.
 
 ## 9. Segurança e privacidade
 
@@ -186,7 +193,7 @@ Os exemplos da plataforma usam dados fictícios.
 
 | O quê | Resultado |
 |---|---|
-| Testes automáticos (pytest) | **412** passando |
+| Testes automáticos (pytest) | **416** passando |
 | Testes de aceite no navegador (CA01–CA21 + determinismo) | **22 de 22** |
 | Acerto da Cota nos 30 e-mails anotados | **96%** (regras: 90%) |
 | Valores inventados pela Cota | **0** (regras: 1) |
