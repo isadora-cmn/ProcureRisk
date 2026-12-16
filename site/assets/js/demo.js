@@ -17,6 +17,8 @@
   }
   window.fetch = function (url, op) {
     var u = typeof url === 'string' ? url : (url && url.url) || '';
+    var host = (u.match(/^https?:\/\/([^/]+)/) || [])[1];
+    if (host && host !== location.host) return original(url, op);   // APIs públicas (ex.: BrasilAPI) seguem normais
     var caminho = u.replace(/^https?:\/\/[^/]+/, '');
     if (caminho.indexOf('/api/') !== 0) return original(url, op);
     if (caminho.indexOf('/api/auth/eu') === 0) return resposta({ usuario: { login: 'visitante', nome: 'Visitante', papel: 'demo', papel_nome: 'Demonstração', ativo: true }, primeiro_acesso: false, demo: true });

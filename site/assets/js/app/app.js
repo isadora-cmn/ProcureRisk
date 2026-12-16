@@ -764,34 +764,52 @@
 
     h += painelFornBanco();
 
-    // Fornecedores vistos nas análises (cruzados com a situação na Receita, quando o banco conhece o CNPJ)
+    // Situação na Receita dos CNPJs que o banco conhece, para cruzar com os fornecedores das análises
     var naReceita = {};
     if (estado.fornBanco && estado.fornBanco.dados) estado.fornBanco.dados.fornecedores.forEach(function (f) { naReceita[f.cnpj] = f.situacao; });
-    var vistos = {};
-    DB.listarAnalises().forEach(function (a) {
-      a.propostas.forEach(function (p) {
-        var k = R.normalizarNome(p.fornecedor);
-        vistos[k] = vistos[k] || { nome: p.fornecedor, cnpj: p.cnpj, analises: 0, precos: [] };
-        vistos[k].analises++;
-        if (p.cnpj) vistos[k].cnpj = p.cnpj;
-        var pr = R.parseDinheiro(p.preco); if (pr !== null) vistos[k].precos.push(R.formatarBRL(pr) + ' (' + (a.requisicao.item || 'item') + ')');
+
+    // Fornecedores das análises, agrupados por requisição: quem ofereceu o quê, do menor preço para o maior
+    var grupos = DB.listarAnalises().filter(function (a) { return a.propostas.length; }).map(function (a) {
+      var res = R.analisar(a), porId = {};
+      res.propostas.forEach(function (x) { porId[x.id] = x; });
+      var linhas = a.propostas.map(function (p) {
+        return { p: p, preco: R.parseDinheiro(p.preco), sit: (porId[p.id] || {}).situacao };
+      }).sort(function (x, y) {
+        var fx = foraDaDisputa(x.sit), fy = foraDaDisputa(y.sit);   // eliminadas e excluídas vão para o fim
+        if (fx !== fy) return fx ? 1 : -1;
+        if (x.preco === null || y.preco === null) return x.preco === null ? (y.preco === null ? 0 : 1) : -1;
+        return x.preco < y.preco ? -1 : x.preco > y.preco ? 1 : 0;   // centavos exatos (BigInt)
       });
+      return { a: a, linhas: linhas };
+    }).sort(function (x, y) { return String(x.a.requisicao.codigo || '').localeCompare(String(y.a.requisicao.codigo || ''), 'pt-BR', { numeric: true }); });
+    var nomes = {};
+    grupos.forEach(function (g) { g.linhas.forEach(function (l) { nomes[R.normalizarNome(l.p.fornecedor)] = 1; }); });
+    var totalForn = Object.keys(nomes).length;
+
+    h += '<section class="panel"><div class="panel-head"><div><h2>Fornecedores nas suas análises</h2>' +
+      (grupos.length ? '<p class="muted small">' + totalForn + ' fornecedor' + (totalForn > 1 ? 'es' : '') + ' em ' + grupos.length + ' requisiç' + (grupos.length > 1 ? 'ões' : 'ão') + '. Em cada requisição, do menor preço para o maior.</p>' : '') + '</div></div>';
+    if (!grupos.length) h += '<p class="muted" style="margin-top:8px">Nenhum fornecedor ainda. Eles aparecem aqui quando você adiciona propostas.</p>';
+    grupos.forEach(function (g) {
+      var a = g.a, comPreco = g.linhas.filter(function (l) { return l.preco !== null && !foraDaDisputa(l.sit); });
+      h += '<div class="forn-grupo"><div class="forn-grupo-head"><div><a href="#/analise/' + esc(a.id) + '/' + (a.passo || 1) + '"><strong>' + esc(a.requisicao.codigo || 'Requisição') + '</strong></a>' +
+        '<span class="forn-item">' + esc(a.requisicao.item || 'item não informado') + '</span></div>' +
+        '<span class="small muted">' + g.linhas.length + ' proposta' + (g.linhas.length > 1 ? 's' : '') + (comPreco.length ? ' · menor preço ' + R.formatarBRL(comPreco[0].preco) : '') + '</span></div><ul class="forn-lista">';
+      g.linhas.forEach(function (l, i) {
+        var p = l.p, menor = comPreco.length > 1 && l === comPreco[0];
+        h += '<li class="forn-linha' + (foraDaDisputa(l.sit) ? ' fora' : '') + '">' +
+          '<span class="forn-ini" aria-hidden="true">' + esc((p.fornecedor || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase()) + '</span>' +
+          '<div class="forn-nome"><strong>' + esc(p.fornecedor || 'Sem nome') + '</strong><span class="small muted">' + (p.cnpj ? 'CNPJ ' + esc(F.formatarCNPJ(p.cnpj)) + (naReceita[String(p.cnpj).replace(/\D/g, '')] ? ' ' + chipReceita(naReceita[String(p.cnpj).replace(/\D/g, '')]) : '') : 'CNPJ não informado') + '</span></div>' +
+          '<div class="forn-sit">' + chipSituacao(l.sit) + (menor ? '<span class="chip chip-info">Menor preço</span>' : '') + '</div>' +
+          '<div class="forn-preco">' + (l.preco !== null ? '<strong>' + R.formatarBRL(l.preco) + '</strong>' : '<span class="small muted">sem preço</span>') + '</div>' +
+          '<div class="forn-acao">' + (p.cnpj ? '<button class="btn btn-line btn-sm" type="button" data-act="cnpj-ex" data-cnpj="' + esc(p.cnpj) + '" aria-label="Consultar CNPJ de ' + esc(p.fornecedor) + '">Consultar CNPJ</button>' : '') + '</div></li>';
+      });
+      h += '</ul></div>';
     });
-    var lista = Object.keys(vistos).map(function (k) { return vistos[k]; });
-    h += '<section class="panel"><h2>Fornecedores nas suas análises</h2>';
-    if (!lista.length) h += '<p class="muted" style="margin-top:8px">Nenhum fornecedor ainda. Eles aparecem aqui quando você adiciona propostas.</p>';
-    else {
-      h += '<div class="table-wrap" style="margin-top:12px"><table class="table"><thead><tr><th>Fornecedor</th><th>CNPJ</th><th>Análises</th><th>Preços propostos</th><th></th></tr></thead><tbody>';
-      lista.forEach(function (f) {
-        var cnpjLimpo = f.cnpj ? String(f.cnpj).replace(/\D/g, '') : '';
-        h += '<tr><td><strong>' + esc(f.nome) + '</strong></td><td>' + (f.cnpj ? esc(F.formatarCNPJ(f.cnpj)) + (naReceita[cnpjLimpo] ? ' ' + chipReceita(naReceita[cnpjLimpo]) : '') : '<span class="muted">não informado</span>') + '</td><td>' + f.analises + '</td><td class="small">' + esc(f.precos.join('; ') || '—') + '</td><td class="num">' +
-          (f.cnpj ? '<button class="btn btn-line btn-sm" type="button" data-act="cnpj-ex" data-cnpj="' + esc(f.cnpj) + '">Consultar</button>' : '') + '</td></tr>';
-      });
-      h += '</tbody></table></div>';
-    }
     h += '</section>';
     view.innerHTML = h;
   }
+
+  function foraDaDisputa(sit) { return sit === 'eliminada' || sit === 'excluida'; }
 
   function consultarCNPJ(cnpj) {
     estado.cnpjBusca = F.formatarCNPJ(cnpj);
