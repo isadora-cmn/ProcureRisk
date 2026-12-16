@@ -31,15 +31,15 @@ A plataforma continua funcionando sem banco. A demo online não tem servidor e s
 
 | | |
 |---|---|
-| Tabelas | 12 (11 de dados e 1 de controle das migrações) |
-| Migrações | 9 |
+| Tabelas | 13 (12 de dados e 1 de controle das migrações) |
+| Migrações | 11 |
 | Preços públicos reais coletados | 48 (30 do termo-higrômetro e 18 do pirômetro) |
 | Fornecedores consultados na Receita | 34 |
 | E-mails de propostas | 164 (15 públicos reais e 149 fictícios) |
 | Requisições de exemplo | 9, marcadas como fictícias |
 | Testes automáticos do banco, do robô, do robô automático, do registro de eventos, das análises, dos e-mails e dos preços e fornecedores na plataforma | 147 |
 
-<sub>Coleta feita em 15/12/2026. O banco não vai para o Git: quem rodar o robô monta o seu, com os dados do dia.</sub>
+<sub>Primeira coleta em 15/12/2026; desde 16/12/2026 o robô automático renova os dados no Supabase 3 vezes por semana. O banco não vai para o Git: quem rodar o robô monta o seu, com os dados do dia.</sub>
 
 ## 2. Arquitetura
 
@@ -700,7 +700,7 @@ WHERE natureza = 'real';
 - Preços de anos diferentes não são corrigidos pela inflação, e a unidade de fornecimento pode variar entre compras.
 - O e-mail comercial da Receita pode ser do escritório de contabilidade, não da empresa.
 - 5 PDFs de propostas são digitalizados (só imagem) e ficam sem texto.
-- Não há backup automático, nem no banco local nem no plano grátis do Supabase. O projeto do Supabase pausa depois de 1 semana sem uso.
+- Não há backup automático, nem no banco local nem no plano grátis do Supabase. O projeto do Supabase pausa depois de 1 semana sem uso; o robô automático, rodando 3 vezes por semana, evita a pausa.
 
 **Próximos passos:**
 

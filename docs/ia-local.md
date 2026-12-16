@@ -1,6 +1,6 @@
 # IA local da Cota (assistente)
 
-A Cota responde perguntas sobre o ProcureRisk e sobre as requisições abertas usando **só as fontes do projeto**, com um modelo que roda **neste computador** (via [Ollama](https://ollama.com)). Nenhum texto sai da máquina.
+A Cota responde perguntas sobre o ProcureRisk e sobre as requisições abertas usando **só as fontes do projeto** (RAG: busca nas fontes e só depois gera a resposta, sem treinar o modelo), com um modelo que roda **neste computador** (via [Ollama](https://ollama.com)). Nenhum texto sai da máquina.
 
 Código: [`cotacao/assistente.py`](../cotacao/assistente.py) · rotas em [`site/servidor.py`](../site/servidor.py) · tela em [`site/assets/js/app/inicio.js`](../site/assets/js/app/inicio.js) · testes em [`tests/test_assistente.py`](../tests/test_assistente.py).
 

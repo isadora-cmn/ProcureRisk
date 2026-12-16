@@ -9,7 +9,7 @@ custo real, risco de atraso e quem aprova, com a origem de cada número.
 
 ![Cota](https://img.shields.io/badge/agente%20Cota-96%25%20de%20acerto-12C2B9?style=flat-square)
 ![Inventados](https://img.shields.io/badge/valores%20inventados-0-0E9F9A?style=flat-square)
-![Testes](https://img.shields.io/badge/testes-416%20pytest%20%C2%B7%2022%20aceite-22C55E?style=flat-square)
+![Testes](https://img.shields.io/badge/testes-477%20pytest%20%C2%B7%2022%20aceite-22C55E?style=flat-square)
 ![Regras](https://img.shields.io/badge/regras-v2.0-3A55EE?style=flat-square)
 ![Sem build](https://img.shields.io/badge/HTML%20%C2%B7%20CSS%20%C2%B7%20JS%20%C2%B7%20Python-sem%20build-0B1638?style=flat-square)
 
@@ -56,7 +56,7 @@ custo real, risco de atraso e quem aprova, com a origem de cada número.
 <td align="center" width="25%" valign="top">
 <img src="docs/identidade/cota-mascote.png" width="84" alt=""><br>
 <h3>Cota lê</h3>
-Agente de IA local que lê cada e-mail ou PDF assim que chega e cita o trecho de cada valor.<br>
+Agente de IA local que lê cada e-mail ou PDF assim que chega e cita o trecho de cada valor. Responde perguntas com RAG, citando a fonte.<br>
 <sub><a href="docs/ia-local.md">como ela funciona →</a></sub>
 </td>
 <td align="center" width="25%" valign="top">
@@ -91,7 +91,7 @@ O comprador confere e confirma. Até R$ 5 mil o comprador, até R$ 20 mil o gere
 <td align="center"><h2>96%</h2><sub>de acerto da Cota<br>(regras: 90%)</sub></td>
 <td align="center"><h2>0</h2><sub>valores inventados<br>(regras: 1)</sub></td>
 <td align="center"><h2>0 de 4</h2><sub>golpes escondidos<br>no e-mail obedecidos</sub></td>
-<td align="center"><h2>416</h2><sub>testes automáticos<br>+ 22 de aceite</sub></td>
+<td align="center"><h2>477</h2><sub>testes automáticos<br>+ 22 de aceite</sub></td>
 <td align="center"><h2>0</h2><sub>e-mails que saem<br>do computador</sub></td>
 </tr>
 </table>
@@ -150,7 +150,7 @@ ollama pull qwen3.5:4b-q4_K_M
 ollama pull qwen3-embedding:0.6b
 ```
 
-A Cota passa a ler sozinha cada proposta importada e, na tela **Cota · agente**, responde perguntas usando só as fontes do projeto. Tudo roda na GPU do computador. Sem o Ollama, a plataforma segue com a leitura por regras. Detalhes e medições em [`docs/ia-local.md`](docs/ia-local.md).
+A Cota passa a ler sozinha cada proposta importada e, na tela **Cota · agente**, responde perguntas usando só as fontes do projeto, com RAG: busca os trechos por palavra (BM25) e por significado (vetores), junta os melhores e cita cada um; sem evidência, diz que não encontrou. Tudo roda na GPU do computador. Sem o Ollama, a plataforma segue com a leitura por regras. Detalhes e medições em [`docs/ia-local.md`](docs/ia-local.md).
 
 </details>
 
@@ -198,7 +198,7 @@ python -m cotacao.sinais 33.000.167/0001-01                    # P7: fatos públ
 
 # Testes
 python -m pip install -r requirements.txt pypdf
-python -m pytest            # 416 testes
+python -m pytest            # 477 testes
 python tests/simular_conversas.py   # 1000 conversas com erros de digitação passando pela Cota
 ```
 
@@ -238,7 +238,7 @@ O **robô de coleta** é um programa em Python que traz dados reais para o Procu
 
 </details>
 
-Tudo fica num banco **PostgreSQL** opcional, com 13 tabelas: no seu computador (pgAdmin) ou na nuvem (Supabase), para a dupla ver os mesmos dados.
+Tudo fica num banco **PostgreSQL** opcional, com 13 tabelas: no seu computador (pgAdmin) ou na nuvem (Supabase), para a dupla ver os mesmos dados. Com o banco ligado, a análise que uma pessoa salva chega sozinha na outra, e os e-mails guardados pelo robô podem ser importados direto no passo **2 Propostas**.
 
 <details>
 <summary><b>Como rodar</b></summary>

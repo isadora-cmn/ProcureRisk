@@ -107,7 +107,7 @@ flowchart LR
 | **Junção** | O que a pessoa digitou nunca é sobrescrito. Se a Cota deixa em branco, fica em branco. |
 | **Transparência** | Selo "Lida pela Cota", lista do que mudou, link para voltar à leitura por regras e o que falta pedir. |
 | **Painel** | Propostas lidas, campos preenchidos, correções, dados que faltam, tempo médio e últimas leituras. |
-| **Conversa** | Na mesma tela, dá para perguntar sobre o projeto e as requisições; ela responde citando as fontes. |
+| **Conversa** | Na mesma tela, dá para perguntar sobre o projeto e as requisições. Ela responde com RAG: busca os trechos nas fontes do projeto por palavra e por significado, junta os melhores e cita cada um. Sem evidência, diz que não encontrou. |
 | **Sem IA** | Sem o Ollama, a plataforma segue com a leitura por regras e avisa no cartão. |
 
 <table><tr>
@@ -179,6 +179,14 @@ Decisões que guiam tudo: **D01** a IA só lê, nunca calcula · **D04** campo a
 
 Nos dados reais, a proposta da Romagnole fica pendente: o PDF traz o preço com 4 casas e não informa o prazo de entrega. A plataforma não chuta: pede a confirmação do comprador.
 
+**Banco na nuvem e trabalho em dupla.** Com o servidor local e o banco PostgreSQL ligados (no computador ou no Supabase):
+
+- O **robô de coleta** roda sozinho no GitHub, segunda, quarta e sexta, e renova os preços, as empresas e os e-mails.
+- A **análise salva** por uma pessoa chega sozinha no navegador da outra. Se as duas mexem ao mesmo tempo, quem grava por cima de uma versão antiga recebe a versão da outra com um aviso: nada se perde sem aviso.
+- No passo **2 Propostas**, o quadro **E-mails do banco** traz os e-mails guardados pelo robô para importar com um clique, sem o remetente.
+
+Detalhes em [`banco/README.md`](banco/README.md).
+
 ## 9. Segurança e privacidade
 
 | Tema | Como está |
@@ -193,7 +201,7 @@ Nos dados reais, a proposta da Romagnole fica pendente: o PDF traz o preço com 
 
 | O quê | Resultado |
 |---|---|
-| Testes automáticos (pytest) | **416** passando |
+| Testes automáticos (pytest) | **477** passando |
 | Testes de aceite no navegador (CA01–CA21 + determinismo) | **22 de 22** |
 | Acerto da Cota nos 30 e-mails anotados | **96%** (regras: 90%) |
 | Valores inventados pela Cota | **0** (regras: 1) |
@@ -212,7 +220,7 @@ Base de testes: 30 e-mails anotados, 30 ofertas do estudo de caso, 80 ofertas em
 
 | Versão | O que tem | Como abrir |
 |---|---|---|
-| **Local (completa)** | Login, Gmail, Cota ao vivo, preços públicos | `cd site && python servidor.py` → http://127.0.0.1:8000 |
+| **Local (completa)** | Login, Gmail, Cota ao vivo, preços públicos, banco (local ou Supabase) | `cd site && python servidor.py` → http://127.0.0.1:8000 |
 | **Online (demo)** | Site, proposta, plataforma como visitante, leituras gravadas da Cota | Vercel, pasta `site/` (veja o README) |
 | **Linha de comando** | Mesmas regras em Python | `python -m cotacao exemplos/prd/requisicao.json exemplos/prd/emails` |
 
