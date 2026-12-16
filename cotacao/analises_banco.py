@@ -108,5 +108,7 @@ def salvar(conexao, modo: str, documento: dict[str, Any], versao: int | None = N
 
 def excluir(conexao, modo: str, id_: str) -> bool:
     """Apaga a análise do modo. Devolve False se ela não existia."""
+    if modo not in MODOS:
+        raise AnaliseInvalida("Modo inválido: use simulados ou reais.")
     with conexao.transaction():
         return conexao.execute("DELETE FROM analises WHERE id = %s AND modo = %s", (id_, modo)).rowcount > 0

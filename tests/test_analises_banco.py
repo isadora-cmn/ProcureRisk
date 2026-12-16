@@ -1,10 +1,15 @@
 """Análises da plataforma no banco (cotacao/analises_banco.py, migração 010).
 
 Só dados fictícios. Os testes com banco usam DATABASE_URL_TESTE (fixture de test_banco)."""
+import json
+
 import pytest
 
 from cotacao import analises_banco as ab
-from tests.test_banco import conexao  # noqa: F401  (fixture reaproveitada)
+from cotacao import banco
+from tests.test_acesso import chamar, srv  # noqa: F401  (fixtures reaproveitadas)
+from tests.test_banco import conexao  # noqa: F401
+from tests.test_precos_banco import _entrar
 
 
 def analise(id_="EX-TESTE1", texto="Preço unitário R$ 1.250,00. Prazo 30 dias."):
@@ -101,3 +106,70 @@ def test_excluir_so_no_proprio_modo(conexao):  # noqa: F811
     assert ab.excluir(conexao, "simulados", "EX-X") is False
     assert ab.excluir(conexao, "reais", "EX-X") is True
     assert ab.obter(conexao, "EX-X") is None
+
+
+def test_excluir_recusa_modo_errado(conexao):  # noqa: F811
+    with pytest.raises(ab.AnaliseInvalida):
+        ab.excluir(conexao, "outro", "EX-X")
+
+
+# ---------- rotas /api/analises ----------
+
+def _no_esquema(conexao, monkeypatch):  # noqa: F811
+    esquema = conexao.execute("SHOW search_path").fetchone()[0].strip('"')
+    base = banco.url("DATABASE_URL_TESTE", obrigatoria=False)
+    monkeypatch.setenv("DATABASE_URL", f"{base}{'&' if '?' in base else '?'}options=-csearch_path%3D{esquema}")
+
+
+def test_rotas_exigem_login_e_respondem_503_sem_banco(srv, monkeypatch):  # noqa: F811
+    url, _ = srv
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setattr(banco, "ler_env", lambda *a, **k: {})
+    assert chamar(url + "/api/analises?modo=reais")[0] == 401
+    assert chamar(url + "/api/analises", {"modo": "reais", "documento": analise()})[0] == 401
+    cookie = _entrar(url)
+    st, _, corpo = chamar(url + "/api/analises?modo=reais", cookie=cookie)
+    assert st == 503 and json.loads(corpo)["semBanco"] is True
+    st, _, corpo = chamar(url + "/api/analises", {"modo": "reais", "documento": analise()}, cookie=cookie)
+    assert st == 503 and json.loads(corpo)["semBanco"] is True
+
+
+def test_rotas_gravam_listam_e_apagam(srv, conexao, monkeypatch):  # noqa: F811
+    url, _ = srv
+    _no_esquema(conexao, monkeypatch)
+    cookie = _entrar(url)
+    st, _, corpo = chamar(url + "/api/analises", {"modo": "reais", "documento": analise("EX-API")}, cookie=cookie)
+    assert st == 200 and json.loads(corpo)["analise"]["versao"] == 1
+    st, _, corpo = chamar(url + "/api/analises?modo=reais", cookie=cookie)
+    assert st == 200 and [a["id"] for a in json.loads(corpo)["analises"]] == ["EX-API"]
+    assert json.loads(chamar(url + "/api/analises?modo=simulados", cookie=cookie)[2])["analises"] == []
+    st, _, corpo = chamar(url + "/api/analises/excluir", {"modo": "reais", "id": "EX-API"}, cookie=cookie)
+    assert st == 200 and json.loads(corpo)["excluida"] is True
+
+
+def test_rota_responde_409_com_a_versao_atual(srv, conexao, monkeypatch):  # noqa: F811
+    url, _ = srv
+    _no_esquema(conexao, monkeypatch)
+    cookie = _entrar(url)
+    doc = analise("EX-409")
+    chamar(url + "/api/analises", {"modo": "reais", "documento": doc}, cookie=cookie)
+    chamar(url + "/api/analises", {"modo": "reais", "documento": dict(doc, passo=3), "versao": 1}, cookie=cookie)
+    st, _, corpo = chamar(url + "/api/analises", {"modo": "reais", "documento": dict(doc, passo=2), "versao": 1}, cookie=cookie)
+    d = json.loads(corpo)
+    assert st == 409 and d["conflito"] is True and d["atual"]["versao"] == 2
+
+
+@pytest.mark.parametrize("dados", [{"modo": "outro", "documento": {"id": "EX-1"}}, {"modo": "reais", "documento": {"id": "EX-1"}, "versao": "1"}])
+def test_rota_recusa_pedido_errado(srv, conexao, monkeypatch, dados):  # noqa: F811
+    url, _ = srv
+    _no_esquema(conexao, monkeypatch)
+    cookie = _entrar(url)
+    assert chamar(url + "/api/analises", dados, cookie=cookie)[0] == 400
+
+
+def test_rota_aceita_analise_grande_com_textos_de_propostas(srv, conexao, monkeypatch):  # noqa: F811
+    url, _ = srv
+    _no_esquema(conexao, monkeypatch)
+    cookie = _entrar(url)
+    doc = analise("EX-GRANDE", texto="Proposta comercial. " * 25_000)   # ~500 KB, como um PDF longo
+    assert chamar(url + "/api/analises", {"modo": "simulados", "documento": doc}, cookie=cookie)[0] == 200
