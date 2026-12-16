@@ -135,7 +135,7 @@
   /* ---------- Dados simulados × dados reais ---------- */
   var TEXTO_MODO = {
     simulados: { titulo: 'Dados simulados', texto: ' Requisições e e-mails criados pela dupla para testar a plataforma: uma conta Gmail fez o papel de fornecedor e outra o de comprador. Empresas, preços e riscos são inventados.' },
-    reais: { titulo: 'Dados reais', texto: ' Propostas de verdade de WEG, Romagnole e Comtrafo, publicadas pela UFES em 2019, com dados pessoais mascarados. A requisição foi montada por nós para comparar. Preços públicos e empresas vêm do robô de coleta da Isadora (Compras.gov.br e Receita Federal).' }
+    reais: { titulo: 'Dados reais', texto: ' Propostas de verdade de WEG, Romagnole e Comtrafo, publicadas pela UFES em 2019, com dados pessoais mascarados. A requisição foi montada por nós para comparar. Preços públicos e empresas vêm do nosso robô de coleta (Compras.gov.br e Receita Federal).' }
   };
   function bannerModo() { var t = TEXTO_MODO[DB.modo()]; return banner('info', t.titulo, t.texto); }
   function marcarModo() {
