@@ -48,3 +48,29 @@ def test_situacoes_so_dos_cnpjs_conhecidos(conexao):  # noqa: F811
     preparar(conexao)
     assert fornecedores_banco.situacoes(conexao, [ATIVA, BAIXADA, "99999999000191", ""]) == {ATIVA: "ATIVA", BAIXADA: "BAIXADA"}
     assert fornecedores_banco.situacoes(conexao, []) == {}
+
+
+# ---------- rota /api/fornecedores ----------
+
+def test_rota_exige_login_e_responde_503_sem_banco(srv, monkeypatch):  # noqa: F811
+    url, _ = srv
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setattr(banco, "ler_env", lambda *a, **k: {})
+    assert chamar(url + "/api/fornecedores")[0] == 401
+    cookie = _entrar(url)
+    st, _, corpo = chamar(url + "/api/fornecedores", cookie=cookie)
+    assert st == 503 and json.loads(corpo)["semBanco"] is True
+
+
+def test_rota_lista_os_fornecedores_do_banco(srv, conexao, monkeypatch):  # noqa: F811
+    url, _ = srv
+    preparar(conexao)
+    conexao.commit()
+    esquema = conexao.execute("SHOW search_path").fetchone()[0].strip('"')
+    base = banco.url("DATABASE_URL_TESTE", obrigatoria=False)
+    monkeypatch.setenv("DATABASE_URL", f"{base}{'&' if '?' in base else '?'}options=-csearch_path%3D{esquema}")
+    cookie = _entrar(url)
+    st, _, corpo = chamar(url + "/api/fornecedores", cookie=cookie)
+    d = json.loads(corpo)
+    assert st == 200 and d["total"] == 2 and d["naoAtivos"] == 1
+    assert [f["situacao"] for f in d["fornecedores"]] == ["BAIXADA", "ATIVA"]

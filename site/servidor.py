@@ -39,7 +39,7 @@ from cotacao import acesso  # noqa: E402
 SESSOES = acesso.Sessoes()
 COOKIE = "pr_sessao"
 PROTEGIDAS = ("/app.html",)                       # páginas que só abrem com login
-API_PROTEGIDA = ("/api/gmail/", "/api/ia/", "/api/precos", "/api/catalogo", "/api/eventos")
+API_PROTEGIDA = ("/api/gmail/", "/api/ia/", "/api/precos", "/api/catalogo", "/api/eventos", "/api/fornecedores")
 LOCAIS = ("localhost", "127.0.0.1")
 API = "https://dadosabertos.compras.gov.br"
 ROTAS = {
@@ -184,6 +184,8 @@ class Manipulador(SimpleHTTPRequestHandler):
             return self.json(200, st)
         if partes.path.startswith("/api/gmail/"):
             return self.rota_gmail(partes)
+        if partes.path == "/api/fornecedores":
+            return self.rota_fornecedores()
         if partes.path == "/api/eventos":
             analise = urllib.parse.parse_qs(partes.query).get("analise", [""])[0]
             if not analise or len(analise) > 100:
@@ -312,6 +314,18 @@ class Manipulador(SimpleHTTPRequestHandler):
             return self.json(503, {"erro": str(e), "semBanco": True})
         except Exception:  # noqa: BLE001 - ex.: migração 008 não aplicada
             return self.json(503, {"erro": "Não foi possível usar o registro de eventos no banco. Rode: python -m cotacao.banco migrar", "semBanco": True})
+
+    def rota_fornecedores(self) -> None:
+        """Empresas reais do banco (cotacao/fornecedores_banco.py), com a situação na Receita.
+        Sem banco, responde 503 e a tela segue só com a consulta de CNPJ na hora."""
+        from cotacao import banco, fornecedores_banco
+        try:
+            if not banco.url(obrigatoria=False):
+                return self.json(503, {"erro": "Banco não configurado.", "semBanco": True})
+            with banco.conectar() as conexao:
+                return self.json(200, fornecedores_banco.listar(conexao))
+        except Exception:  # noqa: BLE001 - banco desligado ou migração 005 não aplicada
+            return self.json(503, {"erro": "Não foi possível ler os fornecedores do banco. Confira se o PostgreSQL está ligado e rode: python -m cotacao.banco migrar", "semBanco": True})
 
     def rota_precos(self, codigo: str, caminho: str, params: dict) -> None:
         """Preços públicos (D08: só referência). Com banco ligado (cotacao/precos_banco.py), preços
