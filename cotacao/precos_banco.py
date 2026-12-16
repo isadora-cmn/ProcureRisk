@@ -93,6 +93,26 @@ def guardar(conexao, catmat: str, dados: Any, url: str) -> int:
     return coleta.gravar_precos(conexao, precos) if precos else 0
 
 
+def sem_dados_pessoais(dados: Any) -> Any:
+    """A resposta da API pública sem dado pessoal, antes de ir para a tela: o mesmo filtro do robô
+    de coleta. Pessoa física vira "Pessoa física (dado pessoal omitido)" e o CPF sai; os dígitos de
+    CPF no fim do nome de um MEI também saem. Vale com ou sem banco."""
+    if not isinstance(dados, dict) or not isinstance(dados.get("resultado"), list):
+        return dados
+    itens = []
+    for item in dados["resultado"]:
+        if isinstance(item, dict):
+            item = dict(item)
+            doc = coleta.documento(item.get("niFornecedor"))
+            if len(doc) == 11 and doc.isdigit():
+                item["niFornecedor"] = None
+                item["nomeFornecedor"] = coleta.PF_NOME
+            elif item.get("nomeFornecedor"):
+                item["nomeFornecedor"] = coleta.nome_empresa(item["nomeFornecedor"])
+        itens.append(item)
+    return dict(dados, resultado=itens)
+
+
 class BancoOpcional:
     """Conexão que nunca derruba a rota: sem banco, ou com erro nele, cada método devolve vazio.
 

@@ -54,6 +54,21 @@ def test_banco_opcional_com_banco_fora_do_ar_nao_derruba(monkeypatch):
         assert bd.recente(CATMAT) is None and bd.reserva(CATMAT) is None
 
 
+def test_sem_dados_pessoais_tira_cpf_e_nome_de_pessoa_fisica():
+    limpo = precos_banco.sem_dados_pessoais({"resultado": [
+        item(99.0, niFornecedor="12345678901", nomeFornecedor="FULANO DE TAL 12345678901"),
+        item(10.0, nomeFornecedor="MARIA EXEMPLO 123.456.789-01"),
+        item(20.0),
+    ], "totalRegistros": 3})
+    pf, mei, empresa = limpo["resultado"]
+    assert pf["nomeFornecedor"] == "Pessoa física (dado pessoal omitido)" and pf["niFornecedor"] is None
+    assert mei["nomeFornecedor"] == "MARIA EXEMPLO"
+    assert empresa["nomeFornecedor"] == "EMPRESA EXEMPLO LTDA" and empresa["niFornecedor"] == "11222333000181"
+    assert limpo["totalRegistros"] == 3
+    assert "12345678901" not in json.dumps(limpo)
+    assert precos_banco.sem_dados_pessoais({"erro": "x"}) == {"erro": "x"}
+
+
 # ---------- com PostgreSQL ----------
 
 def test_guardar_usa_o_filtro_do_robo_e_nao_duplica(conexao):  # noqa: F811
@@ -108,7 +123,8 @@ def test_rota_sem_banco_funciona_como_antes(srv, monkeypatch):  # noqa: F811
     monkeypatch.setattr(mod, "buscar", lambda caminho, params: json.dumps(API).encode())
     cookie = _entrar(url)
     st, _, corpo = chamar(url + "/api/precos?codigo=464619", cookie=cookie)
-    assert st == 200 and json.loads(corpo) == API
+    assert st == 200 and json.loads(corpo) == precos_banco.sem_dados_pessoais(API)
+    assert "12345678901" not in corpo.decode()
 
     def fora(caminho, params):
         raise urllib.error.URLError("sem rede")
@@ -133,7 +149,7 @@ def test_rota_guarda_usa_e_cai_para_o_banco(srv, conexao, monkeypatch):  # noqa:
     cookie = _entrar(url)
     # 1. banco vazio: vem da API pública e fica guardado
     st, _, corpo = chamar(url + "/api/precos?codigo=464619", cookie=cookie)
-    assert st == 200 and json.loads(corpo) == API and chamadas == ["464619"]
+    assert st == 200 and json.loads(corpo) == precos_banco.sem_dados_pessoais(API) and chamadas == ["464619"]
     # 2. guardado há pouco: sai do banco, sem chamar a API
     st, _, corpo = chamar(url + "/api/precos?codigo=464619", cookie=cookie)
     r = json.loads(corpo)

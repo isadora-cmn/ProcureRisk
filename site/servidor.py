@@ -316,7 +316,8 @@ class Manipulador(SimpleHTTPRequestHandler):
     def rota_precos(self, codigo: str, caminho: str, params: dict) -> None:
         """Preços públicos (D08: só referência). Com banco ligado (cotacao/precos_banco.py), preços
         recentes saem do banco; senão vêm da API pública e são guardados no banco; se a API falhar,
-        sai o que o banco já tinha. Sem banco, funciona como antes."""
+        sai o que o banco já tinha. Sem banco, funciona como antes. Nos dois caminhos, o nome e o
+        CPF de pessoa física saem antes de chegar à tela."""
         from cotacao import precos_banco
         with precos_banco.BancoOpcional() as bd:
             guardado = bd.recente(codigo)
@@ -332,7 +333,7 @@ class Manipulador(SimpleHTTPRequestHandler):
                     return self.responder_json(502, json.dumps({"erro": f"A API pública respondeu {e.code}."}).encode())
                 return self.responder_json(502, '{"erro": "Não foi possível consultar a API pública agora."}'.encode())
             bd.guardar(codigo, corpo, API + caminho + "?" + urllib.parse.urlencode(params))
-            return self.responder_json(200, corpo)
+            return self.json(200, precos_banco.sem_dados_pessoais(json.loads(corpo)))
 
     def rota_ler(self, dados: dict) -> None:
         """Agente de propostas: a Cota lê UM e-mail e devolve os campos com o trecho de origem.
