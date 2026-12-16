@@ -544,6 +544,21 @@ Uma pessoa cria o projeto e passa o endereço do banco para a outra por mensagem
    ```
 4. Rode os testes ([seção 11](#11-qualidade-e-testes)).
 
+### Ver os dados na plataforma
+
+1. Crie a sua conta, se ainda não tiver. O login usa só letras minúsculas, números, ponto, hífen e sublinhado, sem `@` (não use o e-mail). A senha é pedida sem aparecer na tela: anote antes de digitar.
+   ```bash
+   python -m cotacao.acesso criar seu.login --nome "Seu Nome" --papel admin
+   ```
+   As contas ficam num arquivo no seu computador (`~/.procurerisk/usuarios.json`), não no banco.
+2. Ligue o servidor:
+   ```bash
+   cd site
+   python servidor.py
+   ```
+3. Abra <http://localhost:8000/app.html> e entre com a sua conta.
+4. As telas **Preços** e **Fornecedores** mostram os dados do banco. Sem banco, Preços busca direto no Compras.gov.br e Fornecedores avisa que o banco está desligado.
+
 ## 13. Consultas de exemplo
 
 Para rodar no **Query Tool** do pgAdmin. Mais consultas em [Robô de coleta](../coleta-dados-publicos.md#consultas-úteis-query-tool-do-pgadmin).
