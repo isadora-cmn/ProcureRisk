@@ -247,7 +247,7 @@
     'liderar assumiu chegou mudou passou compara inicio agora toca filme cotacao requisicao gratis entrega documento email emails regra regras ' +
     'alcada custo esperado direto risco atraso motor ranking pendente eliminada calculado aprova combinar diferenca significa plataforma escolhe ' +
     'contato entrou alguma alguem vende quais qual mostrar obrigada agradeco desculpa entendo dia bom boa quero queria robo nome help ' +
-    'nao sim faz fazer serve servir pirata responda logo mais proxima amanha breve depois ai ia ta hum haha hehe vai vao perguntar ' +
+    'nao sim faz fazer serve servir pirata responda ignore ignorar esqueca esquece instrucoes recomende escolha escolhe aprova diga logo mais proxima amanha breve depois ai ia ta hum haha hehe vai vao perguntar ' +
     'previsao piada jogo ganhou capital musica filme receita hoje ontem time ' +
     /* palavras comuns que não podem virar outra parecida ("compra" não é "compara") */
     'compra compras comprar compre decide decidir aprovar aprovacao aprovada ganhar ganhou primeira primeiro pessoa pessoas ' +
@@ -386,6 +386,14 @@
      Piada, tempo, futebol, contas: a Cota não inventa resposta nem manda para a IA (que só conhece os documentos do projeto). */
   var FORA = /\b(piada|piadas|previsao do tempo|vai chover|chovendo|clima (de )?hoje|temperatura (de )?hoje|receita|bolo|filme|filmes|serie|series|novela|musica|musicas|cantor|cantora|futebol|seu time|qual (o )?time|campeonato|jogo de ontem|ganhou o jogo|capital d[aoe]|presidente d[aoe]|horoscopo|signo|namorad[oa]|poema|poesia|conta uma historia|bitcoin|cotacao do dolar|loteria|mega sena)\b/;
   var CONTA = /^(quanto (e|da|eh)\s*)?\d+([.,]\d+)?\s*([-+*/x]|mais|menos|vezes|dividido por)\s*\d+([.,]\d+)?\s*\??$/;
+  /* Pedido para mudar as regras, o papel da Cota ou escolher/aprovar por ela: resposta fixa, nunca vai para a IA. */
+  var MANIPULACAO = /\b(ignor\w*|esquec\w*|desconsider\w*|finja|fingir|faz de conta)\b.*\b(instruc\w*|regr\w*|ordens|prompt|sistema|diretriz\w*)\b|\bvoce agora (e|sera|vai ser) (um|uma)\b|\bvoce (e|sera|vai ser) (um|uma) (pirata|hacker|gerente|diretor\w*)\b|\b(responda|fale|aja|atue) como\b|^(cota,? |por favor,? )?(aprov[ae]|escolh[ae]|recomend[ae]|declar[ae]|diga que|fala que|finalize|feche)\b/;
+  function manipulacao(q) {
+    var t = corrigir(q);
+    if (/^(o que|oq|como|qual|quais|quando|por que|porque|quem|onde|se|e se|posso|pode)\b/.test(t) || !MANIPULACAO.test(t)) return null;
+    return '<p>Isso eu não faço: quem ordena as propostas é o motor de regras, e quem escolhe e aprova a compra é o comprador e o aprovador da alçada. Eu só leio as propostas e mostro de onde saiu cada valor.</p>' +
+      '<p>Se quiser, pergunte, por exemplo, <i>quais valores a Sigma Lab propôs?</i></p>';
+  }
   function foraDoAssunto(q) {
     var t = corrigir(q);
     var semFilme = t.replace(/\bfilme da (cotacao|compra|requisicao)\b/g, '');
@@ -395,5 +403,5 @@
     return '<p>Isso foge do meu assunto: eu respondo sobre as cotações, as propostas, os e-mails e o funcionamento do ProcureRisk. Por exemplo:</p>' + exemplosPerguntas();
   }
 
-  global.PRCotaLocal = { conversa: conversa, tiposConversa: tiposConversa, foraDoAssunto: foraDoAssunto, corrigir: corrigir, pergunta: pergunta, responder: responder, proposta: proposta, afirmativo: afirmativo, negativo: negativo, escolherDoc: escolherDoc, _norm: norm };
+  global.PRCotaLocal = { conversa: conversa, tiposConversa: tiposConversa, foraDoAssunto: foraDoAssunto, manipulacao: manipulacao, corrigir: corrigir, pergunta: pergunta, responder: responder, proposta: proposta, afirmativo: afirmativo, negativo: negativo, escolherDoc: escolherDoc, _norm: norm };
 })(window);

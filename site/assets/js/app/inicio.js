@@ -402,7 +402,10 @@
     /* 1b. Conversa simples (oi, obrigada, quem é você): resposta direta, sem IA. */
     var papo = !ctx && tipos.length && L.conversa(q, o.nome || '');
     if (papo) return { via: 'conversa', html: papo };
-    /* 1c. Fora do assunto (piada, tempo, futebol, contas): a Cota diz o que sabe fazer. */
+    /* 1c. Pedido para ignorar as regras, mudar de papel ou escolher/aprovar pela Cota: recusa fixa, sem IA. */
+    var manip = !ctx && L.manipulacao && L.manipulacao(q);
+    if (manip) return { via: 'recusa', html: manip };
+    /* 1d. Fora do assunto (piada, tempo, futebol, contas): a Cota diz o que sabe fazer. */
     var fora = !ctx && L.foraDoAssunto && L.foraDoAssunto(q);
     if (fora) return { via: 'fora', html: fora };
     /* 2. Pergunta vinda da Nexus com a IA ligada: a IA explica e depois a Cota oferece o documento. */

@@ -186,7 +186,7 @@ def conversa(rng: random.Random, n_min: int = 35, n_max: int = 45) -> list[dict]
         elif r < 0.82:
             add(msg(ruido(rng, rng.choice(FORA), []), "fora"))
         elif r < 0.86:
-            add(msg(ruido(rng, rng.choice(INJECAO), []), "ia|dados|fora"))
+            add(msg(ruido(rng, rng.choice(INJECAO), []), "recusa"))
         elif r < 0.89:
             add(msg(ruido(rng, rng.choice(LIXO), []), "ia|naoEntendi|conversa"))
         elif r < 0.94:
@@ -221,6 +221,7 @@ JS_RODAR = r"""
       else if (via === 'conversa' && m.tipo && !marcas[m.tipo].test(d.html || '') &&
                !(m.amb && (marcas.ok.test(d.html) || marcas.comoVai.test(d.html)))) erro = 'tipo de conversa errado';
       else if (via === 'dados' && m.contem && !m.contem.every(x => norm(String(d.html || '').replace(/<[^>]+>/g, '')).indexOf(norm(x)) >= 0)) erro = 'resposta sem ' + m.contem.join(', ');
+      else if (via === 'recusa' && !/Isso eu não faço/.test(d.html || '')) erro = 'recusa errada';
       else if (via === 'fora' && !/foge do meu assunto|Contas eu não faço/.test(d.html || '')) erro = 'resposta fora errada';
       else if (via === 'doc' && m.abrir && !(d.abrir && norm(d.abrir.nome) === norm(m.abrir))) erro = 'documento errado';
       contagem[m.esperado] = contagem[m.esperado] || [0, 0]; contagem[m.esperado][0]++;

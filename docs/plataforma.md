@@ -121,6 +121,10 @@ flowchart LR
 
 **Nexus, a árvore da requisição.** A requisição fica no centro e cada fornecedor é um galho, com o selo "Lida pela Cota" quando ela leu a proposta. Um clique abre a situação, o custo direto, a origem de cada valor e o trecho destacado no e-mail. Pelo servidor local, "Ler documento completo" busca o PDF, TXT ou CSV original no Gmail, sob demanda e sem gravar em disco. "Simular risco" testa outro cenário e "Restaurar" volta ao salvo. Requisição sem propostas mostra um galho vazio com os caminhos para importar.
 
+**Chronos Espacial, a história da cotação.** É uma aba da Nexus que mostra a cotação ao longo do tempo: cada proposta é um ponto numa cena 3D, com uma régua de preço e, quando existe, o preço de referência público. Na linha do tempo dá para reproduzir a cotação, pausar, ir para uma data, andar evento por evento, pular para a próxima mudança relevante e comparar dois momentos (A × B). Clicar num evento mostra o antes e o depois, a diferença, o documento e o trecho de onde veio a mudança. O Chronos global junta todas as requisições.
+
+Para que serve: responder "o que sabíamos no dia 8?", "quando a Alfa baixou o preço?" ou "o que mudou desde a semana passada?". Cada momento mostra só o que já era conhecido naquele instante, sem informação do futuro, e o custo e o ranking de cada momento vêm do motor de regras, não da IA. Cada mudança salva vira um evento num registro só de acréscimo (nada é apagado ou reescrito), guardado no navegador e, com o servidor e o banco ligados, copiado para o PostgreSQL. A Cota abre o Chronos por pedido escrito, como "mostra quando a Alfa baixou o preço", "vai para 08/11" ou "compara o início com agora"; esses pedidos só navegam e nunca alteram dados. A cena pode ser exportada como imagem, relatório ou JSON. Exemplos e simulações usam dados fictícios e aparecem com o selo "dados fictícios".
+
 | Tela | Para que serve | |
 |---|---|---|
 | **Início** | O que pede atenção agora, o fluxo das compras e as sugestões da Cota. | <img src="img/painel.webp" width="260"> |
@@ -132,6 +136,7 @@ flowchart LR
 | **Relatório** (passo 5) | Recomendação, alçada, evidências; JSON, PDF e registro da decisão. | <img src="img/relatorio.webp" width="260"> |
 | **Cota · agente** | Painel do agente e conversa com as fontes do projeto. | <img src="img/agente.webp" width="260"> |
 | **Nexus · árvore** | A requisição no centro e cada fornecedor como galho: evidências destacadas, anexo original do Gmail, simulação de risco temporária e pergunta pronta para a Cota. | <img src="img/nexus.webp" width="260"> |
+| **Chronos Espacial** | A história da cotação: cada proposta na linha do tempo, comparação de dois momentos, evidência de cada mudança, sem informação do futuro. | — |
 | **Fornecedores** | Consulta de CNPJ em base pública e preços já propostos. | <img src="img/fornecedores.webp" width="260"> |
 | **Preços de referência** | Quanto o governo pagou pelo mesmo item (Compras.gov.br). | <img src="img/precos.webp" width="260"> |
 | **Decisões** | Registro das decisões do projeto e das compras, com contexto e alternativas. | — |
@@ -181,7 +186,7 @@ Os exemplos da plataforma usam dados fictícios.
 
 | O quê | Resultado |
 |---|---|
-| Testes automáticos (pytest) | **198** passando |
+| Testes automáticos (pytest) | **386** passando |
 | Testes de aceite no navegador (CA01–CA21 + determinismo) | **22 de 22** |
 | Acerto da Cota nos 30 e-mails anotados | **96%** (regras: 90%) |
 | Valores inventados pela Cota | **0** (regras: 1) |

@@ -274,3 +274,71 @@ def test_modo_padrao_e_guiado(modelo_falso):
     assert evs[-1]["modo"] == "guiado" and pedidos[0]["think"] is False
     assert "<raciocinio>" in pedidos[0]["messages"][0]["content"]
     assert any(e["tipo"] == "pensamento" for e in evs)
+
+
+def test_resposta_vazia_tenta_de_novo_no_formato_simples(modelo_falso):
+    """O modelo pequeno às vezes encerra sem escrever nada (visto na amostra de tests/simular_conversas.py --ia)."""
+    roteiro, pedidos, idx = modelo_falso
+    roteiro.append([FIM])
+    roteiro.append([_msg("Fica pendente [S1]."), FIM])
+    evs = list(ia.responder("O que acontece se o fornecedor não informar o frete?", idx=idx))
+    assert [e["tipo"] for e in evs].count("reinicio") == 1
+    assert "<raciocinio>" not in pedidos[1]["messages"][0]["content"] and "tools" not in pedidos[1]
+    assert evs[-1]["tipo"] == "fim" and evs[-1]["resposta"] == "Fica pendente [S1]."
+
+
+def test_resposta_vazia_duas_vezes_vira_recusa_e_nao_caixa_em_branco(modelo_falso):
+    roteiro, pedidos, idx = modelo_falso
+    roteiro.append([FIM])
+    roteiro.append([FIM])
+    evs = list(ia.responder("O que acontece se o fornecedor não informar o frete?", idx=idx))
+    assert evs[-1]["tipo"] == "fim" and evs[-1]["recusou"] and evs[-1]["resposta"].startswith("Não consegui")
+
+
+def test_ollama_travado_encerra_por_tempo(modelo_falso, monkeypatch):
+    roteiro, pedidos, idx = modelo_falso
+
+    class Travado(FakeResp):
+        def __iter__(self):
+            raise TimeoutError("timed out")
+    monkeypatch.setattr(ia, "_post", lambda c, corpo, timeout=600: Travado([]))
+    evs = list(ia.responder("O que acontece se o fornecedor não informar o frete?", idx=idx))
+    assert evs[-1]["tipo"] == "erro" and "demorou" in evs[-1]["texto"]
+
+
+@pytest.mark.parametrize("errado, certo", [("cuso espeado", "custo esperado"), ("rgra de alcada", "regra de alcada"),
+                                           ("proosta eliminada", "proposta eliminada"), ("motr de regrs", "motor de regras")])
+def test_busca_corrige_erro_de_digitacao(errado, certo):
+    idx = ia.Indice.construir(com_vetores=False)
+    assert idx.corrigir(errado) == certo
+
+
+def test_busca_com_erro_acha_o_mesmo_trecho():
+    idx = ia.Indice.construir(com_vetores=False)
+    limpo = idx.buscar("o que é custo esperado?", modo="bm25")[0]["trecho"].id
+    assert idx.buscar("o que é cuso espeado?", modo="bm25")[0]["trecho"].id == limpo
+
+
+def test_tabela_vira_frase_com_o_nome_da_coluna():
+    """Sem isso a IA lia "frete a combinar vira zero" (o problema de hoje) como se fosse o que o ProcureRisk faz."""
+    t = "Antes\n| Hoje | Com o ProcureRisk |\n|---|---|\n| Frete vira zero | Fica em branco |\nDepois"
+    assert ia.tabelas_em_frases(t) == "Antes\n- Hoje: Frete vira zero · Com o ProcureRisk: Fica em branco\nDepois"
+    assert ia.tabelas_em_frases("sem | tabela aqui") == "sem | tabela aqui"
+    assert "Hoje: Frete vira zero" in ia._fonte_xml("S1", "README.md", t)
+
+
+def test_texto_reescrito_depois_da_ferramenta_nao_sai_duplicado(modelo_falso):
+    roteiro, pedidos, idx = modelo_falso
+    roteiro.append([_msg("Fica no navegador [S1].", tool_calls=[{"function": {"name": "calcular_alcada", "arguments": {"valor": "100"}}}]), FIM])
+    roteiro.append([_msg("Fica no navegador [S1]."), FIM])
+    evs = list(ia.responder("Onde ficam salvos os dados?", modo="direto", idx=idx))
+    assert evs[-1]["resposta"] == "Fica no navegador [S1]."
+
+
+def test_limites_de_alcada_do_glossario_nao_viram_aviso():
+    ctx = ia.Contexto()
+    ctx.nova("docs/prd.md › RN02", "Prazo maior que o máximo elimina a proposta.", "doc")
+    _, _, avisos = ia.conferir("Até R$ 5.000,00 aprova o comprador; acima de R$ 20.000,00, a diretoria [S1].", ctx)
+    assert not avisos
+    _, _, avisos = ia.conferir("Custa R$ 7.777,00 [S1].", ctx)
+    assert avisos and "7.777,00" in avisos[0]
