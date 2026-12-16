@@ -710,8 +710,41 @@
     { cnpj: '84429695000111', nome: 'WEG (capital aberto)' }
   ];
 
+  function chipReceita(s) {
+    if (!s) return '<span class="small muted">não consultada</span>';
+    return '<span class="chip ' + (/^ATIVA$/i.test(s) ? 'chip-ok' : 'chip-elim') + '">' + esc(s) + '</span>';
+  }
+
+  function carregarFornBanco(forcar) {
+    if (estado.fornBanco && !forcar) return;
+    estado.fornBanco = { carregando: true };
+    F.fornecedoresDoBanco().then(function (d) { estado.fornBanco = { dados: d }; })
+      .catch(function (e) { estado.fornBanco = { erro: e.message, semBanco: e.semBanco, semServidor: e.semServidor }; })
+      .then(function () { if (rota().nome === 'fornecedores') rerender(); });
+  }
+
+  /* Empresas reais que o robô de coleta guardou no banco, com a situação na Receita. */
+  function painelFornBanco() {
+    var fb = estado.fornBanco;
+    var h = '<section class="panel"><div class="panel-head"><div><h2>Fornecedores reais no banco</h2><p class="muted small">Empresas que venderam ao governo nos preços coletados pelo robô de coleta, com a situação na Receita Federal.</p></div>' +
+      (fb && !fb.carregando ? '<button class="btn btn-line btn-sm" type="button" data-act="forn-banco-atualizar">Atualizar</button>' : '') + '</div>';
+    if (!fb || fb.carregando) return h + '<p class="muted">Lendo o banco…</p></section>';
+    if (fb.erro) return h + banner('info', fb.semBanco ? 'Banco de dados desligado' : 'Fornecedores do banco indisponíveis', ' ' + esc(fb.erro)) + '</section>';
+    var d = fb.dados;
+    if (!d.total) return h + '<p class="muted">O banco ainda não tem fornecedores. Rode o robô de coleta: <code>python -m cotacao.coleta fornecedores</code>.</p></section>';
+    h += '<div class="grid-3" style="margin-top:4px"><div class="kpi accent"><p>Empresas no banco</p><strong>' + d.total + '</strong></div><div class="kpi"><p>Ativas na Receita</p><strong>' + (d.total - d.naoAtivos) + '</strong></div><div class="kpi"><p>Não ativas</p><strong>' + d.naoAtivos + '</strong></div></div>';
+    if (d.naoAtivos) h += banner('warn', d.naoAtivos + (d.naoAtivos === 1 ? ' empresa não está ativa' : ' empresas não estão ativas') + ' na Receita Federal', ' Elas venderam ao governo, mas hoje estão baixadas, inaptas ou suspensas. Confira antes de contratar.');
+    h += '<div class="table-wrap" style="margin-top:12px"><table class="table"><thead><tr><th>Empresa</th><th>CNPJ</th><th>Situação na Receita</th><th>Porte</th><th>UF</th><th class="num">Vendas ao governo</th><th></th></tr></thead><tbody>' +
+      d.fornecedores.map(function (f) {
+        return '<tr><td><strong>' + esc(f.razaoSocial || '—') + '</strong>' + (f.nomeFantasia ? '<br><span class="small muted">' + esc(f.nomeFantasia) + '</span>' : '') + '</td><td class="small" style="white-space:nowrap">' + esc(F.formatarCNPJ(f.cnpj)) + '</td><td>' + chipReceita(f.situacao) + '</td><td class="small">' + esc(f.porte || '—') + '</td><td style="white-space:nowrap">' + esc(f.uf || '—') + '</td><td class="num">' + f.vendas + '</td><td class="num">' +
+          (F.cnpjValido(f.cnpj) ? '<button class="btn btn-line btn-sm" type="button" data-act="cnpj-ex" data-cnpj="' + esc(f.cnpj) + '">Consultar</button>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    return h + '<p class="small muted" style="margin-top:12px">Fonte: ' + esc(d.fonte) + (d.atualizadoEm ? ' · atualizado em ' + new Date(d.atualizadoEm).toLocaleString('pt-BR') : '') + '. Referência apenas; não altera o ranking.</p></section>';
+  }
+
   function telaFornecedores() {
-    topo('Fornecedores', 'Consulta pública de CNPJ');
+    topo('Fornecedores', 'Consulta pública de CNPJ e empresas reais do banco');
+    carregarFornBanco(false);
     var h = '<section class="panel"><div class="panel-head"><div><h2>Consultar CNPJ</h2><p class="muted small">Situação cadastral, atividade principal, porte e município, em base pública real (BrasilAPI, dados da Receita Federal). Dados de sócios não são exibidos.</p></div></div>' +
       '<form class="row" data-form="cnpj" novalidate><label class="sr-only" for="cnpj-in">CNPJ</label><input class="input" id="cnpj-in" style="max-width:320px" inputmode="numeric" placeholder="00.000.000/0000-00" value="' + esc(estado.cnpjBusca || '') + '"><button class="btn btn-grad btn-sm" type="submit">Consultar</button></form>' +
       '<div class="row" style="margin-top:12px"><span class="small muted">Exemplos de empresas abertas:</span>' + EXEMPLOS_CNPJ.map(function (e) { return '<button class="chip chip-btn" type="button" data-act="cnpj-ex" data-cnpj="' + e.cnpj + '">' + esc(e.nome) + '</button>'; }).join('') + '</div></section>';
@@ -729,7 +762,11 @@
         '</div><p class="small muted" style="margin-top:16px">Fonte: ' + esc(d.fonte) + ' · consultado em ' + new Date(d.consultadoEm).toLocaleString('pt-BR') + '. Referência apenas; não altera o ranking.</p></section>';
     }
 
-    // Fornecedores vistos nas análises
+    h += painelFornBanco();
+
+    // Fornecedores vistos nas análises (cruzados com a situação na Receita, quando o banco conhece o CNPJ)
+    var naReceita = {};
+    if (estado.fornBanco && estado.fornBanco.dados) estado.fornBanco.dados.fornecedores.forEach(function (f) { naReceita[f.cnpj] = f.situacao; });
     var vistos = {};
     DB.listarAnalises().forEach(function (a) {
       a.propostas.forEach(function (p) {
@@ -746,7 +783,8 @@
     else {
       h += '<div class="table-wrap" style="margin-top:12px"><table class="table"><thead><tr><th>Fornecedor</th><th>CNPJ</th><th>Análises</th><th>Preços propostos</th><th></th></tr></thead><tbody>';
       lista.forEach(function (f) {
-        h += '<tr><td><strong>' + esc(f.nome) + '</strong></td><td>' + (f.cnpj ? esc(F.formatarCNPJ(f.cnpj)) : '<span class="muted">não informado</span>') + '</td><td>' + f.analises + '</td><td class="small">' + esc(f.precos.join('; ') || '—') + '</td><td class="num">' +
+        var cnpjLimpo = f.cnpj ? String(f.cnpj).replace(/\D/g, '') : '';
+        h += '<tr><td><strong>' + esc(f.nome) + '</strong></td><td>' + (f.cnpj ? esc(F.formatarCNPJ(f.cnpj)) + (naReceita[cnpjLimpo] ? ' ' + chipReceita(naReceita[cnpjLimpo]) : '') : '<span class="muted">não informado</span>') + '</td><td>' + f.analises + '</td><td class="small">' + esc(f.precos.join('; ') || '—') + '</td><td class="num">' +
           (f.cnpj ? '<button class="btn btn-line btn-sm" type="button" data-act="cnpj-ex" data-cnpj="' + esc(f.cnpj) + '">Consultar</button>' : '') + '</td></tr>';
       });
       h += '</tbody></table></div>';
@@ -1072,6 +1110,7 @@
       case 'imprimir': window.print(); break;
       case 'registrar': modalRegistrarCompra(a); break;
       case 'cnpj-ex': consultarCNPJ(b.getAttribute('data-cnpj')); if (rota().nome !== 'fornecedores') ir('#/fornecedores'); break;
+      case 'forn-banco-atualizar': carregarFornBanco(true); rerender(); break;
       case 'catmat-ex': estado.meuPreco = ''; consultarPrecos(b.getAttribute('data-codigo')); break;
       case 'filtro-dec': estado.filtroDecisoes = b.getAttribute('data-f'); rerender(); break;
       case 'nova-decisao': modalNovaDecisao(); break;

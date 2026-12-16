@@ -133,12 +133,35 @@
     });
   }
 
+  /* ---------- Fornecedores reais do banco (robô de coleta) ---------- */
+
+  function fornecedoresDoBanco() {
+    return servidorLocal().then(function (ok) {
+      if (!ok) {
+        var e = new Error('Para ver os fornecedores do banco, abra a plataforma pelo servidor local: rode "python servidor.py" dentro da pasta site.');
+        e.semServidor = true;
+        throw e;
+      }
+      return comTempo('api/fornecedores').then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok) {
+            var e = new Error(d.erro || ('O servidor respondeu com erro (' + r.status + ').'));
+            e.semBanco = !!d.semBanco;
+            throw e;
+          }
+          return d;
+        });
+      });
+    });
+  }
+
   global.PRFontes = {
     servidorLocal: servidorLocal,
     cnpjValido: cnpjValido,
     formatarCNPJ: formatarCNPJ,
     consultarCNPJ: consultarCNPJ,
     consultarPrecos: consultarPrecos,
+    fornecedoresDoBanco: fornecedoresDoBanco,
     EXEMPLOS_CATMAT: [
       { codigo: '464619', nome: 'Termo-higrômetro digital' },
       { codigo: '255181', nome: 'Pirômetro óptico digital' },
