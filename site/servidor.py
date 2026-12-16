@@ -347,7 +347,7 @@ class Manipulador(SimpleHTTPRequestHandler):
                     return self.responder_json(502, json.dumps({"erro": f"A API pública respondeu {e.code}."}).encode())
                 return self.responder_json(502, '{"erro": "Não foi possível consultar a API pública agora."}'.encode())
             bd.guardar(codigo, corpo, API + caminho + "?" + urllib.parse.urlencode(params))
-            return self.json(200, precos_banco.sem_dados_pessoais(json.loads(corpo)))
+            return self.json(200, bd.marcar_situacao(precos_banco.sem_dados_pessoais(json.loads(corpo))))
 
     def rota_ler(self, dados: dict) -> None:
         """Agente de propostas: a Cota lê UM e-mail e devolve os campos com o trecho de origem.

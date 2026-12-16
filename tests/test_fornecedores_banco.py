@@ -50,6 +50,31 @@ def test_situacoes_so_dos_cnpjs_conhecidos(conexao):  # noqa: F811
     assert fornecedores_banco.situacoes(conexao, []) == {}
 
 
+def test_preco_do_banco_traz_a_situacao_do_vendedor(conexao):  # noqa: F811
+    preparar(conexao)
+    r = precos_banco.resposta(conexao, CATMAT)
+    por_nome = {x["nomeFornecedor"]: x["situacaoFornecedor"] for x in r["resultado"]}
+    assert por_nome["EMPRESA BAIXADA LTDA"] == "BAIXADA" and por_nome["EMPRESA EXEMPLO LTDA"] == "ATIVA"
+    assert por_nome["Pessoa física (dado pessoal omitido)"] is None
+
+
+def test_preco_da_api_ganha_a_situacao_quando_o_banco_conhece(conexao):  # noqa: F811
+    api = preparar(conexao)
+    bd = precos_banco.BancoOpcional()
+    bd.conexao = conexao  # usa a conexão da fixture, sem abrir outra
+    marcado = bd.marcar_situacao(precos_banco.sem_dados_pessoais(api))
+    situacoes = {x["nomeFornecedor"]: x.get("situacaoFornecedor") for x in marcado["resultado"]}
+    assert situacoes["EMPRESA BAIXADA LTDA"] == "BAIXADA" and situacoes["EMPRESA EXEMPLO LTDA"] == "ATIVA"
+    assert situacoes["Pessoa física (dado pessoal omitido)"] is None
+
+
+def test_marcar_situacao_sem_banco_nao_muda_nada(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setattr(banco, "ler_env", lambda *a, **k: {})
+    with precos_banco.BancoOpcional() as bd:
+        assert bd.marcar_situacao(API) == API
+
+
 # ---------- rota /api/fornecedores ----------
 
 def test_rota_exige_login_e_responde_503_sem_banco(srv, monkeypatch):  # noqa: F811

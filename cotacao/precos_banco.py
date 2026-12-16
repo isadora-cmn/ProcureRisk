@@ -25,11 +25,12 @@ FONTE = ("Banco de dados local: todos os preços do Compras.gov.br já guardados
 AVISO_API_FORA = "A API pública não respondeu agora. Estes são os preços que o banco já tinha."
 
 _SQL_PRECOS = """
-SELECT preco_unitario, quantidade, descricao_item, fornecedor_nome, marca, orgao, uf,
-       data_compra, data_resultado, visto_em
-FROM precos_publicos
-WHERE catmat = %s
-ORDER BY data_resultado DESC NULLS LAST, id
+SELECT p.preco_unitario, p.quantidade, p.descricao_item, p.fornecedor_nome, p.marca, p.orgao, p.uf,
+       p.data_compra, p.data_resultado, p.visto_em, f.situacao
+FROM precos_publicos p
+LEFT JOIN fornecedores f ON f.cnpj = p.fornecedor_cnpj
+WHERE p.catmat = %s
+ORDER BY p.data_resultado DESC NULLS LAST, p.id
 """
 
 
@@ -58,6 +59,7 @@ def resposta(conexao, catmat: str, aviso: str | None = None) -> dict | None:
         "estado": l[6],
         "dataCompra": _iso(l[7]),
         "dataResultado": _iso(l[8]),
+        "situacaoFornecedor": l[10],   # situação na Receita, quando o robô já consultou o CNPJ
     } for l in linhas]
     corpo = {
         "resultado": resultado,
@@ -160,6 +162,27 @@ class BancoOpcional:
 
     def reserva(self, catmat: str) -> dict | None:
         return self._usar(lambda c: resposta(c, catmat, AVISO_API_FORA), None)
+
+    def marcar_situacao(self, dados: Any) -> Any:
+        """Põe em cada preço vindo da API a situação na Receita do vendedor, quando o banco conhece o CNPJ."""
+        if not isinstance(dados, dict) or not isinstance(dados.get("resultado"), list):
+            return dados
+
+        def marcar(conexao):
+            from cotacao import fornecedores_banco
+            cnpjs = {i.get("niFornecedor"): coleta.documento(i.get("niFornecedor"))
+                     for i in dados["resultado"] if isinstance(i, dict) and i.get("niFornecedor")}
+            conhecidas = fornecedores_banco.situacoes(conexao, [c for c in cnpjs.values() if coleta.eh_cnpj(c)])
+            itens = []
+            for item in dados["resultado"]:
+                if isinstance(item, dict):
+                    situacao = conhecidas.get(cnpjs.get(item.get("niFornecedor"), ""))
+                    if situacao:
+                        item = dict(item, situacaoFornecedor=situacao)
+                itens.append(item)
+            return dict(dados, resultado=itens)
+
+        return self._usar(marcar, dados)
 
     def guardar(self, catmat: str, corpo: bytes, url: str) -> int:
         return self._usar(lambda c: guardar(c, catmat, json.loads(corpo), url), 0)
