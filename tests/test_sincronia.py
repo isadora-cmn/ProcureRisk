@@ -158,6 +158,85 @@ def test_apagar_apaga_no_banco(srv, conexao, navegador, monkeypatch):  # noqa: F
     assert esperar(lambda: no_banco(conexao, "simulados") == [])
 
 
+def item(pg):
+    return pg.evaluate("PRDados.listarAnalises().map(a => a.requisicao.item)[0] || null")
+
+
+def mudar(pg, texto):
+    pg.evaluate(f"var a = PRDados.listarAnalises()[0]; a.requisicao.item = {json.dumps(texto)}; PRDados.salvarAnalise(a)")
+
+
+def test_mudanca_que_nao_chegou_ao_banco_e_reenviada(srv, conexao, navegador, monkeypatch):  # noqa: F811
+    url, _ = srv
+    no_esquema(conexao, monkeypatch)
+    isadora = pessoa(navegador, url, _entrar(url))
+    isadora.evaluate("PRApp.abrirExemplo('prd')")
+    assert esperar(lambda: len(no_banco(conexao, "simulados")) == 1)
+    isadora.route("**/api/analises*", lambda r: r.abort())               # a internet cai
+    mudar(isadora, "Mudança sem internet")
+    assert esperar(lambda: isadora.evaluate("PRDados.situacaoBanco().ligado") is False)
+    assert no_banco(conexao, "simulados")[0]["versao"] == 1
+    isadora.unroute("**/api/analises*")                                  # a internet volta
+    isadora.evaluate("PRDados.sincronizarAgora()")
+    assert esperar(lambda: no_banco(conexao, "simulados")[0]["documento"]["requisicao"]["item"] == "Mudança sem internet")
+
+
+def test_mudanca_presa_nunca_e_trocada_sem_aviso(srv, conexao, navegador, monkeypatch):  # noqa: F811
+    url, _ = srv
+    no_esquema(conexao, monkeypatch)
+    cookie = _entrar(url)
+    isadora = pessoa(navegador, url, cookie)
+    isadora.evaluate("PRApp.abrirExemplo('prd')")
+    assert esperar(lambda: len(no_banco(conexao, "simulados")) == 1)
+    ale = pessoa(navegador, url, cookie)
+    assert esperar(lambda: ale.evaluate("PRDados.listarAnalises().length") == 1)
+
+    isadora.route("**/api/analises*", lambda r: r.abort())
+    mudar(isadora, "Versão da Isadora")                                   # fica presa no navegador
+    assert esperar(lambda: isadora.evaluate("PRDados.situacaoBanco().ligado") is False)
+    mudar(ale, "Versão da Ale")                                           # a Ale grava nesse meio-tempo
+    assert esperar(lambda: no_banco(conexao, "simulados")[0]["versao"] == 2)
+    isadora.unroute("**/api/analises*")
+    isadora.evaluate("PRDados.sincronizarAgora()")
+    # A versão da Isadora não é trocada em silêncio: o banco recusa a versão velha e ela recebe o aviso.
+    assert esperar(lambda: item(isadora) == "Versão da Ale")
+    assert esperar(lambda: "mudou no outro computador" in isadora.inner_text("body"))
+    assert no_banco(conexao, "simulados")[0]["documento"]["requisicao"]["item"] == "Versão da Ale"
+
+
+def test_apagada_some_na_outra_pessoa(srv, conexao, navegador, monkeypatch):  # noqa: F811
+    url, _ = srv
+    no_esquema(conexao, monkeypatch)
+    cookie = _entrar(url)
+    isadora = pessoa(navegador, url, cookie)
+    isadora.evaluate("PRApp.abrirExemplo('prd')")
+    assert esperar(lambda: len(no_banco(conexao, "simulados")) == 1)
+    ale = pessoa(navegador, url, cookie)
+    assert esperar(lambda: ale.evaluate("PRDados.listarAnalises().length") == 1)
+    isadora.evaluate("PRDados.excluirAnalise(PRDados.listarAnalises()[0].id)")
+    assert esperar(lambda: no_banco(conexao, "simulados") == [])
+    ale.evaluate("PRDados.sincronizarAgora()")
+    assert esperar(lambda: ale.evaluate("PRDados.listarAnalises().length") == 0)
+    assert esperar(lambda: "apagada no outro computador" in ale.inner_text("body"))
+
+
+def test_apagada_nao_volta_quando_a_outra_pessoa_salva(srv, conexao, navegador, monkeypatch):  # noqa: F811
+    url, _ = srv
+    no_esquema(conexao, monkeypatch)
+    cookie = _entrar(url)
+    isadora = pessoa(navegador, url, cookie)
+    isadora.evaluate("PRApp.abrirExemplo('prd')")
+    assert esperar(lambda: len(no_banco(conexao, "simulados")) == 1)
+    ale = pessoa(navegador, url, cookie)
+    assert esperar(lambda: ale.evaluate("PRDados.listarAnalises().length") == 1)
+    isadora.evaluate("PRDados.excluirAnalise(PRDados.listarAnalises()[0].id)")
+    assert esperar(lambda: no_banco(conexao, "simulados") == [])
+    mudar(ale, "Ale ainda estava com ela aberta")                         # salva antes de saber que foi apagada
+    assert esperar(lambda: ale.evaluate("PRDados.listarAnalises().length") == 0)
+    conexao.commit()
+    assert no_banco(conexao, "simulados") == [] and len(analises_banco.apagadas(conexao, "simulados")) == 1
+
+
 def test_sem_banco_tudo_segue_no_navegador(srv, navegador, monkeypatch):  # noqa: F811
     url, _ = srv
     monkeypatch.delenv("DATABASE_URL", raising=False)
