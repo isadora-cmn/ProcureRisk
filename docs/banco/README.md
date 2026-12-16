@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Responsável | Isadora ([@isadora-cmn](https://github.com/isadora-cmn)) |
-| Banco | PostgreSQL, administrado pelo pgAdmin |
+| Banco | PostgreSQL, no seu computador (pgAdmin) ou na nuvem (Supabase) |
 | Situação | Esquema pronto (9 migrações), robô de coleta funcionando e registro de eventos do Chronos já gravado pela plataforma e preços públicos e fornecedores chegando à plataforma pelo banco. Ligar as propostas é o próximo passo |
-| Decisão | [D09: Banco de dados PostgreSQL local](../decisoes/D09-banco-postgresql.md) |
+| Decisões | [D09: Banco de dados PostgreSQL local](../decisoes/D09-banco-postgresql.md) e [D10: Banco compartilhado na nuvem (Supabase)](../decisoes/D10-banco-supabase.md) |
 
 Este documento explica o banco de dados do ProcureRisk: o que ele guarda, como as tabelas se ligam, de onde vem cada dado, como funciona o **robô de coleta** e quais cuidados de privacidade e segurança o projeto segue.
 
@@ -437,6 +437,7 @@ O projeto segue os princípios da LGPD (Lei 13.709/2018), principalmente **final
 | Transparência e qualidade | Cada dado tem fonte e data ([seção 7](#7-origem-dos-dados)) |
 | Segurança | Senha fora do código e banco fora do Git ([seção 9](#9-segurança)) |
 | Separação | Dado fictício marcado e separado do real (`natureza`) |
+| Dados no Brasil | No Supabase, o banco fica na região de São Paulo (D10) |
 
 Os testes automáticos conferem esses cuidados: CPF no nome, pessoa física, sócios, telefones e e-mails pessoais ([seção 11](#11-qualidade-e-testes)).
 
@@ -445,7 +446,8 @@ Os testes automáticos conferem esses cuidados: CPF no nome, pessoa física, só
 - **Senha fora do código:** a conexão vem de `DATABASE_URL`, no arquivo `.env`, que está no `.gitignore`. O `.env.example` só tem o modelo, sem senha.
 - **Senha escondida nos erros:** quando a conexão falha, a mensagem mostra o endereço com a senha trocada por `***`.
 - **Banco fora do Git:** o banco, os dumps e os backups (`*.dump`, `*.backup`, `*.sql.gz`, `dumps/`) estão no `.gitignore`.
-- **Usuário próprio:** o projeto usa o usuário `procurerisk`, dono só dos bancos do projeto, e não o administrador `postgres`.
+- **Usuário próprio:** no banco local, o projeto usa o usuário `procurerisk`, dono só dos bancos do projeto, e não o administrador `postgres`.
+- **Supabase:** conexão sempre criptografada (`sslmode=require`), senha só no `.env` e Data API desligada ou com RLS ativo ([seção 12](#12-como-montar-e-rodar-o-banco)).
 - **Consultas parametrizadas:** os valores vão separados do SQL (`%s` do psycopg), o que evita injeção de SQL.
 - **Migração inteira ou nada:** cada migração roda numa transação. Se der erro, nada fica pela metade.
 - **Teste não toca no banco real:** os testes usam outro banco (`DATABASE_URL_TESTE`) e um esquema temporário, apagado no fim.
@@ -632,14 +634,14 @@ WHERE natureza = 'real';
 - Preços de anos diferentes não são corrigidos pela inflação, e a unidade de fornecimento pode variar entre compras.
 - O e-mail comercial da Receita pode ser do escritório de contabilidade, não da empresa.
 - 5 PDFs de propostas são digitalizados (só imagem) e ficam sem texto.
-- O banco é local e não tem backup automático.
+- Não há backup automático, nem no banco local nem no plano grátis do Supabase. O projeto do Supabase pausa depois de 1 semana sem uso.
 
 **Próximos passos:**
 
 1. **Ligar as análises ao banco:** gravar requisições, propostas, evidências e premissas no banco.
 2. Definir o CATMAT dos 4 itens que faltam e coletar os preços.
 3. Comparar só preços com a mesma unidade de fornecimento.
-4. Agendar a coleta, por exemplo uma vez por semana.
+4. Rodar o robô sozinho no GitHub Actions, algumas vezes por semana, gravando no Supabase. Isso também evita a pausa do plano grátis.
 5. Montar o histórico de atrasos por fornecedor, para preencher `premissas_risco` com natureza `Histórico`.
 6. Backup com `pg_dump`, guardado fora do Git.
 
