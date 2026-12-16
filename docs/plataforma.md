@@ -186,7 +186,7 @@ Os exemplos da plataforma usam dados fictícios.
 
 | O quê | Resultado |
 |---|---|
-| Testes automáticos (pytest) | **394** passando |
+| Testes automáticos (pytest) | **403** passando |
 | Testes de aceite no navegador (CA01–CA21 + determinismo) | **22 de 22** |
 | Acerto da Cota nos 30 e-mails anotados | **96%** (regras: 90%) |
 | Valores inventados pela Cota | **0** (regras: 1) |
