@@ -15,7 +15,7 @@ import pytest
 from cotacao import banco
 
 TABELAS = {"requisicoes", "requisitos", "propostas", "proposta_requisitos", "evidencias",
-           "premissas_risco", "decisoes", "migracoes_aplicadas"}
+           "premissas_risco", "decisoes", "analises", "migracoes_aplicadas"}
 
 
 # ---------- sem banco: sempre rodam ----------
