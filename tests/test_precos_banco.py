@@ -7,6 +7,7 @@ import urllib.error
 import pytest
 
 from cotacao import banco, precos_banco
+from tests.test_acesso import chamar, srv  # noqa: F401  (fixtures reaproveitadas)
 from tests.test_banco import conexao  # noqa: F401
 
 CATMAT = "464619"
@@ -79,3 +80,64 @@ def test_recente_respeita_os_dias(conexao):  # noqa: F811
     conexao.execute("UPDATE precos_publicos SET coletado_em = now() - interval '10 days'")
     assert not precos_banco.recente(conexao, CATMAT)
     assert not precos_banco.recente(conexao, "255181")
+
+
+# ---------- rota /api/precos ----------
+
+def _entrar(url):
+    st, cab, _ = chamar(url + "/api/auth/primeiro-acesso", {"login": "ana", "nome": "Ana", "senha": "segredo123"})
+    assert st == 200
+    return cab["Set-Cookie"].split(";")[0]
+
+
+def test_rota_sem_banco_funciona_como_antes(srv, monkeypatch):  # noqa: F811
+    url, mod = srv
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setattr(banco, "ler_env", lambda *a, **k: {})
+    monkeypatch.setattr(mod, "buscar", lambda caminho, params: json.dumps(API).encode())
+    cookie = _entrar(url)
+    st, _, corpo = chamar(url + "/api/precos?codigo=464619", cookie=cookie)
+    assert st == 200 and json.loads(corpo) == API
+
+    def fora(caminho, params):
+        raise urllib.error.URLError("sem rede")
+
+    monkeypatch.setattr(mod, "buscar", fora)
+    st, _, corpo = chamar(url + "/api/precos?codigo=464619", cookie=cookie)
+    assert st == 502
+
+
+def test_rota_guarda_usa_e_cai_para_o_banco(srv, conexao, monkeypatch):  # noqa: F811
+    url, mod = srv
+    esquema = conexao.execute("SHOW search_path").fetchone()[0].strip('"')
+    base = banco.url("DATABASE_URL_TESTE", obrigatoria=False)
+    monkeypatch.setenv("DATABASE_URL", f"{base}{'&' if '?' in base else '?'}options=-csearch_path%3D{esquema}")
+    chamadas = []
+
+    def api(caminho, params):
+        chamadas.append(params["codigo"])
+        return json.dumps(API).encode()
+
+    monkeypatch.setattr(mod, "buscar", api)
+    cookie = _entrar(url)
+    # 1. banco vazio: vem da API pública e fica guardado
+    st, _, corpo = chamar(url + "/api/precos?codigo=464619", cookie=cookie)
+    assert st == 200 and json.loads(corpo) == API and chamadas == ["464619"]
+    # 2. guardado há pouco: sai do banco, sem chamar a API
+    st, _, corpo = chamar(url + "/api/precos?codigo=464619", cookie=cookie)
+    r = json.loads(corpo)
+    assert st == 200 and r["origem"] == "banco" and r["totalRegistros"] == 3 and chamadas == ["464619"]
+    # 3. antigo e API fora do ar: sai do banco com aviso
+    conexao.execute("UPDATE precos_publicos SET coletado_em = now() - interval '10 days'")
+    conexao.commit()
+
+    def fora(caminho, params):
+        raise urllib.error.URLError("sem rede")
+
+    monkeypatch.setattr(mod, "buscar", fora)
+    st, _, corpo = chamar(url + "/api/precos?codigo=464619", cookie=cookie)
+    r = json.loads(corpo)
+    assert st == 200 and r["origem"] == "banco" and r["aviso"] == precos_banco.AVISO_API_FORA
+    # 4. código sem nada no banco e API fora: 502 como antes
+    st, _, _ = chamar(url + "/api/precos?codigo=255181", cookie=cookie)
+    assert st == 502
