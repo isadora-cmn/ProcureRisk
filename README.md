@@ -250,6 +250,7 @@ pip install -e ".[banco]"                        # acesso ao banco
 python -m cotacao.banco migrar                   # cria as tabelas
 python -m cotacao.coleta precos 464619 255181    # robô: preços públicos
 python -m cotacao.coleta fornecedores            # robô: empresas
+python -m cotacao.acesso criar seu.login --nome "Seu Nome" --papel admin   # sua conta (login sem @)
 cd site
 python servidor.py                               # abra http://localhost:8000/app.html
 ```
