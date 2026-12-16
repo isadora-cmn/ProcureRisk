@@ -262,13 +262,17 @@ _COLUNAS_FORNECEDOR = ("cnpj", "razao_social", "nome_fantasia", "situacao", "dat
 
 
 def gravar_precos(conexao, precos: list[PrecoPublico]) -> int:
-    """Grava os preços e devolve quantos são novos. Um registro já coletado antes não é duplicado."""
+    """Grava os preços e devolve quantos são novos. Um registro já coletado antes não é duplicado:
+    só a data da coleta é renovada."""
+    # xmax = 0 só na linha recém-inserida; na atualizada por ON CONFLICT ele é diferente de 0.
     sql = (f"INSERT INTO precos_publicos ({', '.join(_COLUNAS_PRECO)}) "
-           f"VALUES ({', '.join(['%s'] * len(_COLUNAS_PRECO))}) ON CONFLICT (chave_origem) DO NOTHING")
+           f"VALUES ({', '.join(['%s'] * len(_COLUNAS_PRECO))}) "
+           "ON CONFLICT (chave_origem) DO UPDATE SET coletado_em = now() RETURNING (xmax = 0)")
     novos = 0
     with conexao.transaction():
         for preco in precos:
-            novos += conexao.execute(sql, [getattr(preco, c) for c in _COLUNAS_PRECO]).rowcount
+            inserido = conexao.execute(sql, [getattr(preco, c) for c in _COLUNAS_PRECO]).fetchone()[0]
+            novos += int(inserido)
     return novos
 
 

@@ -82,6 +82,14 @@ def test_recente_respeita_os_dias(conexao):  # noqa: F811
     assert not precos_banco.recente(conexao, "255181")
 
 
+def test_guardar_de_novo_renova_a_data_da_coleta(conexao):  # noqa: F811
+    precos_banco.guardar(conexao, CATMAT, API, URL)
+    conexao.execute("UPDATE precos_publicos SET coletado_em = now() - interval '10 days'")
+    assert not precos_banco.recente(conexao, CATMAT)
+    assert precos_banco.guardar(conexao, CATMAT, API, URL) == 0
+    assert precos_banco.recente(conexao, CATMAT)
+
+
 # ---------- rota /api/precos ----------
 
 def _entrar(url):

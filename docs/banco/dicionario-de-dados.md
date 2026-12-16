@@ -205,7 +205,7 @@ Preço unitário que um órgão público pagou por um item, pelo código CATMAT 
 | `id_compra` | `text` | não | Identificador da compra na fonte | |
 | `chave_origem` | `text` | sim | Identifica o registro na fonte: CATMAT, compra, item, UASG, data, CNPJ (ou `PF`) e preço. O CPF nunca entra na chave | |
 | `fonte_url` | `text` | sim | Consulta exata que trouxe o registro, para conferência | `https://dadosabertos.compras.gov.br/modulo-pesquisa-preco/1_consultarMaterial?...` |
-| `coletado_em` | `timestamptz` | sim | Quando o robô gravou (padrão: agora) | `2026-12-15 16:30:00-03` |
+| `coletado_em` | `timestamptz` | sim | Última vez que o robô ou a plataforma recebeu esse preço da fonte (padrão: agora) | `2026-12-15 16:30:00-03` |
 
 ### emails_propostas
 
