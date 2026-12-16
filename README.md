@@ -225,7 +225,7 @@ Bases de teste: [30 e-mails anotados](exemplos/corpus), [estudo de caso](docs/es
 
 O **robô de coleta** é um programa em Python que traz dados reais para o ProcureRisk. **Ele só usa dados públicos e abertos**, que o próprio governo publica para qualquer pessoa consultar: o Portal de Dados Abertos do Compras.gov.br e o cadastro público de empresas (CNPJ) da Receita Federal, acessado pela BrasilAPI. Antes de gravar, ele tira os dados pessoais, seguindo os cuidados da LGPD.
 
-**Os dados ficam sempre atualizados:** cada vez que o robô roda, ele traz o que é novo, renova a data do que já existia e não repete nada. Até agora ele trouxe **48 preços reais**, **34 empresas** e **164 e-mails**.
+**Os dados se atualizam a cada coleta:** cada vez que o robô roda, ele traz o que é novo, renova a data do que já existia e não repete nada. Até agora ele trouxe **48 preços reais**, **34 empresas** e **164 e-mails** (15 públicos reais e 149 fictícios, criados para teste).
 
 <details>
 <summary><b>Como o robô trabalha (5 passos)</b></summary>
