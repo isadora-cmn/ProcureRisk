@@ -9,7 +9,7 @@
 
 Este documento explica o banco de dados do ProcureRisk: o que ele guarda, como as tabelas se ligam, de onde vem cada dado, como funciona o **robô de coleta** e quais cuidados de privacidade e segurança o projeto segue.
 
-**Sumário:** [1. Visão geral](#1-visão-geral) · [2. Arquitetura](#2-arquitetura) · [3. DER](#3-der) · [4. Tabelas](#4-tabelas) · [5. Regras de negócio](#5-regras-de-negócio-garantidas-pelo-banco) · [6. Robô de coleta](#6-robô-de-coleta) · [7. Origem dos dados](#7-origem-dos-dados) · [8. Privacidade e LGPD](#8-privacidade-e-lgpd) · [9. Segurança](#9-segurança) · [10. Migrações](#10-migrações) · [11. Testes](#11-qualidade-e-testes) · [12. Como montar do zero](#12-como-montar-o-banco-do-zero) · [13. Consultas](#13-consultas-de-exemplo) · [14. Limitações](#14-limitações-e-próximos-passos) · [15. Glossário](#15-glossário) · [Dicionário de dados](dicionario-de-dados.md)
+**Sumário:** [1. Visão geral](#1-visão-geral) · [2. Arquitetura](#2-arquitetura) · [3. DER](#3-der) · [4. Tabelas](#4-tabelas) · [5. Regras de negócio](#5-regras-de-negócio-garantidas-pelo-banco) · [6. Robô de coleta](#6-robô-de-coleta) · [7. Origem dos dados](#7-origem-dos-dados) · [8. Privacidade e LGPD](#8-privacidade-e-lgpd) · [9. Segurança](#9-segurança) · [10. Migrações](#10-migrações) · [11. Testes](#11-qualidade-e-testes) · [12. Como montar e rodar](#12-como-montar-e-rodar-o-banco) · [13. Consultas](#13-consultas-de-exemplo) · [14. Limitações](#14-limitações-e-próximos-passos) · [15. Glossário](#15-glossário) · [Dicionário de dados](dicionario-de-dados.md)
 
 ## 1. Visão geral
 
@@ -492,26 +492,42 @@ python -m pytest tests/test_banco.py tests/test_coleta.py tests/test_coleta_emai
 
 Sem `DATABASE_URL_TESTE`, os testes que precisam do banco são pulados e o resto continua passando.
 
-## 12. Como montar o banco do zero
+## 12. Como montar e rodar o banco
+
+**Cada pessoa tem o seu banco.** O banco local fica só no seu computador: o que o robô grava nele, a outra pessoa não vê. Para as duas verem os mesmos dados, usem o mesmo banco na nuvem, no **Supabase**.
+
+| | No seu computador (opção A) | Na nuvem, no Supabase (opção B) |
+|---|---|---|
+| Quem vê os dados | Só você | Quem tem o endereço do banco |
+| O que instalar | PostgreSQL e pgAdmin | Nada, só criar a conta |
+| Custo | Grátis | Grátis (plano Free, até 500 MB) |
+| Cuidados | Cada pessoa roda o robô na sua máquina | O projeto pausa depois de 1 semana sem uso e não tem backup automático |
+
+Escolha a opção A ou a B e depois siga os passos comuns.
+
+### Opção A: no seu computador (PostgreSQL)
 
 1. Instale o **PostgreSQL** (o instalador já traz o pgAdmin).
 2. No pgAdmin, crie o usuário `procurerisk` em **Login/Group Roles**, com **Can login** marcado e **Superuser** desmarcado.
 3. Crie os bancos `procurerisk` e `procurerisk_teste`, com dono `procurerisk`.
-4. Instale o acesso ao banco: `pip install -e ".[banco]"`.
-5. Copie `.env.example` para `.env` e preencha as linhas `DATABASE_URL` e `DATABASE_URL_TESTE` com a sua senha.
-6. Crie as tabelas e confira:
+4. Copie `.env.example` para `.env` e preencha as linhas `DATABASE_URL` e `DATABASE_URL_TESTE` com a sua senha.
+
+### Passos comuns: criar as tabelas e rodar o robô
+
+1. Instale o acesso ao banco: `pip install -e ".[banco]"`.
+2. Crie as tabelas e confira:
    ```bash
    python -m cotacao.banco migrar
    python -m cotacao.banco status
    ```
-7. Rode o robô de coleta:
+3. Rode o robô de coleta:
    ```bash
    python -m cotacao.coleta precos 464619 255181
    python -m cotacao.coleta fornecedores
    python -m cotacao.coleta emails
    python -m cotacao.coleta resumo
    ```
-8. Rode os testes ([seção 11](#11-qualidade-e-testes)).
+4. Rode os testes ([seção 11](#11-qualidade-e-testes)).
 
 ## 13. Consultas de exemplo
 
