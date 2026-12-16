@@ -36,7 +36,7 @@ As regras da D09 valem igual: sem dados pessoais, dinheiro em centavos, campo n�
 ## Consequências
 
 - As duas veem os mesmos dados, e o robô só precisa rodar uma vez.
-- O plano grátis tem até 500 MB, pausa o projeto depois de 1 semana sem uso e não faz backup automático. O robô agendado no GitHub Actions (próximo passo) deixa o projeto ativo. O backup continua sendo com `pg_dump`, fora do Git.
+- O plano grátis tem até 500 MB, pausa o projeto depois de 1 semana sem uso e não faz backup automático. O robô automático no GitHub Actions roda 3 vezes por semana e deixa o projeto ativo. O backup continua sendo com `pg_dump`, fora do Git.
 - O endereço com a senha é passado só por mensagem privada e fica no `.env`, nunca no Git.
 
 ## Documentação
