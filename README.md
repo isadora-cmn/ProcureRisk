@@ -238,7 +238,7 @@ O **robô de coleta** é um programa em Python que traz dados reais para o Procu
 
 </details>
 
-Tudo fica num banco **PostgreSQL** opcional, com 12 tabelas: no seu computador (pgAdmin) ou na nuvem (Supabase), para a dupla ver os mesmos dados.
+Tudo fica num banco **PostgreSQL** opcional, com 13 tabelas: no seu computador (pgAdmin) ou na nuvem (Supabase), para a dupla ver os mesmos dados.
 
 <details>
 <summary><b>Como rodar</b></summary>
