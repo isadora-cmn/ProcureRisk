@@ -238,7 +238,26 @@ O **robô de coleta** é um programa em Python que traz dados reais para o Procu
 
 </details>
 
-Tudo fica num banco **PostgreSQL** opcional, com 12 tabelas, administrado pelo pgAdmin.
+Tudo fica num banco **PostgreSQL** opcional, com 12 tabelas: no seu computador (pgAdmin) ou na nuvem (Supabase), para a dupla ver os mesmos dados.
+
+<details>
+<summary><b>Como rodar</b></summary>
+
+Antes, coloque o endereço do banco na linha `DATABASE_URL` do arquivo `.env`.
+
+```bash
+pip install -e ".[banco]"                        # acesso ao banco
+python -m cotacao.banco migrar                   # cria as tabelas
+python -m cotacao.coleta precos 464619 255181    # robô: preços públicos
+python -m cotacao.coleta fornecedores            # robô: empresas
+python -m cotacao.acesso criar seu.login --nome "Seu Nome" --papel admin   # sua conta (login sem @)
+cd site
+python servidor.py                               # abra http://localhost:8000/app.html
+```
+
+O passo a passo completo, no computador ou no Supabase, está na [documentação do banco](docs/banco/README.md#12-como-montar-e-rodar-o-banco).
+
+</details>
 
 | Documento | O que mostra |
 |---|---|

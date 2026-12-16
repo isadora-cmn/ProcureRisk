@@ -3,13 +3,13 @@
 | | |
 |---|---|
 | Responsável | Isadora ([@isadora-cmn](https://github.com/isadora-cmn)) |
-| Banco | PostgreSQL, administrado pelo pgAdmin |
+| Banco | PostgreSQL, no seu computador (pgAdmin) ou na nuvem (Supabase) |
 | Situação | Esquema pronto (9 migrações), robô de coleta funcionando e registro de eventos do Chronos já gravado pela plataforma e preços públicos e fornecedores chegando à plataforma pelo banco. Ligar as propostas é o próximo passo |
-| Decisão | [D09: Banco de dados PostgreSQL local](../decisoes/D09-banco-postgresql.md) |
+| Decisões | [D09: Banco de dados PostgreSQL local](../decisoes/D09-banco-postgresql.md) e [D10: Banco compartilhado na nuvem (Supabase)](../decisoes/D10-banco-supabase.md) |
 
 Este documento explica o banco de dados do ProcureRisk: o que ele guarda, como as tabelas se ligam, de onde vem cada dado, como funciona o **robô de coleta** e quais cuidados de privacidade e segurança o projeto segue.
 
-**Sumário:** [1. Visão geral](#1-visão-geral) · [2. Arquitetura](#2-arquitetura) · [3. DER](#3-der) · [4. Tabelas](#4-tabelas) · [5. Regras de negócio](#5-regras-de-negócio-garantidas-pelo-banco) · [6. Robô de coleta](#6-robô-de-coleta) · [7. Origem dos dados](#7-origem-dos-dados) · [8. Privacidade e LGPD](#8-privacidade-e-lgpd) · [9. Segurança](#9-segurança) · [10. Migrações](#10-migrações) · [11. Testes](#11-qualidade-e-testes) · [12. Como montar do zero](#12-como-montar-o-banco-do-zero) · [13. Consultas](#13-consultas-de-exemplo) · [14. Limitações](#14-limitações-e-próximos-passos) · [15. Glossário](#15-glossário) · [Dicionário de dados](dicionario-de-dados.md)
+**Sumário:** [1. Visão geral](#1-visão-geral) · [2. Arquitetura](#2-arquitetura) · [3. DER](#3-der) · [4. Tabelas](#4-tabelas) · [5. Regras de negócio](#5-regras-de-negócio-garantidas-pelo-banco) · [6. Robô de coleta](#6-robô-de-coleta) · [7. Origem dos dados](#7-origem-dos-dados) · [8. Privacidade e LGPD](#8-privacidade-e-lgpd) · [9. Segurança](#9-segurança) · [10. Migrações](#10-migrações) · [11. Testes](#11-qualidade-e-testes) · [12. Como montar e rodar](#12-como-montar-e-rodar-o-banco) · [13. Consultas](#13-consultas-de-exemplo) · [14. Limitações](#14-limitações-e-próximos-passos) · [15. Glossário](#15-glossário) · [Dicionário de dados](dicionario-de-dados.md)
 
 ## 1. Visão geral
 
@@ -437,6 +437,7 @@ O projeto segue os princípios da LGPD (Lei 13.709/2018), principalmente **final
 | Transparência e qualidade | Cada dado tem fonte e data ([seção 7](#7-origem-dos-dados)) |
 | Segurança | Senha fora do código e banco fora do Git ([seção 9](#9-segurança)) |
 | Separação | Dado fictício marcado e separado do real (`natureza`) |
+| Dados no Brasil | No Supabase, o banco fica na região de São Paulo (D10) |
 
 Os testes automáticos conferem esses cuidados: CPF no nome, pessoa física, sócios, telefones e e-mails pessoais ([seção 11](#11-qualidade-e-testes)).
 
@@ -445,7 +446,8 @@ Os testes automáticos conferem esses cuidados: CPF no nome, pessoa física, só
 - **Senha fora do código:** a conexão vem de `DATABASE_URL`, no arquivo `.env`, que está no `.gitignore`. O `.env.example` só tem o modelo, sem senha.
 - **Senha escondida nos erros:** quando a conexão falha, a mensagem mostra o endereço com a senha trocada por `***`.
 - **Banco fora do Git:** o banco, os dumps e os backups (`*.dump`, `*.backup`, `*.sql.gz`, `dumps/`) estão no `.gitignore`.
-- **Usuário próprio:** o projeto usa o usuário `procurerisk`, dono só dos bancos do projeto, e não o administrador `postgres`.
+- **Usuário próprio:** no banco local, o projeto usa o usuário `procurerisk`, dono só dos bancos do projeto, e não o administrador `postgres`.
+- **Supabase:** conexão sempre criptografada (`sslmode=require`), senha só no `.env` e Data API desligada ou com RLS ativo ([seção 12](#12-como-montar-e-rodar-o-banco)).
 - **Consultas parametrizadas:** os valores vão separados do SQL (`%s` do psycopg), o que evita injeção de SQL.
 - **Migração inteira ou nada:** cada migração roda numa transação. Se der erro, nada fica pela metade.
 - **Teste não toca no banco real:** os testes usam outro banco (`DATABASE_URL_TESTE`) e um esquema temporário, apagado no fim.
@@ -492,26 +494,84 @@ python -m pytest tests/test_banco.py tests/test_coleta.py tests/test_coleta_emai
 
 Sem `DATABASE_URL_TESTE`, os testes que precisam do banco são pulados e o resto continua passando.
 
-## 12. Como montar o banco do zero
+## 12. Como montar e rodar o banco
+
+**Cada pessoa tem o seu banco.** O banco local fica só no seu computador: o que o robô grava nele, a outra pessoa não vê. Para as duas verem os mesmos dados, usem o mesmo banco na nuvem, no **Supabase**.
+
+| | No seu computador (opção A) | Na nuvem, no Supabase (opção B) |
+|---|---|---|
+| Quem vê os dados | Só você | Quem tem o endereço do banco |
+| O que instalar | PostgreSQL e pgAdmin | Nada, só criar a conta |
+| Custo | Grátis | Grátis (plano Free, até 500 MB) |
+| Cuidados | Cada pessoa roda o robô na sua máquina | O projeto pausa depois de 1 semana sem uso e não tem backup automático |
+
+Escolha a opção A ou a B e depois siga os passos comuns.
+
+### Opção A: no seu computador (PostgreSQL)
 
 1. Instale o **PostgreSQL** (o instalador já traz o pgAdmin).
 2. No pgAdmin, crie o usuário `procurerisk` em **Login/Group Roles**, com **Can login** marcado e **Superuser** desmarcado.
 3. Crie os bancos `procurerisk` e `procurerisk_teste`, com dono `procurerisk`.
-4. Instale o acesso ao banco: `pip install -e ".[banco]"`.
-5. Copie `.env.example` para `.env` e preencha as linhas `DATABASE_URL` e `DATABASE_URL_TESTE` com a sua senha.
-6. Crie as tabelas e confira:
+4. Copie `.env.example` para `.env` e preencha as linhas `DATABASE_URL` e `DATABASE_URL_TESTE` com a sua senha.
+
+### Opção B: na nuvem (Supabase)
+
+Uma pessoa cria o projeto e passa o endereço do banco para a outra por mensagem privada. As duas passam a usar o mesmo banco ([D10](../decisoes/D10-banco-supabase.md)).
+
+1. Crie uma conta em [supabase.com](https://supabase.com) e clique em **New project**.
+2. Dê o nome `procurerisk` e escolha a região **South America (São Paulo)**, para os dados ficarem no Brasil.
+3. Crie uma senha forte só com letras e números. Símbolos como `@`, `:` e `/` quebram o endereço de conexão. Guarde a senha num lugar seguro: ela nunca vai para o Git.
+4. Com o projeto pronto, clique em **Connect**, no topo da página, e copie o endereço do **Session pooler**. Ele funciona em qualquer internet. A conexão direta (*Direct connection*) só funciona em redes com IPv6.
+5. No `.env`, cole o endereço na linha `DATABASE_URL`, troque `[YOUR-PASSWORD]` pela senha e coloque `?sslmode=require` no fim, para a conexão ser sempre criptografada. Fica parecido com:
+   ```
+   DATABASE_URL=postgresql://postgres.SEU_PROJETO:SUA_SENHA@aws-0-sa-east-1.pooler.supabase.com:5432/postgres?sslmode=require
+   ```
+6. Deixe a `DATABASE_URL_TESTE` num banco local (opção A). Os testes criam e apagam tabelas e não devem rodar no banco que as duas usam. Sem banco local, deixe a linha comentada: os testes do banco são pulados.
+7. A plataforma não usa a **Data API** do Supabase, só a conexão acima. Deixe a Data API desligada ou ative o **RLS** em todas as tabelas, para ninguém ler os dados pela chave pública do projeto.
+
+### Passos comuns: criar as tabelas e rodar o robô
+
+1. Instale o acesso ao banco: `pip install -e ".[banco]"`.
+2. Crie as tabelas e confira:
    ```bash
    python -m cotacao.banco migrar
    python -m cotacao.banco status
    ```
-7. Rode o robô de coleta:
+3. Rode o robô de coleta:
    ```bash
    python -m cotacao.coleta precos 464619 255181
    python -m cotacao.coleta fornecedores
    python -m cotacao.coleta emails
    python -m cotacao.coleta resumo
    ```
-8. Rode os testes ([seção 11](#11-qualidade-e-testes)).
+4. Rode os testes ([seção 11](#11-qualidade-e-testes)).
+
+### Ver os dados na plataforma
+
+1. Crie a sua conta, se ainda não tiver. O login usa só letras minúsculas, números, ponto, hífen e sublinhado, sem `@` (não use o e-mail). A senha é pedida sem aparecer na tela: anote antes de digitar.
+   ```bash
+   python -m cotacao.acesso criar seu.login --nome "Seu Nome" --papel admin
+   ```
+   As contas ficam num arquivo no seu computador (`~/.procurerisk/usuarios.json`), não no banco.
+2. Ligue o servidor:
+   ```bash
+   cd site
+   python servidor.py
+   ```
+3. Abra <http://localhost:8000/app.html> e entre com a sua conta.
+4. As telas **Preços** e **Fornecedores** mostram os dados do banco. Sem banco, Preços busca direto no Compras.gov.br e Fornecedores avisa que o banco está desligado.
+
+### Depois de atualizar o projeto
+
+Quando chegar código novo na `main`:
+
+1. Pare o servidor com **Ctrl+C**.
+2. Atualize o projeto: `git checkout main` e `git pull`.
+3. Aplique as migrações novas: `python -m cotacao.banco migrar`. As que já rodaram não rodam de novo.
+4. Rode o robô de novo para trazer os dados mais recentes. Ele não duplica nada.
+5. Ligue o servidor de novo: `cd site` e `python servidor.py`.
+
+No Supabase, só uma pessoa precisa fazer os passos 3 e 4, porque o banco é o mesmo para as duas.
 
 ## 13. Consultas de exemplo
 
@@ -574,14 +634,14 @@ WHERE natureza = 'real';
 - Preços de anos diferentes não são corrigidos pela inflação, e a unidade de fornecimento pode variar entre compras.
 - O e-mail comercial da Receita pode ser do escritório de contabilidade, não da empresa.
 - 5 PDFs de propostas são digitalizados (só imagem) e ficam sem texto.
-- O banco é local e não tem backup automático.
+- Não há backup automático, nem no banco local nem no plano grátis do Supabase. O projeto do Supabase pausa depois de 1 semana sem uso.
 
 **Próximos passos:**
 
 1. **Ligar as análises ao banco:** gravar requisições, propostas, evidências e premissas no banco.
 2. Definir o CATMAT dos 4 itens que faltam e coletar os preços.
 3. Comparar só preços com a mesma unidade de fornecimento.
-4. Agendar a coleta, por exemplo uma vez por semana.
+4. Rodar o robô sozinho no GitHub Actions, algumas vezes por semana, gravando no Supabase. Isso também evita a pausa do plano grátis.
 5. Montar o histórico de atrasos por fornecedor, para preencher `premissas_risco` com natureza `Histórico`.
 6. Backup com `pg_dump`, guardado fora do Git.
 
