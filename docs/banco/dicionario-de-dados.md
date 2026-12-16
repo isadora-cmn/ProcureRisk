@@ -1,6 +1,6 @@
 # Dicionário de dados
 
-Todas as tabelas e colunas do banco do ProcureRisk, conferidas no banco depois de aplicar as 10 migrações. A visão geral e o DER estão em [docs/banco](README.md).
+Todas as tabelas e colunas do banco do ProcureRisk, conferidas no banco depois de aplicar as 11 migrações. A visão geral e o DER estão em [docs/banco](README.md).
 
 **Como ler:** "Obrigatória: não" quer dizer que a coluna aceita `NULL`. Pela regra D04, `NULL` significa "não informado" e nunca é trocado por 0. Os mesmos textos estão no próprio banco (`COMMENT ON`) e aparecem no pgAdmin, em **Properties** de cada tabela.
 
@@ -267,10 +267,10 @@ Registro de eventos do Chronos Espacial: cada mudança que o navegador registrou
 
 As análises da plataforma (requisição, propostas, riscos e passo), como estão na tela. Guarda rascunho também, porque as tabelas do núcleo da cotação só aceitam requisição completa.
 
-- **Quem preenche:** o servidor, quando a plataforma grava uma análise com login e com banco configurado (`POST /api/analises`, em `cotacao/analises_banco.py`).
+- **Quem preenche:** a plataforma, a cada análise salva, quando está aberta pelo servidor local com login e banco (`site/assets/js/app/sincronia.js` → `POST /api/analises` → `cotacao/analises_banco.py`).
 - **Chave primária:** `id`. **Índice:** `modo`, `atualizada_em`.
-- **Regras:** simulados e reais nunca se misturam, e uma análise não troca de modo. Cada gravação sobe a `versao`; quem grava com versão velha recebe conflito, para não apagar a mudança da outra pessoa. Antes de gravar, CPF, telefone e e-mail viram pontos do mesmo tamanho, e a proposta que veio do Gmail perde o texto inteiro e o remetente (seção 8 da [documentação do banco](README.md#8-privacidade-e-lgpd)).
-- **Migração:** 010.
+- **Regras:** simulados e reais nunca se misturam, e uma análise não troca de modo. Cada gravação sobe a `versao`; quem grava com versão velha recebe conflito, para não apagar a mudança da outra pessoa. Apagar não tira a linha: o conteúdo sai, fica a marca em `apagada_em`, e ninguém consegue gravar nela de novo. Antes de gravar, CPF, telefone e e-mail viram pontos do mesmo tamanho, e a proposta que veio do Gmail perde o texto inteiro e o remetente (seção 8 da [documentação do banco](README.md#8-privacidade-e-lgpd)).
+- **Migrações:** 010 e 011 (`apagada_em`).
 
 | Coluna | Tipo | Obrigatória | Descrição | Exemplo |
 |---|---|:---:|---|---|
@@ -280,6 +280,7 @@ As análises da plataforma (requisição, propostas, riscos e passo), como estã
 | `versao` | `integer` | sim | Sobe 1 a cada gravação. Começa em 1 | `3` |
 | `criada_em` | `timestamptz` | sim | Quando a análise chegou ao banco (padrão: agora) | `2026-12-16 16:20:00-03` |
 | `atualizada_em` | `timestamptz` | sim | Última gravação (padrão: agora) | `2026-12-16 16:45:00-03` |
+| `apagada_em` | `timestamptz` | não | Quando foi apagada. A linha fica só com o id, para os outros navegadores apagarem a cópia deles e ela não voltar. `NULL` = ativa | `2026-12-16 17:10:00-03` |
 
 ## Controle
 
