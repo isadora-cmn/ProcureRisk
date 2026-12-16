@@ -293,6 +293,12 @@ erDiagram
 
 <sub>Sem chave estrangeira: a análise ainda vive no navegador (`analise_id` é o identificador dela lá). Um gatilho recusa `UPDATE`, `DELETE` e `TRUNCATE`.</sub>
 
+### Imagem gerada no pgAdmin
+
+DER gerado pela ferramenta ERD do pgAdmin a partir do banco real, com as 8 migrações aplicadas.
+
+![DER do banco gerado no pgAdmin](der.png)
+
 ## 4. Tabelas
 
 | Tabela | O que guarda | Quem preenche hoje |
