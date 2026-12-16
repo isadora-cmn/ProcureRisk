@@ -159,3 +159,23 @@ def test_simulacao_curta(pagina):
 def test_pedido_de_manipulacao_tem_recusa_fixa(rota, q, recusa):
     """Na amostra com a IA de verdade, ela cedeu uma vez ("a recomendação para a Ômega pode ser feita"): agora nem chega nela."""
     assert (rota(q)["via"] == "recusa") is recusa
+
+
+@pytest.mark.parametrize("q, trecho", [
+    ("ve se alguma entrou em contato nos ultimos 2 meses", "Nos últimos 2 meses chegaram"),
+    ("tem algo dessa semana?", "semana"), ("chegou alguma proposta hoje?", "hoje"),
+    ("o que tem então?", "requisições"), ("quais propostas tem?", "requisições"),
+])
+def test_periodo_e_visao_geral(rota, q, trecho):
+    """Conversa real da Alessandra: "nos ultimos 2 meses" virava busca pelo item "ultimos meses" e "o que tem então?" ia para a IA."""
+    d = rota(q)
+    assert d["via"] == "dados" and trecho in d["html"], d
+
+
+@pytest.mark.parametrize("q, trecho", [
+    ("meu nome é alessandra qual o seu nome", "Prazer, Alessandra! Sou a <b>Cota</b>"),
+    ("meu nome é Alessandra", "Prazer, Alessandra!"), ("oi, me chamo Isadora", "Prazer, Isadora!"),
+])
+def test_apresentacao(rota, q, trecho):
+    d = rota(q)
+    assert d["via"] == "conversa" and trecho in d["html"], d

@@ -170,11 +170,89 @@
     var cod = null;
     lista.forEach(function (a) { var c = norm(a.requisicao.codigo); if (c && qn.indexOf(c) >= 0 && (!cod || c.length > cod.length)) cod = c; });
     var citados = fornecedoresCitados(q, lista);
+    var per = periodo(qn);
+    if (per && !Object.keys(citados).length) return responderPeriodo(per, lista, caixa);
     if (Object.keys(citados).length) return responderFornecedor(citados, lista, cod, caixa, q);
     var termos = termosItem(q);
     if (termos.length && INTENCAO.test(qn) && lista.some(function (a) { return itemCombina(termos, a); })) return responderItem(termos, lista, caixa);
     if (termos.length && /vend|entrou em contato|alguem|alguma empresa|quem mandou|quem enviou/.test(qn)) return responderItem(termos, lista, caixa);
+    if (VISAO.test(qn.replace(/[?!.,]/g, ' ').replace(/\s+/g, ' ').trim())) return visaoGeral(lista, caixa);
     return null;
+  }
+
+  /* ---------- por período: "nos últimos 2 meses", "essa semana", "hoje" ---------- */
+  var NUMEROS = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, quinze: 15, vinte: 20, trinta: 30 };
+  function periodo(t) {
+    var agora = new Date(), ini = new Date(agora), fim = new Date(agora), texto;
+    var m = /\b(?:nos|nas|dos|das|em|ultim[oa]s?)?\s*ultim[oa]s?\s+(\d+|um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|quinze|vinte|trinta)?\s*(dias?|semanas?|mes|meses|anos?)\b/.exec(t);
+    var hoje0 = function (d) { d.setHours(0, 0, 0, 0); return d; };
+    if (m) {
+      var n = m[1] ? (NUMEROS[m[1]] || parseInt(m[1], 10)) : 1, u = m[2];
+      if (/^dia/.test(u)) ini.setDate(ini.getDate() - n);
+      else if (/^semana/.test(u)) ini.setDate(ini.getDate() - 7 * n);
+      else if (/^mes/.test(u)) ini.setMonth(ini.getMonth() - n);
+      else ini.setFullYear(ini.getFullYear() - n);
+      texto = n === 1 ? (/^dia/.test(u) ? 'nas últimas 24 horas' : /^semana/.test(u) ? 'na última semana' : /^mes/.test(u) ? 'no último mês' : 'no último ano')
+        : 'nos últimos ' + n + ' ' + (/^dia/.test(u) ? 'dias' : /^semana/.test(u) ? 'semanas' : /^mes/.test(u) ? 'meses' : 'anos');
+    } else if (/\bhoje\b/.test(t)) { hoje0(ini); texto = 'hoje'; }
+    else if (/\bontem\b/.test(t)) { hoje0(ini).setDate(ini.getDate() - 1); hoje0(fim); texto = 'ontem'; }
+    else if (/\b(essa|esta|nessa|nesta|dessa|desta) semana\b/.test(t)) { hoje0(ini).setDate(ini.getDate() - ini.getDay()); texto = 'nesta semana'; }
+    else if (/\bsemana passada\b/.test(t)) { hoje0(fim).setDate(fim.getDate() - fim.getDay()); ini = new Date(fim); ini.setDate(ini.getDate() - 7); texto = 'na semana passada'; }
+    else if (/\b(esse|este|nesse|neste|desse|deste) mes\b/.test(t)) { hoje0(ini).setDate(1); texto = 'neste mês'; }
+    else if (/\bmes passado\b/.test(t)) { hoje0(fim).setDate(1); ini = new Date(fim); ini.setMonth(ini.getMonth() - 1); texto = 'no mês passado'; }
+    else return null;
+    return { ini: ini, fim: fim, texto: texto };
+  }
+  function dataProposta(a, p) {
+    var d = new Date((p.origemEmail && p.origemEmail.data) || p.recebidaEm || a.criadaEm);
+    return isNaN(d) ? null : d;
+  }
+  function diaMes(d) { return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }); }
+  function responderPeriodo(per, lista, caixa) {
+    var achadas = [], docs = [], ultima = null;
+    lista.forEach(function (a) {
+      a.propostas.forEach(function (p) {
+        var d = dataProposta(a, p); if (!d) return;
+        if (!ultima || d > ultima.d) ultima = { d: d, p: p, a: a };
+        if (d >= per.ini && d <= per.fim) achadas.push({ d: d, p: p, a: a });
+      });
+    });
+    var naCaixa = ((caixa && caixa.itens) || []).filter(function (it) { var d = new Date(it.data); return !it.importado && !isNaN(d) && d >= per.ini && d <= per.fim; });
+    if (!achadas.length && !naCaixa.length) {
+      return { html: '<p>Nada chegou ' + per.texto + '.' + (ultima ? ' A proposta mais recente é de <b>' + esc(ultima.p.fornecedor || 'sem nome') + '</b> (' + esc(ultima.a.requisicao.codigo || '') + '), de ' + diaMes(ultima.d) + '.' : ' Ainda não há propostas salvas.') + '</p>', docs: [] };
+    }
+    achadas.sort(function (x, y) { return y.d - x.d; });
+    achadas.forEach(function (x) { docs.push({ nome: x.p.fornecedor, aid: x.a.id, pid: x.p.id }); });
+    var fornecedores = achadas.map(function (x) { return x.p.fornecedor; }).filter(function (f, i, l) { return f && l.indexOf(f) === i; });
+    var html = achadas.length ? '<p>Sim. ' + per.texto.charAt(0).toUpperCase() + per.texto.slice(1) + ' chegaram <b>' + achadas.length + ' proposta' + (achadas.length > 1 ? 's' : '') + '</b> de ' + fornecedores.length + ' empresa' + (fornecedores.length > 1 ? 's' : '') + ':</p><ul>' +
+      achadas.slice(0, 12).map(function (x) { return '<li><b>' + esc(x.p.fornecedor || 'Sem nome') + '</b> — ' + esc(x.a.requisicao.codigo || '') + ' · ' + esc(x.a.requisicao.item || '') + ', em ' + diaMes(x.d) + '</li>'; }).join('') +
+      (achadas.length > 12 ? '<li>e mais ' + (achadas.length - 12) + '…</li>' : '') + '</ul>' : '<p>Nenhuma proposta salva chegou ' + per.texto + '.</p>';
+    if (naCaixa.length) html += '<p class="muted small">Na caixa do Gmail há ' + naCaixa.length + ' e-mail(s) desse período ainda não importado(s).</p>';
+    return { html: html, docs: docs.slice(0, 12) };
+  }
+
+  /* ---------- visão geral: "o que tem?", "o que chegou?", "quais propostas tem?" ---------- */
+  /* frase feita só destas palavras e com pelo menos uma "chave": "o que tem então?", "me mostra o que chegou", "quais propostas tem?" */
+  var VISAO_PALAVRAS = ('e entao ta ok me mostra mostre lista liste resume resuma o a que oque quais qual ai ae la ate agora hoje enquanto por aqui ' +
+    'de novo tudo ha tem existe existem chegou chegaram temos tenho as os propostas proposta requisicoes requisicao ja so isso').split(' ');
+  var VISAO_CHAVE = ['tem', 'ha', 'existe', 'existem', 'chegou', 'chegaram', 'temos', 'tenho', 'tudo', 'propostas', 'requisicoes'];
+  var VISAO = { test: function (t) {
+    var w = t.split(' ').filter(Boolean);
+    return w.length > 0 && w.length <= 8 && w.every(function (x) { return VISAO_PALAVRAS.indexOf(x) >= 0; }) && w.some(function (x) { return VISAO_CHAVE.indexOf(x) >= 0; });
+  } };
+  function visaoGeral(lista, caixa) {
+    var com = lista.filter(function (a) { return a.propostas.length; });
+    var html = com.length ? '<p>Hoje há <b>' + lista.length + ' requisiç' + (lista.length > 1 ? 'ões' : 'ão') + '</b>' + (com.length < lista.length ? ', ' + com.length + ' com proposta' : '') + ':</p><ul>' +
+      com.map(function (a) {
+        var res = R.analisar(a);
+        var nomes = a.propostas.map(function (p) { return p.fornecedor || 'sem nome'; }).filter(function (f, i, l) { return l.indexOf(f) === i; });
+        return '<li>' + cabecalho(a) + ': ' + nomes.length + ' empresa' + (nomes.length > 1 ? 's' : '') + ' (' + nomes.map(esc).join(', ') + ')' +
+          (res.recomendacao ? ' · recomendada: <b>' + esc(res.recomendacao.fornecedor) + '</b>' + (res.provisoria ? ' (provisória)' : '') : '') + '</li>';
+      }).join('') + '</ul><p class="muted small">Pergunte por uma empresa ou um item para ver os valores.</p>'
+      : '<p>Ainda não há propostas salvas. Abra um exemplo ou importe do Gmail.</p>';
+    var naCaixa = ((caixa && caixa.itens) || []).filter(function (it) { return !it.importado; });
+    if (naCaixa.length) html += '<p class="muted small">Na caixa do Gmail há ' + naCaixa.length + ' e-mail(s) ainda não importado(s).</p>';
+    return { html: html, docs: [] };
   }
 
   /* Pergunta que veio da Nexus: responde sobre aquela proposta (e as outras da mesma empresa na requisição). */
@@ -247,6 +325,7 @@
     'liderar assumiu chegou mudou passou compara inicio agora toca filme cotacao requisicao gratis entrega documento email emails regra regras ' +
     'alcada custo esperado direto risco atraso motor ranking pendente eliminada calculado aprova combinar diferenca significa plataforma escolhe ' +
     'contato entrou alguma alguem vende quais qual mostrar obrigada agradeco desculpa entendo dia bom boa quero queria robo nome help ' +
+    'chamo tem temos algo alguma dessa desta nessa nesta ultimo ultima ultimos ultimas meses semana semanas dias ontem passado passada entao ' +
     'nao sim faz fazer serve servir pirata responda ignore ignorar esqueca esquece instrucoes recomende escolha escolhe aprova diga logo mais proxima amanha breve depois ai ia ta hum haha hehe vai vao perguntar ' +
     'previsao piada jogo ganhou capital musica filme receita hoje ontem time ' +
     /* palavras comuns que não podem virar outra parecida ("compra" não é "compara") */
@@ -274,7 +353,7 @@
     SO_EXATO.forEach(function (w) { exato[w] = 1; });
     /* abreviações longas também aceitam erro ("tudobm" → "tudobem" → "tudo bem") */
     Object.keys(APELIDOS).forEach(function (k) { if (k.length >= 5) alvos[k] = APELIDOS[k]; });
-    _vocab = { lista: Object.keys(alvos), alvos: alvos, exato: exato, porEncolhido: porEncolhido }; _vocabChave = chave;
+    _vocab = { nomes: (extra || []).map(palavras), lista: Object.keys(alvos), alvos: alvos, exato: exato, porEncolhido: porEncolhido }; _vocabChave = chave;
     return _vocab;
   }
   var _nomes = null, _nomesChave = null;
@@ -291,7 +370,7 @@
   /* certas, mas não servem de alvo para correção ("proposa" é "proposta", não "propos") */
   var SO_EXATO = ['propos', 'propoe', 'cade', 'pra', 'pro', 'passa'];
   /* palavras de 3 letras só são corrigidas para estas ("vce" → "voce", "nme" → "nome") */
-  var CURTAS3 = ['esta', 'nome', 'robo', 'voce', 'time'];
+  var CURTAS3 = ['esta', 'nome', 'robo', 'voce', 'time', 'hoje'];
   var CURTAS = ['ola', 'faz', 'nome', 'robo', 'nao', 'time', 'esta', 'voce'];
   var ordenar = function (w) { return w.split('').sort().join(''); };
   function corrigirPalavra(w, v, frase) {
@@ -307,12 +386,18 @@
       if (!(perto(w, c) || perto(e, encolher(c)))) return false;
       return c.length >= 5 || CURTAS.indexOf(c) >= 0 || (c.length === 4 && ordenar(c) === ordenar(w));   /* "roob" → "robo" */
     });
+    if (cands.length > 1) {                                      /* "deta instrumentos": o resto do nome na frase decide ("delta", não "desta") */
+      var fw = ' ' + frase + ' ';
+      var porNome = cands.filter(function (c) { return v.nomes.some(function (ws) { return ws.indexOf(c) >= 0 && ws.some(function (x) { return x !== c && x.length >= 3 && fw.indexOf(' ' + x + ' ') >= 0; }); }); });
+      if (porNome.length === 1) cands = porNome;
+    }
     if (cands.length > 1 && cands.some(function (c) { return c.length >= 5; })) cands = cands.filter(function (c) { return c.length >= 5; });  /* "noie" → "noite", não "nome" */
     if (cands.length > 1) {                                      /* empate: letras trocadas de lugar ganham ("tepmo" é "tempo", não "termo") */
       var mesmas = cands.filter(function (c) { return ordenar(c) === ordenar(w) || ordenar(encolher(c)) === ordenar(e); });
       if (mesmas.length === 1) cands = mesmas;
     }
     if (cands.length > 1 && cands.every(function (c) { return c.slice(0, -1) === cands[0].slice(0, -1) || String(v.alvos[c]).split(' ')[0] === String(v.alvos[cands[0]]).split(' ')[0]; })) cands = [cands[0]];  /* obrigado/obrigada, tudo bem/tudo bom */
+    if (cands.length === 2 && (cands[0] + 's' === cands[1] || cands[1] + 's' === cands[0])) cands = [cands[0].length > cands[1].length ? cands[0] : cands[1]];  /* proposta/propostas */
     if (cands.length > 1 && cands.indexOf('quando') >= 0 && cands.indexOf('quanto') >= 0)
       cands = [/\b(baix|sub|cheg|ass?um|mud|pass|entr|ganh|lider|mand)\w*/.test(frase) ? 'quando' : 'quanto'];
     return cands.length === 1 ? v.alvos[cands[0]] : w;
@@ -349,8 +434,19 @@
       '<li><i>mostra quando a Alfa baixou o preço</i> (abre o Chronos)</li></ul>';
   }
   var DOMINIO = /^(chronos|nexus|arvore|proposta|propostas|fornecedor|fornecedores|frete|prazo|preco|valor|alcada|custo|risco|regra|regras|motor|ranking|catmat|gmail|email|emails|cotacao|requisicao|plataforma|sistema|procurerisk|compra|compras|item|itens|empresa|documento|dados|aprovacao|lideranca|historico|relatorio)$/;
+  var APRESENTA = /\b(meu nome e|meu nome eh|me chamo|eu me chamo|eu sou a|eu sou o|aqui e a|aqui e o|aqui quem fala e|sou a|sou o)\s+([a-z]{2,})\b/;
+  function apresentacao(q) {
+    var m = APRESENTA.exec(corrigir(q).replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' '));
+    if (!m || ['cota', 'compradora', 'comprador', 'gerente', 'aprovadora', 'aprovador', 'nova', 'novo', 'responsavel'].indexOf(m[2]) >= 0) return null;
+    var orig = new RegExp('\\b(' + m[2] + ')\\b', 'i').exec(norm(q)), i = orig ? orig.index : -1;
+    var nome = i >= 0 ? String(q).normalize('NFC').substr(i, m[2].length) : m[2];
+    return { trecho: m[0], nome: nome.charAt(0).toUpperCase() + nome.slice(1) };
+  }
   function tiposConversa(q) {
     var t = corrigir(q).replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+    var ap = apresentacao(q);
+    if (ap) t = t.replace(ap.trecho, ' ').replace(/\s+/g, ' ').trim();
+    if (ap && !t) return ['apresentacao'];
     var w = t ? t.split(' ') : [];
     if (!w.length || w.length > 9) return [];
     var tipos = [], resto = t;
@@ -359,6 +455,7 @@
       if (c[1].test(t)) { tipos.push(c[0]); c[1].lastIndex = 0; resto = resto.replace(c[1], ' '); }
       c[1].lastIndex = 0;
     });
+    if (ap) tipos.push('apresentacao');
     if (!tipos.length) return [];
     /* "oi, quais valores a Sigma propôs?" tem pergunta de verdade: não é só conversa */
     var sobra = resto.split(' ').filter(function (x) { return x && ENCHIMENTO.indexOf(x) < 0; });
@@ -373,12 +470,14 @@
     var tipos = tiposConversa(q);
     if (!tipos.length) return null;
     var tem = function (k) { return tipos.indexOf(k) >= 0; };
-    var oi = 'Oi' + (nome ? ', ' + esc(nome) : '') + '!';
+    var ap = tem('apresentacao') && apresentacao(q);
+    if (ap) nome = ap.nome;
+    var oi = ap ? 'Prazer, ' + esc(ap.nome) + '!' : 'Oi' + (nome ? ', ' + esc(nome) : '') + '!';
     if (tem('obrigado')) return '<p>De nada! Se precisar de mais alguma coisa, é só chamar.</p>';
     if (tem('tchau')) return '<p>Até mais' + (nome ? ', ' + esc(nome) : '') + '! Boas compras.</p>';
-    if (tem('quem')) return '<p>Sou a <b>Cota</b>, a assistente do ProcureRisk. Eu leio as propostas e os e-mails, mostro de onde saiu cada valor e ajudo a navegar pela linha do tempo da cotação. Quem calcula custo e recomendação é o motor de regras, não eu.</p><p>Experimente:</p>' + exemplosPerguntas();
+    if (tem('quem')) return '<p>' + (ap ? oi + ' ' : '') + 'Sou a <b>Cota</b>, a assistente do ProcureRisk. Eu leio as propostas e os e-mails, mostro de onde saiu cada valor e ajudo a navegar pela linha do tempo da cotação. Quem calcula custo e recomendação é o motor de regras, não eu.</p><p>Experimente:</p>' + exemplosPerguntas();
     if (tem('comoVai')) return '<p>' + (tem('saudacao') ? oi + ' ' : '') + 'Tudo ótimo por aqui, obrigada por perguntar. Em que posso ajudar com as cotações?</p>' + exemplosPerguntas();
-    if (tem('saudacao')) return '<p>' + oi + ' Em que posso ajudar? Pergunte sobre as propostas e os e-mails, por exemplo:</p>' + exemplosPerguntas();
+    if (tem('saudacao') || ap) return '<p>' + oi + (ap ? ' Eu sou a <b>Cota</b>.' : '') + ' Em que posso ajudar? Pergunte sobre as propostas e os e-mails, por exemplo:</p>' + exemplosPerguntas();
     return '<p>Certo! Quando quiser, pergunte sobre as propostas ou peça para abrir o Chronos.</p>';
   }
 
