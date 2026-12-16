@@ -122,7 +122,8 @@
             quantidade: x.quantidade,
             preco: x.precoUnitario,
             fornecedor: x.nomeFornecedor || '—',
-            marca: x.marca || ''
+            marca: x.marca || '',
+            situacao: x.situacaoFornecedor || ''   // situação na Receita, quando o banco conhece o CNPJ
           };
         }),
         fonte: doBanco ? (d.fonte || 'Banco de dados local') + (d.aviso ? '. ' + d.aviso : '')

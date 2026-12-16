@@ -828,8 +828,10 @@
           var dif = (meu / s.mediana - 1) * 100;
           h += banner(dif > 20 ? 'warn' : 'info', 'Preço proposto ' + brlNum(meu) + ': ' + (dif >= 0 ? dif.toFixed(0) + '% acima' : Math.abs(dif).toFixed(0) + '% abaixo') + ' da mediana pública', ' Compras públicas têm volumes e condições diferentes; use como referência de mercado, não como regra.');
         }
+        var inativos = d.compras.filter(function (x) { return x.situacao && !/^ATIVA$/i.test(x.situacao); });
+        if (inativos.length) h += banner('warn', inativos.length === 1 ? '1 compra foi vencida por empresa que hoje não está ativa na Receita Federal' : inativos.length + ' compras foram vencidas por empresas que hoje não estão ativas na Receita Federal', ' Veja os detalhes na tela Fornecedores.');
         h += '<div class="table-wrap" style="margin-top:16px"><table class="table"><thead><tr><th>Data</th><th>Órgão comprador</th><th>UF</th><th class="num">Qtd.</th><th class="num">Preço unitário</th><th>Fornecedor vencedor</th></tr></thead><tbody>' +
-          d.compras.slice(0, 25).map(function (x) { return '<tr><td>' + dataBR(x.data) + '</td><td>' + esc(x.orgao) + '</td><td>' + esc(x.uf) + '</td><td class="num">' + (x.quantidade ? Number(x.quantidade).toLocaleString('pt-BR') : '—') + '</td><td class="num"><strong>' + brlNum(x.preco) + '</strong></td><td class="small">' + esc(x.fornecedor) + (x.marca ? ' · ' + esc(x.marca) : '') + '</td></tr>'; }).join('') +
+          d.compras.slice(0, 25).map(function (x) { return '<tr><td>' + dataBR(x.data) + '</td><td>' + esc(x.orgao) + '</td><td>' + esc(x.uf) + '</td><td class="num">' + (x.quantidade ? Number(x.quantidade).toLocaleString('pt-BR') : '—') + '</td><td class="num"><strong>' + brlNum(x.preco) + '</strong></td><td class="small">' + esc(x.fornecedor) + (x.marca ? ' · ' + esc(x.marca) : '') + (x.situacao && !/^ATIVA$/i.test(x.situacao) ? ' ' + chipReceita(x.situacao) : '') + '</td></tr>'; }).join('') +
           '</tbody></table></div>';
       }
       h += '<p class="small muted" style="margin-top:14px">Fonte: ' + esc(d.fonte) + ' · consultado em ' + new Date(d.consultadoEm).toLocaleString('pt-BR') + '.</p></section>';
