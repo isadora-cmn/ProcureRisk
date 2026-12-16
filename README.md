@@ -270,12 +270,12 @@ Tudo fica num banco **PostgreSQL** opcional, com 12 tabelas, administrado pelo p
 
 | Fonte | O que traz |
 |---|---|
-| [Compras.gov.br · Dados Abertos](https://dadosabertos.compras.gov.br/) | Preços pagos por órgãos públicos para um código CATMAT (mediana, mínimo, máximo, órgão, fornecedor), pelo `servidor.py` com cache de 10 min |
+| [Compras.gov.br · Dados Abertos](https://dadosabertos.compras.gov.br/) | Preços pagos por órgãos públicos para um código CATMAT (mediana, mínimo, máximo, órgão, fornecedor), pelo `servidor.py` com cache de 10 min. Com o banco ligado, preços vistos na fonte há até 7 dias saem do banco |
 | [BrasilAPI · CNPJ](https://brasilapi.com.br/) | Situação cadastral, atividade, porte e município. Os sócios não são exibidos |
 
 Para testar: CATMAT `464619` (termo-higrômetro) e `255181` (pirômetro). Os dados públicos são **referência, nunca regra**: não mudam o ranking (D08).
 
-O **robô de coleta** grava esses dados no banco, com a fonte e a data de cada registro ([Banco de dados](#banco)).
+O **robô de coleta** grava esses dados no banco, com a fonte e a data de cada registro, e a plataforma passa a usar o banco nos preços: o que vem da API fica guardado e serve de reserva quando ela está fora do ar ([Banco de dados](#banco)).
 
 </details>
 

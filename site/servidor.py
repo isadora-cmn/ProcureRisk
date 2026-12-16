@@ -194,6 +194,8 @@ class Manipulador(SimpleHTTPRequestHandler):
             if not codigo.isdigit() or len(codigo) > 10:
                 return self.responder_json(400, '{"erro": "Código do catálogo inválido."}'.encode())
             caminho, montar = ROTAS[partes.path]
+            if partes.path == "/api/precos":
+                return self.rota_precos(codigo, caminho, montar(codigo))
             try:
                 return self.responder_json(200, buscar(caminho, montar(codigo)))
             except urllib.error.HTTPError as e:
@@ -310,6 +312,28 @@ class Manipulador(SimpleHTTPRequestHandler):
             return self.json(503, {"erro": str(e), "semBanco": True})
         except Exception:  # noqa: BLE001 - ex.: migração 008 não aplicada
             return self.json(503, {"erro": "Não foi possível usar o registro de eventos no banco. Rode: python -m cotacao.banco migrar", "semBanco": True})
+
+    def rota_precos(self, codigo: str, caminho: str, params: dict) -> None:
+        """Preços públicos (D08: só referência). Com banco ligado (cotacao/precos_banco.py), preços
+        recentes saem do banco; senão vêm da API pública e são guardados no banco; se a API falhar,
+        sai o que o banco já tinha. Sem banco, funciona como antes. Nos dois caminhos, o nome e o
+        CPF de pessoa física saem antes de chegar à tela."""
+        from cotacao import precos_banco
+        with precos_banco.BancoOpcional() as bd:
+            guardado = bd.recente(codigo)
+            if guardado:
+                return self.json(200, guardado)
+            try:
+                corpo = buscar(caminho, params)
+            except Exception as e:  # noqa: BLE001 - falha de rede ou HTTP: reserva do banco ou 502 claro
+                reserva = bd.reserva(codigo)
+                if reserva:
+                    return self.json(200, reserva)
+                if isinstance(e, urllib.error.HTTPError):
+                    return self.responder_json(502, json.dumps({"erro": f"A API pública respondeu {e.code}."}).encode())
+                return self.responder_json(502, '{"erro": "Não foi possível consultar a API pública agora."}'.encode())
+            bd.guardar(codigo, corpo, API + caminho + "?" + urllib.parse.urlencode(params))
+            return self.json(200, precos_banco.sem_dados_pessoais(json.loads(corpo)))
 
     def rota_ler(self, dados: dict) -> None:
         """Agente de propostas: a Cota lê UM e-mail e devolve os campos com o trecho de origem.

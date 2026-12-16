@@ -1,6 +1,6 @@
 # Dicionário de dados
 
-Todas as tabelas e colunas do banco do ProcureRisk, conferidas no banco depois de aplicar as 8 migrações. A visão geral e o DER estão em [docs/banco](README.md).
+Todas as tabelas e colunas do banco do ProcureRisk, conferidas no banco depois de aplicar as 9 migrações. A visão geral e o DER estão em [docs/banco](README.md).
 
 **Como ler:** "Obrigatória: não" quer dizer que a coluna aceita `NULL`. Pela regra D04, `NULL` significa "não informado" e nunca é trocado por 0. Os mesmos textos estão no próprio banco (`COMMENT ON`) e aparecem no pgAdmin, em **Properties** de cada tabela.
 
@@ -180,10 +180,10 @@ Dados cadastrais públicos de cada CNPJ que apareceu nos preços, vindos da Bras
 
 Preço unitário que um órgão público pagou por um item, pelo código CATMAT (Compras.gov.br, módulo Pesquisa de Preço). É uma referência do que o governo pagou, não o "preço justo".
 
-- **Quem preenche:** o robô de coleta (`python -m cotacao.coleta precos <catmat>`).
+- **Quem preenche:** o robô de coleta (`python -m cotacao.coleta precos <catmat>`) e a plataforma, quando consulta a API pública com o banco ligado.
 - **Chave primária:** `id`. **Valor único:** `chave_origem` (coletar de novo não duplica). **Índices:** `catmat` e `fornecedor_cnpj`, para as consultas por item e por fornecedor.
 - **Sem chave estrangeira de propósito:** o preço é gravado antes de o CNPJ ser consultado na BrasilAPI.
-- **Migração:** 005.
+- **Migrações:** 005 e 009.
 
 | Coluna | Tipo | Obrigatória | Descrição | Exemplo |
 |---|---|:---:|---|---|
@@ -205,7 +205,8 @@ Preço unitário que um órgão público pagou por um item, pelo código CATMAT 
 | `id_compra` | `text` | não | Identificador da compra na fonte | |
 | `chave_origem` | `text` | sim | Identifica o registro na fonte: CATMAT, compra, item, UASG, data, CNPJ (ou `PF`) e preço. O CPF nunca entra na chave | |
 | `fonte_url` | `text` | sim | Consulta exata que trouxe o registro, para conferência | `https://dadosabertos.compras.gov.br/modulo-pesquisa-preco/1_consultarMaterial?...` |
-| `coletado_em` | `timestamptz` | sim | Quando o robô gravou (padrão: agora) | `2026-12-15 16:30:00-03` |
+| `coletado_em` | `timestamptz` | sim | Quando o preço entrou no banco pela primeira vez, pelo robô ou pela plataforma (padrão: agora) | `2026-12-15 16:30:00-03` |
+| `visto_em` | `timestamptz` | sim | Última vez que o robô ou a plataforma recebeu esse preço da fonte. Decide se o preço está recente (até 7 dias). Padrão: agora | `2026-12-22 09:10:00-03` |
 
 ### emails_propostas
 

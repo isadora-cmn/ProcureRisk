@@ -98,6 +98,7 @@
       ]);
     }).then(function (res) {
       var d = res[0], cat = res[1];
+      var doBanco = d.origem === 'banco';   // o servidor respondeu com os preços guardados no banco
       var itens = (d.resultado || []).filter(function (x) { return typeof x.precoUnitario === 'number' && x.precoUnitario > 0; });
       var precos = itens.map(function (x) { return x.precoUnitario; });
       var descricao = (cat && cat.resultado && cat.resultado[0] && cat.resultado[0].descricaoItem) ||
@@ -124,8 +125,10 @@
             marca: x.marca || ''
           };
         }),
-        fonte: 'Compras.gov.br — API de Dados Abertos, módulo Pesquisa de Preço',
-        consultadoEm: new Date().toISOString()
+        fonte: doBanco ? (d.fonte || 'Banco de dados local') + (d.aviso ? '. ' + d.aviso : '')
+                       : 'Compras.gov.br — API de Dados Abertos, módulo Pesquisa de Preço',
+        consultadoEm: doBanco && d.atualizadoEm ? d.atualizadoEm : new Date().toISOString(),
+        origem: doBanco ? 'banco' : 'api'
       };
     });
   }
