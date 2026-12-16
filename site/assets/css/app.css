@@ -221,3 +221,28 @@ dialog.modal::backdrop { background: rgba(7, 11, 38, .55); backdrop-filter: blur
   .rec { color: #000; background: #fff; border: 2px solid #000; }
   .rec p, .rec .cap { color: #000; }
 }
+/* ---------- Fornecedores: lista por requisição ---------- */
+.forn-grupo { margin-top: 18px; border: 1px solid #E3E6F0; border-radius: 14px; overflow: hidden; background: #fff; }
+.forn-grupo-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 18px; background: #F7F8FC; border-bottom: 1px solid #E3E6F0; }
+.forn-grupo-head a { color: var(--navy); text-decoration: none; }
+.forn-grupo-head a:hover { text-decoration: underline; }
+.forn-item { margin-left: 10px; color: #4A5272; }
+.forn-lista { list-style: none; margin: 0; padding: 0; }
+.forn-linha { display: grid; grid-template-columns: 40px minmax(180px, 1.6fr) minmax(150px, 1fr) 120px 150px; align-items: center; gap: 14px; padding: 12px 18px; border-top: 1px solid #EEF0F6; }
+.forn-linha:first-child { border-top: 0; }
+.forn-linha.fora { background: #FCFCFE; }
+.forn-linha.fora .forn-nome strong, .forn-linha.fora .forn-preco strong { color: #7A819C; }
+.forn-ini { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font: 700 14px var(--font-body); color: #fff; background: linear-gradient(140deg, #2563EB, #12B5B0); }
+.forn-nome { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.forn-nome strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.forn-sit { display: flex; gap: 6px; flex-wrap: wrap; }
+.forn-preco { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.forn-acao { text-align: right; }
+@media (max-width: 900px) {
+  .forn-linha { grid-template-columns: 40px 1fr auto; row-gap: 8px; }
+  .forn-ini { grid-row: 1; grid-column: 1; }
+  .forn-nome { grid-row: 1; grid-column: 2; }
+  .forn-preco { grid-row: 1; grid-column: 3; white-space: nowrap; }
+  .forn-sit, .forn-acao { grid-column: 2 / -1; text-align: left; }
+  .forn-acao:empty { display: none; }
+}
