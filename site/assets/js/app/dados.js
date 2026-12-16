@@ -201,7 +201,20 @@
     }
   };
 
+  /* Requisições que os e-mails de teste citam (exemplos/ofertas e exemplos/estudo-de-caso). Quando a caixa recebe
+     um e-mail com um desses códigos e a requisição ainda não existe no modo Simulados, ela é criada com estes dados. */
+  var REQUISICOES_EMAIL = {
+    'REQ-201': { item: 'Sensor de temperatura PT100 com transmissor 4-20 mA', quantidade: '100', prazoMaximo: '10' },
+    'REQ-202': { item: 'Luva nitrílica (par)', quantidade: '500', prazoMaximo: '7' },
+    'REQ-203': { item: 'Rolamento 6205-2RS', quantidade: '200', prazoMaximo: '15' },
+    'REQ-301': { item: 'Sensor de temperatura PT100 com transmissor 4-20 mA', quantidade: '100', prazoMaximo: '10' },
+    'REQ-302': { item: 'Luva nitrílica de proteção química (par)', quantidade: '500', prazoMaximo: '7' },
+    'REQ-303': { item: 'Rolamento rígido de esferas 6205-2RS', quantidade: '200', prazoMaximo: '15' },
+    'REQ-304': { item: 'Cabo flexível PP 3 x 2,5 mm² 750 V (metro)', quantidade: '1000', prazoMaximo: '12' }
+  };
+
   global.PRDados = {
+    REQUISICOES_EMAIL: REQUISICOES_EMAIL,
     listarAnalises: listarAnalises, obterAnalise: obterAnalise, salvarAnalise: salvarAnalise,
     excluirAnalise: excluirAnalise, novaAnalise: novaAnalise, novoId: novoId,
     listarDecisoes: listarDecisoes, salvarDecisao: salvarDecisao, excluirDecisao: excluirDecisao,

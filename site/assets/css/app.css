@@ -69,6 +69,8 @@
 .chip-elim { background: #B42318; color: #fff; }
 .chip-excl { background: #E9EBF2; color: #3A4160; }
 .chip-info { background: #EEF0FF; color: #3F2DB3; }
+.chip-warn { background: #FFF4DE; color: #8A5300; }
+.cx-aceitar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 16px 0 8px; padding: 12px 14px; border: 1px solid #E3EAF5; border-radius: 12px; background: #F7FAFF; }
 .chip-hip { background: #FFF1DD; color: #8A4B08; }
 .chip-btn { border: 1px solid #CDD2E3; background: #fff; color: var(--navy); cursor: pointer; min-height: 36px; padding: 0 14px; }
 .chip-btn:hover { border-color: #6D4AE8; color: #4B2FC9; }

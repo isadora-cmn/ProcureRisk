@@ -115,15 +115,51 @@
     return A.estado.caixa;
   }
 
+  /* Código citado no e-mail (REQ-303, REQ-PUB…) e o cenário a que ele pertence: REQ-PUB são as propostas
+     públicas reais; o resto são os e-mails de teste. Um e-mail nunca entra numa requisição do outro cenário. */
+  var RX_COD = /\bREQ-[A-Z0-9]+(?:-\d+)?\b/;
+  function codigoDoEmail(it) {
+    var m = ((it.assunto || '') + '\n' + (it.texto || '')).toUpperCase().match(RX_COD);
+    return m ? m[0] : '';
+  }
+  function cenarioDoEmail(it) {
+    return /^REQ-PUB/.test(codigoDoEmail(it)) || /p[úu]blica real/i.test(it.assunto || '') ? 'reais' : 'simulados';
+  }
+
   function acharCodigo(it, lista) {
-    var alvo = ((it.assunto || '') + '\n' + (it.texto || '')).toUpperCase();
+    var alvo = ((it.assunto || '') + '\n' + (it.texto || '')).toUpperCase(), codEmail = codigoDoEmail(it);
     for (var i = 0; i < lista.length; i++) {
       var cod = (lista[i].requisicao.codigo || '').trim().toUpperCase();
       if (!cod) continue;
       if ((it.assunto || '').toUpperCase().indexOf(cod) >= 0) return { a: lista[i], onde: 'assunto' };
       if (alvo.indexOf(cod) >= 0) return { a: lista[i], onde: 'texto' };
+      /* REQ-PUB cobre itens diferentes (transformador, poste, gerador…): liga à REQ-PUB-01 só se o item bate. */
+      if (codEmail && cod.indexOf(codEmail + '-') === 0) {
+        var palavra = (lista[i].requisicao.item || '').split(/\s+/)[0].toUpperCase();
+        if (palavra.length > 3 && alvo.indexOf(palavra) >= 0) return { a: lista[i], onde: 'texto' };
+      }
     }
     return null;
+  }
+
+  /* Requisição conhecida (dos e-mails de teste) que ainda não existe neste modo: dá para criar com um clique. */
+  function podeCriar(it, lista) {
+    var cod = codigoDoEmail(it);
+    return DB.modo() === 'simulados' && cenarioDoEmail(it) === 'simulados' && DB.REQUISICOES_EMAIL[cod] &&
+      !lista.some(function (a) { return (a.requisicao.codigo || '').toUpperCase() === cod; }) ? cod : '';
+  }
+  function criarDoCodigo(cod) {
+    var base = DB.REQUISICOES_EMAIL[cod];
+    if (!base || DB.modo() !== 'simulados') return null;
+    var a = DB.novaAnalise();
+    Object.assign(a.requisicao, { codigo: cod, item: base.item, quantidade: base.quantidade, prazoMaximo: base.prazoMaximo });
+    a.passo = 2;
+    DB.salvarAnalise(a);
+    return a;
+  }
+  /* Aceitável agora: tem texto, é do modo atual, não entrou ainda e tem requisição (ou dá para criar). */
+  function aceitavel(it, lista) {
+    return !!it.texto && cenarioDoEmail(it) === DB.modo() && !jaImportado(it, lista) && !!(acharCodigo(it, lista) || podeCriar(it, lista));
   }
 
   function previa(it) {
@@ -134,8 +170,54 @@
   }
 
   function jaImportado(it, lista) {
-    return lista.some(function (a) { return a.gmail && (a.gmail.itens || []).indexOf(it.id) >= 0; });
+    /* pelo id do Gmail ou, nas propostas reais que já vêm no exemplo, pelo mesmo arquivo */
+    return lista.some(function (a) {
+      return (a.gmail && (a.gmail.itens || []).indexOf(it.id) >= 0) ||
+        (a.dadosReais && /\.pdf$/i.test(it.arquivo || '') && a.propostas.some(function (p) { return !p.excluida && p.arquivo === it.arquivo; }));
+    });
   }
+
+  function celulaRequisicao(it, i, m, ja, opcoes, lista) {
+    var cod = codigoDoEmail(it), cen = cenarioDoEmail(it);
+    if (cen !== DB.modo()) {
+      var nome = cen === 'reais' ? 'Reais' : 'Simulados';
+      return '<span class="chip chip-info">' + esc(cod || 'sem código') + ' · modo ' + nome + '</span><div style="margin-top:6px"><button class="btn btn-ghost btn-sm" type="button" data-act="caixa-modo" data-m="' + cen + '">Ver no modo ' + nome + '</button></div>';
+    }
+    var topo = m ? '<span class="chip chip-ok">' + esc(m.a.requisicao.codigo) + ' pelo ' + m.onde + '</span>'
+      : podeCriar(it, lista) ? '<span class="chip chip-warn">' + esc(cod) + ' ainda não existe</span>'
+      : '<span class="chip chip-info">' + (cod ? esc(cod) + ' · sem requisição para este item' : 'Sem código válido') + '</span>';
+    if (ja) return topo + '<div><span class="chip chip-excl">já importada</span></div>';
+    if (!m && podeCriar(it, lista)) return topo + '<div style="margin-top:6px"><button class="btn btn-line btn-sm" type="button" data-act="caixa-criar" data-cod="' + esc(cod) + '">Criar ' + esc(cod) + ' e aceitar</button></div>';
+    return topo + '<div style="margin-top:6px"><label class="sr-only" for="cx-dest-' + i + '">Requisição de destino</label><select class="select cx-dest" id="cx-dest-' + i + '" data-i="' + i + '">' + opcoes + '</select></div>';
+  }
+
+  /* Aceita de uma vez os e-mails do modo atual que têm código: cria a requisição que faltar e importa.
+     O resto (sem texto, outro modo, item sem requisição) fica na caixa como notificação. */
+  function aceitarComCodigo(soCodigo) {
+    var c = caixa(); if (!c.itens) return;
+    var n = 0, cheias = 0, criadas = [];
+    c.itens.forEach(function (it) {
+      var lista = DB.listarAnalises();
+      if (soCodigo && codigoDoEmail(it) !== soCodigo) return;
+      if (!aceitavel(it, lista)) return;
+      var m = acharCodigo(it, lista);
+      if (!m) {
+        var nova = criarDoCodigo(podeCriar(it, lista));
+        if (!nova) return;
+        criadas.push(nova.requisicao.codigo);
+        m = acharCodigo(it, DB.listarAnalises());
+        if (!m) return;
+      }
+      var a = DB.obterAnalise(m.a.id);
+      if (A.importarDoGmail(a, Object.assign({}, it, { codigo: a.requisicao.codigo, codigo_origem: m.onde }))) { DB.salvarAnalise(a); n++; }
+      else cheias++;
+    });
+    A.rerender(); desenharCaixaTopo();
+    A.toast(n + ' proposta(s) aceita(s)' + (criadas.length ? '; criei ' + criadas.join(', ') : '') + '.' + (cheias ? ' ' + cheias + ' não entraram (limite de 20 por requisição).' : '') + ' Revise os campos em cada requisição.');
+  }
+  A.acoes['caixa-aceitar-todos'] = function () { aceitarComCodigo(''); };
+  A.acoes['caixa-criar'] = function (b) { aceitarComCodigo(b.getAttribute('data-cod')); };
+  A.acoes['caixa-modo'] = function (b) { A.trocarModo(b.getAttribute('data-m')); };
 
   function telaCaixa() {
     A.topo('Caixa de propostas', 'ProcureRisk', '');
@@ -150,7 +232,12 @@
     if (c.itens) {
       if (!c.itens.length) h += '<p class="muted small">Nenhum e-mail com cara de orçamento nesse período.</p>';
       else {
-        var ligados = 0;
+        var ligados = 0, prontos = c.itens.filter(function (it) { return aceitavel(it, lista); }).length;
+        var modoAtual = DB.modo(), outroModo = c.itens.filter(function (it) { return cenarioDoEmail(it) !== modoAtual; }).length;
+        var aceitos = c.itens.filter(function (it) { return jaImportado(it, lista); }).length;
+        h += '<div class="cx-aceitar"><div><strong>' + prontos + ' prontos para aceitar</strong><span class="muted small"> · ' + (aceitos ? aceitos + ' já aceitos · ' : '') + (c.itens.length - prontos - aceitos) + ' ficam como notificação' +
+          (outroModo ? ' (' + outroModo + ' são do modo ' + (modoAtual === 'reais' ? 'Simulados' : 'Reais') + ')' : '') + '</span></div>' +
+          '<button class="btn btn-grad btn-sm" type="button" data-act="caixa-aceitar-todos"' + (prontos ? '' : ' disabled') + '>Aceitar todos com código (' + prontos + ')</button></div>';
         h += '<div class="table-wrap"><table class="table"><thead><tr><th>Recebido</th><th>De / assunto</th><th>O que o sistema leu</th><th>Requisição</th><th></th></tr></thead><tbody>';
         c.itens.forEach(function (it, i) {
           var m = acharCodigo(it, lista), ja = jaImportado(it, lista);
@@ -163,9 +250,8 @@
           h += '<tr' + (ja ? ' class="muted"' : '') + '><td class="small">' + esc(new Date(it.data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })) + '</td>' +
             '<td class="small">' + esc(it.remetente) + '<div class="muted">' + esc(it.assunto) + '</div></td>' +
             '<td class="small">' + previa(it) + '</td>' +
-            '<td class="small">' + (m ? '<span class="chip chip-ok">' + esc(m.a.requisicao.codigo) + ' pelo ' + m.onde + '</span>' : '<span class="chip chip-info">Sem código válido</span>') +
-            (ja ? '<div><span class="chip chip-excl">já importada</span></div>' : '<div style="margin-top:6px"><label class="sr-only" for="cx-dest-' + i + '">Requisição de destino</label><select class="select cx-dest" id="cx-dest-' + i + '" data-i="' + i + '">' + opcoes + '</select></div>') + '</td>' +
-            '<td class="num">' + (vinculada ? '<a class="btn btn-line btn-sm" href="#/nexus/' + esc(vinculada.id) + '">Ver árvore</a>' : ja || !it.texto ? '' : '<button class="btn btn-line btn-sm" type="button" data-act="caixa-importar" data-i="' + i + '">Importar</button>') + '</td></tr>';
+            '<td class="small">' + celulaRequisicao(it, i, m, ja, opcoes, lista) + '</td>' +
+            '<td class="num">' + (vinculada ? '<a class="btn btn-line btn-sm" href="#/nexus/' + esc(vinculada.id) + '">Ver árvore</a>' : ja || !it.texto || cenarioDoEmail(it) !== modoAtual || (!m && podeCriar(it, lista)) ? '' : '<button class="btn btn-line btn-sm" type="button" data-act="caixa-importar" data-i="' + i + '">Importar</button>') + '</td></tr>';
         });
         h += '</tbody></table></div><p class="muted small">' + c.itens.length + ' e-mail(s); ' + ligados + ' ligado(s) a uma requisição pelo código.</p>';
       }
