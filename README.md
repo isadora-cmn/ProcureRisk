@@ -240,7 +240,7 @@ Bases de teste: [30 e-mails anotados](exemplos/corpus), [estudo de caso](docs/es
 
 | Fonte | O que traz |
 |---|---|
-| [Compras.gov.br · Dados Abertos](https://dadosabertos.compras.gov.br/) | Preços pagos por órgãos públicos para um código CATMAT (mediana, mínimo, máximo, órgão, fornecedor), pelo `servidor.py` com cache de 10 min. Com o banco ligado, preços coletados há até 7 dias saem do banco |
+| [Compras.gov.br · Dados Abertos](https://dadosabertos.compras.gov.br/) | Preços pagos por órgãos públicos para um código CATMAT (mediana, mínimo, máximo, órgão, fornecedor), pelo `servidor.py` com cache de 10 min. Com o banco ligado, preços vistos na fonte há até 7 dias saem do banco |
 | [BrasilAPI · CNPJ](https://brasilapi.com.br/) | Situação cadastral, atividade, porte e município. Os sócios não são exibidos |
 
 Para testar: CATMAT `464619` (termo-higrômetro) e `255181` (pirômetro). Os dados públicos são **referência, nunca regra**: não mudam o ranking (D08).
