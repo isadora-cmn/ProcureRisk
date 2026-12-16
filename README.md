@@ -219,7 +219,7 @@ Bases de teste: [30 e-mails anotados](exemplos/corpus), [estudo de caso](docs/es
 | <img src="site/assets/img/logo-simbolo.png" width="28" alt=""> | [Gmail](docs/gmail.md) · [Dados públicos](docs/publicas.md) | Integrações e fontes reais |
 | 🗄️ | [Banco de dados](docs/banco/README.md) · [Dicionário de dados](docs/banco/dicionario-de-dados.md) | PostgreSQL, DER, robô de coleta, LGPD e segurança |
 
-<a id="robo"></a>
+<a id="banco"></a>
 
 ### 🤖 Robô de coleta e banco de dados
 
@@ -276,22 +276,6 @@ Tudo fica num banco **PostgreSQL** opcional, com 12 tabelas, administrado pelo p
 Para testar: CATMAT `464619` (termo-higrômetro) e `255181` (pirômetro). Os dados públicos são **referência, nunca regra**: não mudam o ranking (D08).
 
 O **robô de coleta** grava esses dados no banco, com a fonte e a data de cada registro ([Banco de dados](#banco)).
-
-</details>
-
-<a id="banco"></a>
-<details>
-<summary><b>🗄️ Banco de dados e robô de coleta</b></summary>
-
-Banco **PostgreSQL** opcional, com 12 tabelas: requisições, propostas, riscos e decisões, os dados públicos reais trazidos pelo **robô de coleta** (preços do Compras.gov.br e fornecedores da BrasilAPI) e o registro de eventos do Chronos, só de acréscimo. Cada dado guarda a fonte e a data, e nenhum CPF, sócio, telefone ou e-mail pessoal é gravado.
-
-```bash
-pip install -e ".[banco]"                 # e DATABASE_URL no .env
-python -m cotacao.banco migrar            # cria as tabelas
-python -m cotacao.coleta precos 464619    # roda o robô de coleta
-```
-
-DER, dicionário de dados, privacidade e segurança em [`docs/banco`](docs/banco/README.md). Responsável: Isadora.
 
 </details>
 
