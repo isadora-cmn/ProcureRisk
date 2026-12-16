@@ -242,12 +242,9 @@ Tudo fica num banco **PostgreSQL** opcional, com 12 tabelas, administrado pelo p
 
 | Documento | O que mostra |
 |---|---|
-| [Robô de coleta](docs/coleta-dados-publicos.md) | Como o robô funciona, os itens coletados e as consultas |
-| [Documentação do banco](docs/banco/README.md) | Visão geral, arquitetura, regras, migrações e testes |
-| [DER](docs/banco/README.md#3-der) | O desenho das tabelas e das ligações, com a imagem do pgAdmin |
-| [Dicionário de dados](docs/banco/dicionario-de-dados.md) | Cada tabela e coluna explicada |
-| [Privacidade e LGPD](docs/banco/README.md#8-privacidade-e-lgpd) | O que nunca é guardado e por quê |
-| [Decisão D09](docs/decisoes/D09-banco-postgresql.md) | Por que escolhemos o PostgreSQL |
+| [Robô de coleta](docs/coleta-dados-publicos.md) | Como o robô funciona e o que ele coleta |
+| [Documentação do banco](docs/banco/README.md) | Tudo sobre o banco: regras, dicionário de dados, LGPD e segurança |
+| [DER](docs/banco/README.md#3-der) | O desenho das tabelas e das ligações |
 
 <a id="regras"></a>
 <details>
