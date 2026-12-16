@@ -6,8 +6,10 @@ import json
 
 import pytest
 
-from cotacao import coleta_emails, emails_banco
+from cotacao import banco, coleta_emails, emails_banco
+from tests.test_acesso import chamar, srv  # noqa: F401  (fixtures reaproveitadas)
 from tests.test_banco import conexao  # noqa: F401
+from tests.test_precos_banco import _entrar
 
 
 def carregar(c):
@@ -43,3 +45,27 @@ def test_sem_remetente_e_sem_dados_pessoais(conexao):  # noqa: F811
     texto = json.dumps(emails_banco.listar(conexao, "simulados", "REQ-201"), ensure_ascii=False)
     assert "remetente" not in texto and "@alfa-sensores" not in texto
 
+
+# ---------- rota /api/emails ----------
+
+def test_rota_exige_login_e_responde_503_sem_banco(srv, monkeypatch):  # noqa: F811
+    url, _ = srv
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setattr(banco, "ler_env", lambda *a, **k: {})
+    assert chamar(url + "/api/emails?modo=reais")[0] == 401
+    cookie = _entrar(url)
+    st, _, corpo = chamar(url + "/api/emails?modo=reais", cookie=cookie)
+    assert st == 503 and json.loads(corpo)["semBanco"] is True
+
+
+def test_rota_lista_os_emails(srv, conexao, monkeypatch):  # noqa: F811
+    url, _ = srv
+    carregar(conexao)
+    conexao.commit()
+    esquema = conexao.execute("SHOW search_path").fetchone()[0].strip('"')
+    base = banco.url("DATABASE_URL_TESTE", obrigatoria=False)
+    monkeypatch.setenv("DATABASE_URL", f"{base}{'&' if '?' in base else '?'}options=-csearch_path%3D{esquema}")
+    cookie = _entrar(url)
+    st, _, corpo = chamar(url + "/api/emails?modo=simulados&codigo=REQ-202", cookie=cookie)
+    assert st == 200 and len(json.loads(corpo)["emails"]) == 10
+    assert chamar(url + "/api/emails?modo=outro", cookie=cookie)[0] == 400
