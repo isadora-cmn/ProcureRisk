@@ -86,7 +86,7 @@ Como os dados chegam ao banco:
 
 ## 3. DER
 
-O DER (Diagrama Entidade-Relacionamento) mostra as tabelas e como elas se ligam. Ele está em três partes: a visão geral e, depois, as colunas de cada área.
+O DER (Diagrama Entidade-Relacionamento) mostra as tabelas e como elas se ligam. Ele está em quatro diagramas (a visão geral e as colunas de cada área) e, no fim, numa imagem gerada no pgAdmin.
 
 **Como ler:** a linha cheia é uma chave estrangeira, e o próprio banco garante a ligação. A linha tracejada é uma ligação pelo mesmo código (CATMAT, CNPJ ou código da requisição), sem chave estrangeira de propósito: os dados de referência chegam pelo robô em outro momento, e o preço público é gravado antes de o CNPJ do fornecedor ser consultado.
 
