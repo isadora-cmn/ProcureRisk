@@ -512,6 +512,21 @@ Escolha a opção A ou a B e depois siga os passos comuns.
 3. Crie os bancos `procurerisk` e `procurerisk_teste`, com dono `procurerisk`.
 4. Copie `.env.example` para `.env` e preencha as linhas `DATABASE_URL` e `DATABASE_URL_TESTE` com a sua senha.
 
+### Opção B: na nuvem (Supabase)
+
+Uma pessoa cria o projeto e passa o endereço do banco para a outra por mensagem privada. As duas passam a usar o mesmo banco ([D10](../decisoes/D10-banco-supabase.md)).
+
+1. Crie uma conta em [supabase.com](https://supabase.com) e clique em **New project**.
+2. Dê o nome `procurerisk` e escolha a região **South America (São Paulo)**, para os dados ficarem no Brasil.
+3. Crie uma senha forte só com letras e números. Símbolos como `@`, `:` e `/` quebram o endereço de conexão. Guarde a senha num lugar seguro: ela nunca vai para o Git.
+4. Com o projeto pronto, clique em **Connect**, no topo da página, e copie o endereço do **Session pooler**. Ele funciona em qualquer internet. A conexão direta (*Direct connection*) só funciona em redes com IPv6.
+5. No `.env`, cole o endereço na linha `DATABASE_URL`, troque `[YOUR-PASSWORD]` pela senha e coloque `?sslmode=require` no fim, para a conexão ser sempre criptografada. Fica parecido com:
+   ```
+   DATABASE_URL=postgresql://postgres.SEU_PROJETO:SUA_SENHA@aws-0-sa-east-1.pooler.supabase.com:5432/postgres?sslmode=require
+   ```
+6. Deixe a `DATABASE_URL_TESTE` num banco local (opção A). Os testes criam e apagam tabelas e não devem rodar no banco que as duas usam. Sem banco local, deixe a linha comentada: os testes do banco são pulados.
+7. A plataforma não usa a **Data API** do Supabase, só a conexão acima. Deixe a Data API desligada ou ative o **RLS** em todas as tabelas, para ninguém ler os dados pela chave pública do projeto.
+
 ### Passos comuns: criar as tabelas e rodar o robô
 
 1. Instale o acesso ao banco: `pip install -e ".[banco]"`.
