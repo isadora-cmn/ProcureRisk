@@ -39,7 +39,7 @@ from cotacao import acesso  # noqa: E402
 SESSOES = acesso.Sessoes()
 COOKIE = "pr_sessao"
 PROTEGIDAS = ("/app.html",)                       # páginas que só abrem com login
-API_PROTEGIDA = ("/api/gmail/", "/api/ia/", "/api/precos", "/api/catalogo", "/api/eventos", "/api/fornecedores", "/api/analises")
+API_PROTEGIDA = ("/api/gmail/", "/api/ia/", "/api/precos", "/api/catalogo", "/api/eventos", "/api/fornecedores", "/api/analises", "/api/emails")
 LOCAIS = ("localhost", "127.0.0.1")
 API = "https://dadosabertos.compras.gov.br"
 ROTAS = {
@@ -188,6 +188,9 @@ class Manipulador(SimpleHTTPRequestHandler):
             return self.rota_gmail(partes)
         if partes.path == "/api/fornecedores":
             return self.rota_fornecedores()
+        if partes.path == "/api/emails":
+            q = urllib.parse.parse_qs(partes.query)
+            return self.rota_emails(q.get("modo", [""])[0], q.get("codigo", [""])[0][:60])
         if partes.path == "/api/analises":
             modo = urllib.parse.parse_qs(partes.query).get("modo", [""])[0]
             return self.rota_analises(lambda m, c: {"analises": m.listar(c, modo), "apagadas": m.apagadas(c, modo)})
@@ -344,6 +347,20 @@ class Manipulador(SimpleHTTPRequestHandler):
             return self.json(409, {"erro": str(e), "conflito": True, "atual": e.atual})
         except Exception:  # noqa: BLE001 - banco desligado ou migração 010 não aplicada
             return self.json(503, {"erro": "Não foi possível usar as análises no banco. Confira o endereço no .env e rode: python -m cotacao.banco migrar", "semBanco": True})
+
+    def rota_emails(self, modo: str, codigo: str) -> None:
+        """E-mails de propostas do banco para importar numa análise (cotacao/emails_banco.py).
+        Só leitura. Sem banco, responde 503 e o quadro avisa que o banco está desligado."""
+        from cotacao import banco, emails_banco
+        try:
+            if not banco.url(obrigatoria=False):
+                return self.json(503, {"erro": "Banco não configurado.", "semBanco": True})
+            with banco.conectar() as conexao:
+                return self.json(200, emails_banco.listar(conexao, modo, codigo))
+        except emails_banco.ModoInvalido as e:
+            return self.json(400, {"erro": str(e)})
+        except Exception:  # noqa: BLE001 - banco desligado ou migração 006 não aplicada
+            return self.json(503, {"erro": "Não foi possível ler os e-mails do banco. Confira o endereço no .env e rode: python -m cotacao.banco migrar", "semBanco": True})
 
     def rota_fornecedores(self) -> None:
         """Empresas reais do banco (cotacao/fornecedores_banco.py), com a situação na Receita.

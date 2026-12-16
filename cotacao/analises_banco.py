@@ -57,14 +57,15 @@ def mascarar(valor: Any) -> Any:
 
 def sem_email_do_gmail(documento: dict[str, Any]) -> dict[str, Any]:
     """Tira o texto inteiro e o remetente das propostas importadas do Gmail. Os exemplos
-    fictícios do Chronos (id "demo-...") não são do Gmail e ficam como estão."""
+    fictícios do Chronos (id "demo-...") e os e-mails que vieram do próprio banco (id "banco-...",
+    públicos ou fictícios) não são do Gmail e ficam como estão."""
     propostas = documento.get("propostas")
     if not isinstance(propostas, list):
         return documento
     novas = []
     for p in propostas:
         origem = p.get("origemEmail") if isinstance(p, dict) else None
-        if isinstance(origem, dict) and not str(origem.get("id") or "").startswith("demo-"):
+        if isinstance(origem, dict) and not str(origem.get("id") or "").startswith(("demo-", "banco-")):
             p = dict(p, texto=None, textoSoNoNavegador=True,
                      origemEmail={k: v for k, v in origem.items() if k != "remetente"})
         novas.append(p)
