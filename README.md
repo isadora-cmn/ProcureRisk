@@ -198,7 +198,7 @@ python -m cotacao.sinais 33.000.167/0001-01                    # P7: fatos públ
 
 # Testes
 python -m pip install -r requirements.txt pypdf
-python -m pytest -q         # 485 testes (os 71 do banco pedem DATABASE_URL_TESTE)
+python -m pytest -q         # 485 testes (os 71 do banco pedem DATABASE_URL_TESTE); no Windows, dois cliques em testar.cmd
 python tests/simular_conversas.py   # 1000 conversas com erros de digitação passando pela Cota
 ```
 
