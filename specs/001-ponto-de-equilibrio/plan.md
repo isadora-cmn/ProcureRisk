@@ -15,6 +15,15 @@
 - **Fórmula em inteiros:** `L* = (D_B − D_A) × 1.000.000 / (p_A − p_B)`, em centavos.
 - **Ordem das propostas:** normalizar internamente para que A seja a de menor D (empate: menor p). Assim o resultado é simétrico (invariante 3).
 
+### Decisões de representação (vindas da spec)
+
+A spec diz "valor exato, com centavos, arredondado meio para cima". Aqui é o como:
+
+- Valores em **centavos `int`** e probabilidades em **milionésimos `int`** (0 a 1.000.000). Nenhum `float`: assim não há erro de representação binária e o resultado bate com a conta à mão.
+- "Valor que não seja exato" da spec = `float`, `bool` ou `None` na assinatura, rejeitados com `TypeError`.
+- "Recusar com mensagem clara" = `ValueError` com a frase em português.
+- "Mostrar para a pessoa usuária" (fora do escopo) inclui tela, relatório e CLI.
+
 ## 2. Contrato
 
 ```python

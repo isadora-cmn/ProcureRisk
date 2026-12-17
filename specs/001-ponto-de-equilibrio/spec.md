@@ -26,7 +26,16 @@ L* = (D_B − D_A) / (p_A − p_B)
 | Uma tem D menor **e** p menor ou igual | Não há ponto de equilíbrio: ela vence para qualquer L ≥ 0 (dominância). |
 | D_A = D_B e p diferentes | L* = R$ 0,00: para qualquer perda positiva vence a de menor p. |
 
-L* é arredondado para centavos, meio para cima.
+L* é mostrado em reais com centavos, arredondado meio para cima.
+
+## 2.1 Jornada
+
+1. O analista já confirmou as propostas e informou a probabilidade de atraso de cada uma e a perda L que estima.
+2. Ele vê que B é recomendada para a perda que informou e se pergunta: "e se eu errei a perda?".
+3. Ele escolhe as duas propostas que quer comparar e pede o ponto de equilíbrio.
+4. O sistema responde: "abaixo de R$ 8.000,00 vence A; acima, vence B". Como ele estima R$ 20.000,00, bem acima do ponto, a escolha de B é robusta.
+5. Se as duas tivessem a mesma probabilidade, ou se uma fosse mais barata e mais segura, o sistema diria que não há ponto de virada, e ele não precisaria discutir a estimativa.
+6. Com isso, ele segue para a aprovação, sem mudar o ranking nem a recomendação.
 
 ## 3. Histórias de usuário e critérios de aceite
 
@@ -50,27 +59,27 @@ L* é arredondado para centavos, meio para cima.
 
 ### US-03: Valores exatos
 **Como** aprovador,
-**quero** que o número mostrado seja exato em centavos,
+**quero** que o número mostrado seja exato, com centavos,
 **para** poder conferir a conta à mão.
 
 - **CA-03.1:** **Dado** D_A = R$ 100,00 e D_B = R$ 100,01, com p_A = 0,40 e p_B = 0, **quando** calculo, **então** L* = 2,5 centavos arredondado meio para cima = **R$ 0,03**.
 
 ## 4. Invariantes de domínio
 
-1. **Precisão:** L* em centavos exatos, arredondado meio para cima. Nunca há perda por representação binária.
+1. **Precisão:** L* exato, com centavos, arredondado meio para cima. A conta à mão e a do sistema dão o mesmo valor.
 2. **Não negatividade:** L* nunca é negativo. Quando a conta daria negativo, não existe ponto de equilíbrio.
 3. **Simetria:** trocar a ordem das propostas não muda L* nem quem vence acima e abaixo dele.
 4. **Imutabilidade:** o cálculo não altera os valores de entrada.
 
 ## 5. Pré-condições e tratamento de erros
 
-- D é um valor em centavos maior ou igual a zero. p é uma probabilidade entre 0 e 1 (0 a 1.000.000 milionésimos).
-- D negativo ou p fora de [0, 1]: interromper com erro de domínio, com mensagem clara em português.
-- Valor com casas binárias (número de ponto flutuante) ou ausente: rejeitar com erro e nunca tratar como zero (constituição, princípios II e III).
+- D é um valor em reais maior ou igual a zero. p é uma probabilidade entre 0 e 1.
+- D negativo ou p fora de [0, 1]: recusar com uma mensagem clara em português.
+- Valor ausente ou que não seja exato: recusar e nunca tratar como zero (constituição, princípios II e III).
 
 ## 6. Fora do escopo
 
 - Comparar mais de duas propostas de uma vez (cada par é calculado separadamente).
-- Mostrar o ponto de equilíbrio na tela, no relatório ou na CLI. Fica para outra spec.
+- Mostrar o ponto de equilíbrio para a pessoa usuária. Fica para outra spec.
 - Variar D ou p (sensibilidade de preço ou de probabilidade).
 - Mudar o ranking, a recomendação ou a alçada: é só uma informação de apoio.
