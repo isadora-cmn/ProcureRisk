@@ -4,7 +4,7 @@ import json
 import random
 import threading
 from functools import partial
-from http.server import ThreadingHTTPServer
+from tests.servidor_teste import ServidorTeste as ThreadingHTTPServer
 from pathlib import Path
 
 import pytest

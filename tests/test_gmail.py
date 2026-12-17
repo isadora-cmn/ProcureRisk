@@ -5,7 +5,7 @@ import json
 import threading
 import urllib.error
 import urllib.request
-from http.server import ThreadingHTTPServer
+from tests.servidor_teste import ServidorTeste as ThreadingHTTPServer
 from functools import partial
 from types import SimpleNamespace
 
