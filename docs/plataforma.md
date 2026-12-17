@@ -201,7 +201,7 @@ Detalhes em [`banco/README.md`](banco/README.md).
 
 | O quê | Resultado |
 |---|---|
-| Testes automáticos (pytest) | **477** passando |
+| Testes automáticos (pytest) | **485** (484 passam com o banco de teste; sem ele, 413 passam e os 71 do banco são pulados). Saída em [revisao.md](revisao.md) |
 | Testes de aceite no navegador (CA01–CA21 + determinismo) | **22 de 22** |
 | Acerto da Cota nos 30 e-mails anotados | **96%** (regras: 90%) |
 | Valores inventados pela Cota | **0** (regras: 1) |

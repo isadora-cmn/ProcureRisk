@@ -9,7 +9,7 @@ custo real, risco de atraso e quem aprova, com a origem de cada número.
 
 ![Cota](https://img.shields.io/badge/agente%20Cota-96%25%20de%20acerto-12C2B9?style=flat-square)
 ![Inventados](https://img.shields.io/badge/valores%20inventados-0-0E9F9A?style=flat-square)
-![Testes](https://img.shields.io/badge/testes-477%20pytest%20%C2%B7%2022%20aceite-22C55E?style=flat-square)
+![Testes](https://img.shields.io/badge/testes-485%20pytest%20%C2%B7%2022%20aceite-22C55E?style=flat-square)
 ![Regras](https://img.shields.io/badge/regras-v2.0-3A55EE?style=flat-square)
 ![Sem build](https://img.shields.io/badge/HTML%20%C2%B7%20CSS%20%C2%B7%20JS%20%C2%B7%20Python-sem%20build-0B1638?style=flat-square)
 
@@ -91,7 +91,7 @@ O comprador confere e confirma. Até R$ 5 mil o comprador, até R$ 20 mil o gere
 <td align="center"><h2>96%</h2><sub>de acerto da Cota<br>(regras: 90%)</sub></td>
 <td align="center"><h2>0</h2><sub>valores inventados<br>(regras: 1)</sub></td>
 <td align="center"><h2>0 de 4</h2><sub>golpes escondidos<br>no e-mail obedecidos</sub></td>
-<td align="center"><h2>477</h2><sub>testes automáticos<br>+ 22 de aceite</sub></td>
+<td align="center"><h2>485</h2><sub>testes automáticos<br>+ 22 de aceite</sub></td>
 <td align="center"><h2>0</h2><sub>e-mails que saem<br>do computador</sub></td>
 </tr>
 </table>
@@ -198,7 +198,7 @@ python -m cotacao.sinais 33.000.167/0001-01                    # P7: fatos públ
 
 # Testes
 python -m pip install -r requirements.txt pypdf
-python -m pytest            # 477 testes
+python -m pytest -q         # 485 testes (os 71 do banco pedem DATABASE_URL_TESTE)
 python tests/simular_conversas.py   # 1000 conversas com erros de digitação passando pela Cota
 ```
 
@@ -214,6 +214,7 @@ Bases de teste: [30 e-mails anotados](exemplos/corpus), [estudo de caso](docs/es
 |:---:|---|---|
 | <img src="docs/identidade/icone-email.png" width="28" alt=""> | [Apresentação (PDF)](docs/ProcureRisk-Apresentacao.pdf) | A ideia em 12 páginas, com capa e telas |
 | <img src="docs/identidade/icone-balanca.png" width="28" alt=""> | [O que temos hoje](docs/plataforma.md) | Mapa completo: telas, regras, segurança, testes |
+| 📐 | [Spec](docs/spec.md) · [Constituição](docs/constituicao.md) · [Plano](docs/plano.md) · [Revisão](docs/revisao.md) | Fluxo SDD: o quê, princípios, como, e as decisões contra o agente com a saída do pytest |
 | <img src="docs/identidade/icone-pessoas.png" width="28" alt=""> | [PRD](docs/prd.md) · [Tech Design](docs/design.md) | Requisitos, critérios de aceite e arquitetura |
 | <img src="docs/identidade/icone-ia.png" width="28" alt=""> | [IA local](docs/ia-local.md) · [Propostas de IA](docs/propostas-ia.md) | A Cota, as medições e os agentes P1–P7 |
 | <img src="site/assets/img/logo-simbolo.png" width="28" alt=""> | [Gmail](docs/gmail.md) · [Dados públicos](docs/publicas.md) | Integrações e fontes reais |
@@ -337,7 +338,7 @@ ProcureRisk/
 ├── cotacao/            # Python: regras, Cota (extrator_ia.py, ia.py), Gmail, agentes P1–P7, CLI
 ├── site/               # site, proposta, plataforma e servidor.py
 │   └── assets/js/app/  # regras.js · extrator.js · agente.js (Cota) · nexus.js · app.js · inicio.js
-├── tests/              # pytest (416), simulador de conversas e testes visuais
+├── tests/              # pytest (485), simulador de conversas e testes visuais
 ├── exemplos/           # PRD, corpus de 30 e-mails, estudo de caso, 80 ofertas, 15 propostas públicas
 ├── banco/migracoes/    # esquema do banco PostgreSQL, em migrações SQL numeradas
 ├── docs/               # PDF, mapa da plataforma, PRD, Tech Design, IA local, identidade, imagens
