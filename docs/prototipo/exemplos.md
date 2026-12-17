@@ -1,6 +1,6 @@
 # Exemplos de uso — ProcureRisk / Cotação Certa
 
-Exemplos fictícios; representam a CLI planejada, não execução de software.
+Exemplos fictícios, escritos em 09/12 para planejar a CLI. Hoje a CLI existe e reproduz estes resultados: `python -m cotacao exemplos/prd/requisicao.json exemplos/prd/emails --riscos exemplos/prd/riscos.json --confirmar-tudo`.
 
 ## Entrada
 `requisicao.json`

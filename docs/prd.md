@@ -1,14 +1,16 @@
 # PRD — ProcureRisk | Cotação Certa
 
-Versão 2.0 — 09/12/2026 | Especificar e construir com IA — Aula 03
+Versão 2.1 — 17/12/2026 | Especificar e construir com IA — Aulas 03 a 10
+
+> **O que mudou na v2.1:** o escopo passou a refletir o produto construído (interface web, PDF e CSV, leitura do Gmail e banco entraram no escopo ou viraram extras declarados na seção 10.1); a seção 4.1 aponta para o protótipo e registra a D06; as perguntas em aberto já resolvidas foram fechadas. A spec do produto, no formato SDD, está em [`spec.md`](spec.md).
 
 ## 1. Dados do projeto
 - Produto: ProcureRisk — inteligência de compras corporativas B2B.
 - Módulo inicial: Cotação Certa — extração, comparação e recomendação de propostas.
-- Equipe: Alessandra Vaz (@vaz-123ale) e Isadora (@isadora-cmn).
-- Responsável pelo produto: a definir pela dupla.
+- Equipe: Alessandra Vaz (@vaz-123ale) e Isadora Militão Neves (@isadora-cmn).
+- Responsáveis: Alessandra (plataforma web, IA local e Gmail) e Isadora (módulo Cotação Certa, banco de dados e robô de coleta); as duas revisam as duas partes.
 - Público-alvo: compradores, gestores de suprimentos e aprovadores de empresas, inicialmente de materiais industriais e eletrônicos.
-- Estado: especificação; implementação e validação pendentes.
+- Estado: implementado e testado (pytest e testes de aceite CA01–CA21 no navegador).
 
 ## 2. Contexto e problema
 Propostas B2B chegam em e-mails heterogêneos. A comparação manual exige transcrição e pode ignorar frete, prazo, alçada e consequências econômicas de atrasos. O menor preço unitário não é necessariamente o menor custo total, e o menor custo total pode não ser a melhor escolha quando há risco operacional. A ausência de regras explícitas prejudica a justificativa da seleção.
@@ -27,22 +29,27 @@ Metas propostas, ainda não medidas. Não se promete redução real de prejuízo
 ## 4. Público e jornada
 | Papel | Necessidade | Representação no laboratório |
 |---|---|---|
-| Comprador | Comparar propostas e justificar escolha | Operador da CLI |
+| Comprador | Comparar propostas e justificar escolha | Usuário da plataforma web (ou da CLI) |
 | Aprovador | Verificar compras acima da alçada | Papel indicado pelas regras, sem aprovação real |
 | Fornecedor | Ter sua oferta considerada corretamente | E-mail de entrada |
-| Analista financeiro | Avaliar cenários de perda | Parâmetros de risco informados na CLI |
+| Analista financeiro | Avaliar cenários de perda | Premissas de risco informadas na plataforma (ou na CLI) |
 
 Jornada: informar requisição → ler e-mails → extrair dados → confirmar/corrigir → filtrar por prazo e requisitos → comparar custo direto → simular risco quando disponível → indicar recomendação e alçada → emitir relatório local.
 
+### 4.1 Interação e design
+- Protótipo: [`prototipo/claude-design/`](prototipo/claude-design/) (fluxo Requisição → Extração → Comparação → Risco → Relatório, com os estados vazio, erro da IA com entrada manual e resultado provisório).
+- **D06 (10/12/2026):** a tela de risco mostra os dois rankings lado a lado (Alternativa A); a recomendação em destaque (Alternativa B) fica como resumo para o aprovador; a alçada usa sempre o custo direto.
+- Estado de carregamento: cada proposta mostra "Na fila da Cota", "Cota lendo…" e "Lida pela Cota" com o tempo; se a leitura falhar ou passar do limite, aparece "Cota indisponível" e os campos ficam pela leitura por regras, para confirmação.
+
 ## 5. Premissas, limitações e escopo
-- Laboratório: CLI Python, um item por requisição, moeda BRL, arquivos JSON e texto UTF-8 de e-mails; mínimo de uma proposta.
+- Laboratório: plataforma web e CLI Python, um item por requisição, moeda BRL; propostas em texto de e-mail, PDF ou CSV; mínimo de uma proposta.
 - Quantidade inteira positiva; preço unitário positivo; frete não negativo; prazo inteiro não negativo em dias corridos, a partir da mesma data de referência.
 - Propostas devem corresponder ao item e quantidade solicitados; requisitos técnicos obrigatórios, quando definidos, devem ser confirmados pelo comprador.
 - Frete zero precisa estar explicitamente informado ou confirmado; ausência não significa zero.
 - Probabilidades e perdas são fornecidas pelo usuário com origem e natureza (hipótese ou histórico). Nenhuma probabilidade é inventada pela IA.
 - Prazo prometido acima do máximo é desclassificação, independentemente do risco. O risco mede a chance de descumprir o prazo prometido.
 - Condições de pagamento podem ser registradas como informação adicional; não alteram o ranking nesta versão.
-- Produto futuro: interface web, PDF/XLSX, armazenamento seguro e histórico de fornecedores. Não fazem parte da implementação do laboratório.
+- Produto futuro: integração com ERP, histórico próprio de atrasos por fornecedor e vários itens por requisição.
 
 ## 6. Requisitos funcionais
 | ID | Requisito |
@@ -107,10 +114,15 @@ Jornada: informar requisição → ler e-mails → extrair dados → confirmar/c
 | CA21 / Como aprovador, quero alçada sobre desembolso | D=4.900, E=7.000 | Consulto | Comprador; risco exibido separadamente (RF07) |
 
 ## 10. Fora do escopo
-Login, banco de dados, interface web funcional, integração com ERP ou marketplace, envio de pedidos, aprovação automática, pagamentos, crédito, PDFs/imagens, múltiplos itens/moedas, impostos, desconto por volume, cálculo de valor presente, treinamento de IA e previsão estatística sem histórico validado. São limites do laboratório, não renúncia à visão futura do produto.
+Integração com ERP ou marketplace, envio de pedidos ou de e-mails, aprovação automática, pagamentos, crédito, imagens escaneadas sem texto, múltiplos itens/moedas, impostos, desconto por volume, cálculo de valor presente, treinamento de IA e previsão estatística sem histórico validado. São limites do laboratório, não renúncia à visão futura do produto.
+
+### 10.1 Extras construídos fora da avaliação
+Existem no repositório, seguem a constituição, mas **não mudam as regras RN01–RN08** e não são critério de aceite desta versão: login local com papéis; leitura do Gmail só com permissão de leitura; banco PostgreSQL (local ou Supabase) com análises da dupla; robô de coleta de preços públicos (Compras.gov.br) e dados da Receita; assistente Cota com RAG; Chronos (specs 002 a 004); ponto de equilíbrio (spec 001); demonstração online no Vercel.
 
 ## 11. Perguntas em aberto
-Provedor/modelo de IA; confirmação dos limites de alçada e desempate; disponibilidade de históricos de atraso; definição de perda condicional em diferentes setores; nomes e responsáveis da dupla; exigência de protótipo visual na Aula 04 versus exemplos de CLI do laboratório; validação de demanda comercial.
+Confirmação dos limites de alçada e desempate com uma empresa real; disponibilidade de históricos de atraso; definição de perda condicional em diferentes setores; validação de demanda comercial.
+
+**Resolvidas na v2.1:** provedor e modelo de IA (IA local, Qwen 3.5 4B no Ollama; ver `ia-local.md`); nomes e responsáveis da dupla (seção 1); protótipo visual na Aula 04 (feito no Claude Design, seção 4.1).
 
 ## 12. Referências internas
 PRD Cotação Certa da colega, pp. 1–5 (extração, regras, alçada e laboratório); PRD ProcureRisk v1 (análise de risco econômico); orientações de PRD e Tech Design da Aula 03. A versão integrada resolve o conflito entre menor custo direto e menor custo esperado mantendo ambos os rankings.

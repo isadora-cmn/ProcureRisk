@@ -138,4 +138,4 @@ Adicionar testes de arredondamento meio para cima, frete zero explícito, entrad
 7. Validar com a dupla os limites, provedor e requisitos de apresentação; preparar protótipo visual futuro se solicitado.
 
 ## 11. Decisões pendentes
-Provedor e modelo de IA, política de dados reais, limites de alçada, fonte de históricos, divisão de responsabilidades e formato final de demonstração. Não há código implementado nem testes executados nesta entrega documental.
+Provedor e modelo de IA, política de dados reais, limites de alçada, fonte de históricos, divisão de responsabilidades e formato final de demonstração. Este documento é a versão de 09/12 (Aula 03). Desde então o projeto foi implementado e testado: a arquitetura atual está em [`plano.md`](plano.md) e a contagem de testes, no README.
