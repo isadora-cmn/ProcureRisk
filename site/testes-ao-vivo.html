@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Testes ao vivo – ProcureRisk</title>
+  <meta name="description" content="A suíte de testes do ProcureRisk rodando ao vivo.">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, system-ui, sans-serif; color: #FFFFFF; background: linear-gradient(160deg, #0B1638 0%, #142A6E 100%) fixed; min-height: 100vh; }
+    header { position: sticky; top: 0; z-index: 2; background: rgba(11,22,56,.92); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(255,255,255,.10); padding: 18px 40px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .marca { display: flex; align-items: center; gap: 12px; font-family: Outfit, sans-serif; font-weight: 800; font-size: 26px; }
+    .marca img { width: 40px; height: 40px; }
+    .marca span { color: #5FE0D6; font-weight: 700; }
+    .contas { display: flex; gap: 12px; margin-left: auto; }
+    .conta { font-family: Outfit, sans-serif; font-weight: 700; font-size: 22px; border-radius: 999px; padding: 8px 18px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); }
+    .conta b { font-size: 26px; margin-right: 6px; }
+    .ok b { color: #34D399; } .pula b { color: #FFC21A; } .falha b { color: #FF6B6B; }
+    .estado { font-size: 18px; color: #B9C6E4; display: flex; align-items: center; gap: 10px; }
+    .ponto { width: 12px; height: 12px; border-radius: 50%; background: #5FE0D6; animation: pulsa 1s ease-in-out infinite alternate; }
+    .parado .ponto { animation: none; background: #8C9BC4; }
+    @keyframes pulsa { from { opacity: .3; } }
+    button { font: 700 18px Outfit, sans-serif; color: #0B1638; background: #5FE0D6; border: 0; border-radius: 999px; padding: 10px 20px; cursor: pointer; }
+    button[disabled] { opacity: .4; cursor: default; }
+    main { max-width: 1400px; margin: 0 auto; padding: 28px 40px 80px; }
+    .barra { height: 8px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; margin-bottom: 24px; }
+    .barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #12C2B9, #1E88EE, #3A55EE); transition: width .3s; }
+    pre { margin: 0; font: 18px/1.55 "JetBrains Mono", ui-monospace, monospace; white-space: pre-wrap; word-break: break-all; background: #060C22; border: 1px solid rgba(255,255,255,.12); border-radius: 20px; padding: 24px 28px; min-height: 60vh; }
+    pre .cmd { color: #5FE0D6; font-weight: 700; }
+    pre .p { color: #D5DEF2; } pre .p em { color: #34D399; font-style: normal; font-weight: 700; }
+    pre .s { color: #A9B4CF; } pre .s em { color: #FFC21A; font-style: normal; font-weight: 700; }
+    pre .f { color: #FF9A9A; } pre .f em { color: #FF6B6B; font-style: normal; font-weight: 700; }
+    pre .res { display: inline-block; margin-top: 8px; font-size: 26px; font-weight: 700; color: #34D399; }
+    pre .res.ruim { color: #FF6B6B; }
+    .final { display: none; margin-top: 24px; border-radius: 24px; padding: 28px 32px; background: #FFFFFF; color: #0B1638; }
+    .final h2 { margin: 0 0 6px; font: 800 44px Outfit, sans-serif; letter-spacing: -1px; }
+    .final p { margin: 0; font-size: 20px; color: #55627F; }
+    .aviso { display: none; margin-top: 24px; border-radius: 20px; padding: 20px 24px; background: #FFF4D6; color: #6B4A00; font-size: 18px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="marca"><img src="assets/img/logo-simbolo.png" alt="">ProcureRisk <span>· testes ao vivo</span></div>
+    <div class="estado" id="estado"><i class="ponto"></i><span id="estado-txt">Começando…</span></div>
+    <div class="contas">
+      <div class="conta ok"><b id="n-ok">0</b>passaram</div>
+      <div class="conta pula"><b id="n-pula">0</b>pulados</div>
+      <div class="conta falha"><b id="n-falha">0</b>falharam</div>
+    </div>
+    <button id="rodar" disabled>Rodar de novo</button>
+  </header>
+  <main>
+    <div class="barra"><i id="progresso"></i></div>
+    <pre id="saida" aria-live="polite"></pre>
+    <div class="final" id="final"><h2 id="final-t"></h2><p id="final-d"></p></div>
+    <p class="aviso" id="aviso"></p>
+  </main>
+  <script>
+  (function () {
+    'use strict';
+    var saida = document.getElementById('saida'), botao = document.getElementById('rodar');
+    var n = { ok: 0, pula: 0, falha: 0 }, seguir = true, resto = '';
+    window.addEventListener('scroll', function () {   // quem rola para cima para de ser puxado para o fim
+      seguir = window.innerHeight + window.scrollY >= document.body.scrollHeight - 80;
+    });
+    function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function estado(txt, rodando) {
+      document.getElementById('estado-txt').textContent = txt;
+      document.getElementById('estado').classList.toggle('parado', !rodando);
+    }
+    function contar() {
+      document.getElementById('n-ok').textContent = n.ok;
+      document.getElementById('n-pula').textContent = n.pula;
+      document.getElementById('n-falha').textContent = n.falha;
+    }
+    function linha(t) {
+      var h, m = t.match(/\[\s*(\d+)%\]\s*$/);
+      if (m) document.getElementById('progresso').style.width = m[1] + '%';
+      if (/^\$ /.test(t)) h = '<span class="cmd">' + esc(t) + '</span>';
+      else if (/ PASSED/.test(t)) { n.ok++; h = '<span class="p">' + esc(t).replace(' PASSED', ' <em>PASSED</em>') + '</span>'; }
+      else if (/ SKIPPED/.test(t)) { n.pula++; h = '<span class="s">' + esc(t).replace(' SKIPPED', ' <em>SKIPPED</em>') + '</span>'; }
+      else if (/ (FAILED|ERROR)/.test(t) && /::/.test(t)) { n.falha++; h = '<span class="f">' + esc(t).replace(/ (FAILED|ERROR)/, ' <em>$1</em>') + '</span>'; }
+      else if (/^=+ .*(passed|failed|error).* in [\d.]+s/.test(t)) {
+        var ruim = /failed|error/.test(t);
+        h = '<span class="res' + (ruim ? ' ruim' : '') + '">' + esc(t) + '</span>';
+        mostrarFinal(t, ruim);
+      } else h = esc(t);
+      saida.insertAdjacentHTML('beforeend', h + '\n');
+      contar();
+      if (seguir) window.scrollTo(0, document.body.scrollHeight);
+    }
+    function mostrarFinal(t, ruim) {
+      var r = t.replace(/=/g, '').trim();
+      document.getElementById('final-t').textContent = ruim ? 'Alguns testes falharam' : 'Todos os testes que rodaram passaram';
+      document.getElementById('final-d').textContent = r + (n.pula ? ' · os pulados são os testes do banco, que precisam do banco de teste ligado (DATABASE_URL_TESTE).' : '');
+      document.getElementById('final').style.display = 'block';
+    }
+    function aviso(t) { var a = document.getElementById('aviso'); a.textContent = t; a.style.display = 'block'; }
+    function rodar() {
+      n = { ok: 0, pula: 0, falha: 0 }; resto = ''; seguir = true; contar();
+      saida.textContent = ''; document.getElementById('final').style.display = 'none'; document.getElementById('aviso').style.display = 'none';
+      document.getElementById('progresso').style.width = '0';
+      botao.disabled = true; estado('Rodando os testes…', true);
+      var t0 = Date.now();
+      fetch('/api/testes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(function (r) {
+        if (!r.ok || !r.body) return r.json().catch(function () { return {}; }).then(function (d) { throw new Error(d.erro || ('O servidor respondeu ' + r.status + '.')); });
+        var leitor = r.body.getReader(), dec = new TextDecoder();
+        function ler() {
+          return leitor.read().then(function (p) {
+            if (p.done) { if (resto) linha(resto); return; }
+            resto += dec.decode(p.value, { stream: true });
+            var partes = resto.split(/\r?\n/); resto = partes.pop();
+            partes.forEach(linha);
+            return ler();
+          });
+        }
+        return ler();
+      }).then(function () {
+        estado('Terminou em ' + Math.round((Date.now() - t0) / 1000) + ' s', false);
+      }).catch(function (e) {
+        estado('Não rodou', false);
+        aviso(e.message + ' Os testes rodam no computador do projeto: na pasta site, rode "python servidor.py" e abra http://localhost:8000/testes-ao-vivo.html.');
+      }).then(function () { botao.disabled = false; });
+    }
+    botao.addEventListener('click', rodar);
+    rodar();   // abriu a página, os testes começam
+  })();
+  </script>
+</body>
+</html>

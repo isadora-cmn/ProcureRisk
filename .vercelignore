@@ -10,3 +10,4 @@ site/__pycache__
 *.py
 pyproject.toml
 requirements.txt
+site/testes-ao-vivo.html

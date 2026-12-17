@@ -59,6 +59,9 @@ def gmail():
     return g
 
 
+_TESTES_TRAVA = threading.Lock()  # uma rodada de testes por vez
+# Página "Testes ao vivo" (testes-ao-vivo.html): a suíte inteira, sempre o mesmo comando, sem nada vindo da página.
+COMANDO_TESTES = [sys.executable, "-m", "pytest", "-v", "--color=no", "-p", "no:cacheprovider"]
 _IA_TRAVA = threading.Lock()  # uma resposta por vez: a GPU só aguenta um modelo gerando
 LIMITE_IA = 300_000           # bytes; o pedido leva o histórico e as análises do navegador
 ROTAS_ANALISES = ("/api/analises", "/api/analises/excluir")
@@ -232,7 +235,7 @@ class Manipulador(SimpleHTTPRequestHandler):
                 resto -= len(lido)
             return self.json(413, {"erro": "Pedido grande demais."})
         bruto = self.rfile.read(tam)  # lê antes de responder (no Windows, responder antes derruba a conexão)
-        if not partes.path.startswith("/api/auth/") and partes.path not in ("/api/ia/perguntar", "/api/ia/ler", "/api/eventos") + ROTAS_ANALISES:
+        if not partes.path.startswith("/api/auth/") and partes.path not in ("/api/ia/perguntar", "/api/ia/ler", "/api/eventos", "/api/testes") + ROTAS_ANALISES:
             return self.json(404, {"erro": "Rota desconhecida."})
         if not self.origem_local():
             return self.json(403, {"erro": "Acesso permitido só a partir deste computador."})
@@ -262,6 +265,8 @@ class Manipulador(SimpleHTTPRequestHandler):
             if versao is not None and (isinstance(versao, bool) or not isinstance(versao, int)):
                 return self.json(400, {"erro": "Versão inválida."})
             return self.rota_analises(lambda m, c: {"analise": m.salvar(c, dados.get("modo"), dados.get("documento"), versao)})
+        if partes.path == "/api/testes":
+            return self.rota_testes()
         if partes.path == "/api/ia/perguntar":
             if not self.usuario():
                 return self.json(401, {"erro": "Sua sessão terminou. Entre de novo.", "login": True})
@@ -450,6 +455,48 @@ class Manipulador(SimpleHTTPRequestHandler):
             return self.json(200, {"tipo": "erro", "texto": "Assistente local não encontrado."})
         finally:
             _IA_TRAVA.release()
+        return None
+
+    def rota_testes(self) -> None:
+        """Roda a suíte de testes e manda a saída linha por linha, enquanto roda (página testes-ao-vivo.html).
+
+        Só deste computador (origem_local, JSON obrigatório) e sempre o mesmo comando: a página
+        não escolhe nada. Uma rodada por vez; se a página fechar, a rodada para.
+        """
+        import os
+        import subprocess
+        if not _TESTES_TRAVA.acquire(blocking=False):
+            return self.json(429, {"erro": "Os testes já estão rodando. Espere terminar."})
+        proc = None
+        try:
+            env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1")
+            proc = subprocess.Popen(COMANDO_TESTES, cwd=str(PASTA.parent), env=env, stdout=subprocess.PIPE,
+                                    stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.close_connection = True
+            self.wfile.write(("$ python -m pytest -v\n").encode())
+            self.wfile.flush()
+            for linha in proc.stdout:
+                try:
+                    self.wfile.write(linha)
+                    self.wfile.flush()
+                except OSError:  # a página foi fechada: para a rodada
+                    proc.kill()
+                    return None
+            codigo = proc.wait()
+            try:
+                self.wfile.write(f"\n[fim: código {codigo}]\n".encode())
+                self.wfile.flush()
+            except OSError:
+                pass
+        finally:
+            if proc and proc.poll() is None:
+                proc.kill()
+            _TESTES_TRAVA.release()
         return None
 
     def rota_gmail(self, partes) -> None:
