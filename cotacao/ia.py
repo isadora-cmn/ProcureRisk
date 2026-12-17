@@ -27,17 +27,28 @@ class Cliente(Protocol):
     def texto(self, sistema: str, usuario: str, max_tokens: int = 2000) -> str: ...
 
 
+class _ErroNuncaLancado(Exception):
+    """Com um SDK dublê, os erros do pacote anthropic não existem: nenhum except casa por engano."""
+
+
+class _ErrosDoDuble:
+    AuthenticationError = RateLimitError = APITimeoutError = APIConnectionError = APIStatusError = _ErroNuncaLancado
+
+
 class ClienteClaude:
     def __init__(self, modelo: str | None = None, timeout: float | None = None, esforco: str = "low", sdk: Any = None):
+        self.modelo = modelo or os.environ.get("PROCURERISK_MODELO") or MODELO_PADRAO
+        self.esforco = esforco
+        if sdk is not None:  # dublê nos testes: não depende do pacote opcional
+            self._anthropic, self._sdk = _ErrosDoDuble, sdk
+            return
         try:
             import anthropic
         except ImportError as e:  # pragma: no cover - depende do ambiente
             raise ErroIA("Pacote 'anthropic' não instalado: rode pip install anthropic.") from e
         self._anthropic = anthropic
-        self.modelo = modelo or os.environ.get("PROCURERISK_MODELO") or MODELO_PADRAO
-        self.esforco = esforco
         timeout = timeout or float(os.environ.get("PROCURERISK_IA_TIMEOUT_S", "30"))
-        self._sdk = sdk or anthropic.Anthropic(timeout=timeout, max_retries=1)
+        self._sdk = anthropic.Anthropic(timeout=timeout, max_retries=1)
 
     def _chamar(self, sistema: str, usuario: str, max_tokens: int, formato: dict | None):
         a = self._anthropic
