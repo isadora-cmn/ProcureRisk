@@ -45,7 +45,7 @@ def test_trocar_para_reais_carrega_as_propostas_publicas(pagina):
     assert ["WEG", "43.305,00", "50"] in props and ["Comtrafo", "33.227,00", "45"] in props
     romagnole = [p for p in props if p[0] == "Romagnole"][0]
     assert romagnole[1] == "" and romagnole[2] == ""                # preço com 4 casas e sem prazo: pendente, sem chute
-    assert "Dados reais" in pagina.inner_text("#view")
+    pagina.wait_for_selector("#view >> text=Dados reais", timeout=10_000)   # a tela troca logo depois dos dados: espera, sem olhar cedo demais
 
 
 def test_voltar_para_simulados_mantem_cada_gaveta(pagina):
