@@ -48,17 +48,23 @@ Decisões em que discordamos do agente de IA (Claude Code) ou corrigimos o que e
 - **O que fizemos:** tiramos o `addopts` (commit `69e40b7`) e silenciamos só a mensagem de conexão fechada pelo navegador que poluía a saída (commit `c49e4a1`).
 - **Por quê:** a evidência dos testes tem que ser legível por quem olha a tela.
 
+### 9. Teste que olhava a tela cedo demais
+- **O agente fez:** o teste `test_trocar_para_reais_carrega_as_propostas_publicas` clicava em "Reais" e lia a tela no mesmo instante.
+- **O que aconteceu:** em 17/12, rodando pela página de testes ao vivo com o servidor ligado, ele falhou uma vez (1 failed, 417 passed). Os dados estavam certos; a tela só trocou uma fração de segundo depois.
+- **O que fizemos:** o teste passou a esperar a tela trocar antes de conferir. Depois, duas rodadas completas: 418 passed, 0 failed.
+- **Por quê:** um teste que falha às vezes, sem erro no produto, ensina a ignorar falhas. Ele tem que falhar só quando há problema.
+
 ## Aceito com ressalva
 
-### 9. Funcionalidades além do núcleo
+### 10. Funcionalidades além do núcleo
 - **O agente propôs e construímos:** leitura do Gmail, banco com análises da dupla, robô de coleta, assistente Cota com RAG, Chronos e demonstração online.
 - **Ressalva:** ficam declaradas como extras fora da avaliação no PRD v2.1 (seção 10.1) e não mudam as regras RN01–RN08. A partir de 17/12, nenhuma funcionalidade nova entra sem spec.
 
-### 10. As regras existem em Python e em JavaScript
+### 11. As regras existem em Python e em JavaScript
 - **O agente propôs:** repetir o motor em `regras.js` para a plataforma calcular no navegador.
 - **Ressalva:** duas versões podem divergir (RNF01). As duas rodam os mesmos critérios CA01–CA21 (`tests/` em Python e `site/testes.html` no navegador). A comparação automática entre as duas ainda não está no pytest.
 
-### 11. Leitura das propostas na demonstração online
+### 12. Leitura das propostas na demonstração online
 - **O agente propôs:** na versão do Vercel, a Cota não lê ao vivo (ela roda na placa de vídeo do computador). Mostra leituras gravadas dos exemplos e, para os outros e-mails, a leitura por regras.
 - **Ressalva:** aceito porque a tela avisa "A Cota não leu esta proposta" e os campos ficam pendentes para confirmação (princípio II).
 
