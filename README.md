@@ -137,7 +137,7 @@ No Início, clique em **Exemplo do PRD** ou em **E-mails difíceis** para ver o 
 | Versão | O que tem |
 |---|---|
 | 💻 **Local** (`servidor.py`) | Login, Gmail, Cota ao vivo, Nexus com anexos originais, preços públicos |
-| 🌍 **Demo online** (Vercel, pasta `site/`) | Site, proposta e plataforma como visitante, com leituras gravadas da Cota. Local: `app.html?demo=1` |
+| 🌍 **Demo online** ([procurerisk.vercel.app](https://procurerisk.vercel.app), pasta `site/`) | Site, proposta e plataforma como visitante, nos modos Simulados e Reais: leituras gravadas da Cota e uma cópia pública do banco (preços, empresas e e-mails). Local: `app.html?demo=1` |
 | ⌨️ **Linha de comando** (`python -m cotacao`) | As mesmas regras, em Python, só com a biblioteca padrão |
 
 <details>
@@ -171,7 +171,7 @@ A **Caixa de propostas** varre o Gmail no período escolhido (somente leitura), 
 <details>
 <summary><b>🌍 Publicar a demo no Vercel</b></summary>
 
-A pasta `site/` é publicada como site estático ([`vercel.json`](vercel.json)): `npx vercel` na raiz do projeto, ou importe o repositório no painel do Vercel. As leituras gravadas da Cota saem de `python -m cotacao.demo_cota`.
+A pasta `site/` é publicada como site estático ([`vercel.json`](vercel.json)): `npx vercel` na raiz do projeto, ou importe o repositório no painel do Vercel. As leituras gravadas da Cota saem de `python -m cotacao.demo_cota`. A cópia pública do banco (preços do robô, empresas e e-mails públicos e fictícios, com nomes de pessoa e telefones omitidos) sai de `python -m cotacao.demo_banco`; as análises de quem usa nunca entram. Cada push na `main` atualiza o site.
 
 </details>
 

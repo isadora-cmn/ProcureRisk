@@ -221,7 +221,7 @@ Base de testes: 30 e-mails anotados, 30 ofertas do estudo de caso, 80 ofertas em
 | Versão | O que tem | Como abrir |
 |---|---|---|
 | **Local (completa)** | Login, Gmail, Cota ao vivo, preços públicos, banco (local ou Supabase) | `cd site && python servidor.py` → http://127.0.0.1:8000 |
-| **Online (demo)** | Site, proposta, plataforma como visitante, leituras gravadas da Cota | Vercel, pasta `site/` (veja o README) |
+| **Online (demo)** | Site, proposta, plataforma como visitante nos modos Simulados e Reais, leituras gravadas da Cota, cópia pública do banco (`python -m cotacao.demo_banco`) | [procurerisk.vercel.app](https://procurerisk.vercel.app), pasta `site/` (veja o README) |
 | **Linha de comando** | Mesmas regras em Python | `python -m cotacao exemplos/prd/requisicao.json exemplos/prd/emails` |
 
 ## 12. Limites e próximos passos
@@ -234,7 +234,7 @@ Base de testes: 30 e-mails anotados, 30 ofertas do estudo de caso, 80 ofertas em
 - [ ] Rascunho de e-mail para pedir o que falta, dentro da plataforma
 - [ ] Requisição com vários itens
 - [ ] Histórico de atrasos por fornecedor para estimar o risco
-- [ ] Publicar a demonstração online
+- [x] Publicar a demonstração online ([procurerisk.vercel.app](https://procurerisk.vercel.app))
 - [ ] Piloto com compradores reais
 
 ---

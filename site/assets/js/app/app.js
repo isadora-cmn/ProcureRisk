@@ -1195,7 +1195,7 @@
   /* ---------- Status das fontes ---------- */
   F.servidorLocal().then(function (ok) {
     var el = document.getElementById('status-fontes');
-    if (el) el.innerHTML = '<span><span class="dot-status on"></span>CNPJ: BrasilAPI</span><span><span class="dot-status' + (ok ? ' on' : '') + '"></span>Preços públicos: ' + (ok ? 'conectado' : 'requer servidor local') + '</span>';
+    if (el) el.innerHTML = '<span><span class="dot-status on"></span>CNPJ: BrasilAPI</span><span><span class="dot-status' + (ok ? ' on' : '') + '"></span>Preços públicos: ' + (window.PR_DEMO ? 'cópia do banco' : ok ? 'conectado' : 'requer servidor local') + '</span>';
   });
 
   /* ---------- Ponte para as telas em inicio.js ---------- */
