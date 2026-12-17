@@ -1,7 +1,7 @@
 # Plano técnico: Chronos 3D
 
 **Spec de referência:** `specs/002-chronos-3d/spec.md`
-**Constituição aplicada:** `.specify/memory/constitution.md`
+**Constituição aplicada:** `docs/constituicao.md`
 
 ## 1. Contexto técnico e decisões
 

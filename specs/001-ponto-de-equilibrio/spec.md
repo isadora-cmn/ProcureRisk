@@ -3,7 +3,7 @@
 **ID:** SPEC-001
 **Domínio:** análise econômica de risco (Cotação Certa)
 **Atende:** RF11 (simular premissas), RN04 (custo esperado) e CA12/CA13 do `docs/prd.md`
-**Constituição:** `.specify/memory/constitution.md`
+**Constituição:** `docs/constituicao.md`
 
 ## 1. Visão geral e objetivo
 

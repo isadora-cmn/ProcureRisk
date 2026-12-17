@@ -5,7 +5,7 @@
 **ID:** SPEC-002
 **Domínio:** Nexus (visualização)
 **Atende:** RF06, RF10 e RF12 do `docs/prd.md`. Referências em `docs/referencias-visuais/README.md` (seção "Chronos 3D").
-**Constituição:** `.specify/memory/constitution.md`
+**Constituição:** `docs/constituicao.md`
 
 ## 1. Visão geral e objetivo
 

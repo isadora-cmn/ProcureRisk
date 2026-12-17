@@ -1,7 +1,7 @@
 # Plano técnico: Ponto de equilíbrio de risco
 
 **Spec de referência:** `specs/001-ponto-de-equilibrio/spec.md`
-**Constituição aplicada:** `.specify/memory/constitution.md`
+**Constituição aplicada:** `docs/constituicao.md`
 
 ## 1. Contexto técnico e decisões de arquitetura
 
