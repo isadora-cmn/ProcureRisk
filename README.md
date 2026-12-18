@@ -24,6 +24,8 @@ custo real, risco de atraso e quem aprova, com a origem de cada número.
 
 </div>
 
+> ⚠️ **Não é open source.** Proibido copiar, modificar ou usar o código sem autorização das autoras. [Direitos autorais](#direitos-autorais)
+
 ---
 
 <a id="demo"></a>
@@ -349,12 +351,24 @@ ProcureRisk/
 
 ---
 
+<a id="direitos-autorais"></a>
+
+## ⚖️ Direitos autorais
+
+© 2026 Alessandra Vaz e Isadora Militão Neves. Todos os direitos reservados.
+
+Repositório público só para consulta e avaliação acadêmica, **sem licença de código aberto**. Sem autorização das autoras, é proibido copiar, modificar, publicar ou usar o projeto, no todo ou em parte.
+
+👁️ Repositório acompanhado pelas autoras, incluindo forks e acessos.
+
+---
+
 <div align="center">
 
 <img src="site/assets/img/logo-simbolo.png" width="40" alt="">
 
 **Alessandra Vaz** · [@vaz-123ale](https://github.com/vaz-123ale) &nbsp;|&nbsp; **Isadora** · [@isadora-cmn](https://github.com/isadora-cmn)
 
-<sub>Projeto da disciplina Especificar e Construir com IA. O módulo Cotação Certa e o banco de dados reúnem a contribuição de Isadora.<br>Repositório privado para desenvolvimento acadêmico da dupla e avaliação pelo professor. Não divulgar sem autorização das autoras.</sub>
+<sub>Projeto da disciplina Especificar e Construir com IA. O módulo Cotação Certa e o banco de dados reúnem a contribuição de Isadora.</sub>
 
 </div>
