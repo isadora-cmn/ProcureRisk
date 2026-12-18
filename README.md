@@ -32,7 +32,7 @@ custo real, risco de atraso e quem aprova, com a origem de cada número.
 
 https://github.com/user-attachments/assets/5d96b3c1-0db9-425a-ba1c-8f8caf0bd508
 
-<sub>Vídeo de 1min53 com narração: a Cota lê as propostas que chegam no Gmail, o Nexus liga cada número ao trecho de onde saiu, o Chronos mostra a história da compra, a IA roda no próprio computador, os dados reais vêm do governo e da Receita, e o relatório indica quem aprova. <a href="docs/apresentacao/ProcureRisk-video.mp4">Versão em alta qualidade (1080p)</a>.</sub>
+<sub>Vídeo de 1min53 com narração: a Cota lê as propostas que chegam no Gmail, o Nexus liga cada número ao trecho de onde saiu, o Chronos mostra a história da compra, a IA roda no próprio computador, os dados reais vêm do governo e da Receita, e o relatório indica quem aprova.
 
 ---
 
