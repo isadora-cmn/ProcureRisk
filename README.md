@@ -15,7 +15,7 @@ custo real, risco de atraso e quem aprova, com a origem de cada número.
 
 <table>
 <tr>
-<td align="center" width="25%"><a href="#demo"><img src="docs/identidade/icone-ia.png" width="44" alt=""><br><b>Veja funcionando</b></a><br><sub>demonstração em 9 passos</sub></td>
+<td align="center" width="25%"><a href="#demo"><img src="docs/identidade/icone-ia.png" width="44" alt=""><br><b>Veja funcionando</b></a><br><sub>vídeo de 2 min com narração</sub></td>
 <td align="center" width="25%"><a href="docs/ProcureRisk-Apresentacao.pdf"><img src="docs/identidade/icone-email.png" width="44" alt=""><br><b>Apresentação</b></a><br><sub>PDF de 12 páginas</sub></td>
 <td align="center" width="25%"><a href="docs/plataforma.md"><img src="docs/identidade/icone-balanca.png" width="44" alt=""><br><b>O que temos hoje</b></a><br><sub>tela por tela</sub></td>
 <td align="center" width="25%"><a href="site/proposta.html"><img src="docs/identidade/icone-pessoas.png" width="44" alt=""><br><b>A proposta</b></a><br><sub>a dor e os números</sub></td>
@@ -30,9 +30,9 @@ custo real, risco de atraso e quem aprova, com a origem de cada número.
 
 ## ▶️ Veja funcionando
 
-<img src="docs/img/demo.gif" alt="Demonstração: a Cota lê os e-mails, o Nexus mostra a árvore, o motor compara e o relatório indica quem aprova" width="100%">
+https://github.com/user-attachments/assets/5d96b3c1-0db9-425a-ba1c-8f8caf0bd508
 
-<sub>Modo demonstração com dados fictícios: cinco e-mails difíceis (tabela, inglês, número por extenso, sem centavos, linhas soltas) lidos pela Cota, a árvore no Nexus, a simulação de risco e o relatório.</sub>
+<sub>Vídeo de 1min53 com narração: a Cota lê as propostas que chegam no Gmail, o Nexus liga cada número ao trecho de onde saiu, o Chronos mostra a história da compra, a IA roda no próprio computador, os dados reais vêm do governo e da Receita, e o relatório indica quem aprova. <a href="docs/apresentacao/ProcureRisk-video.mp4">Versão em alta qualidade (1080p)</a>.</sub>
 
 ---
 
